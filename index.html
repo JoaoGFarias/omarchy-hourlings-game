@@ -22,7 +22,7 @@
   #panel { position: fixed; inset: auto 16px 14px 16px; display: flex; align-items: center; gap: 8px; font-size: 16px; pointer-events: none; } #tip { margin-right: auto; padding: 7px 13px; border-radius: 9px; background: color-mix(in srgb, var(--background) 90%, transparent); } #tip.near { outline: 2px solid var(--bright); } #tip:empty { visibility: hidden; } #panel button { pointer-events: auto; padding: 7px 12px; font-size: 15px; }
   #herald { position: fixed; z-index: 3; left: 50%; top: 70px; transform: translate(-50%, -12px); padding: 9px 26px; border-radius: 10px; font-size: 24px; font-weight: 700; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; background: color-mix(in srgb, var(--background) 94%, transparent); border: 2px solid var(--accent); } #herald.show { opacity: 1; transform: translate(-50%, 0); }
   button { font: inherit; font-size: 17px; padding: 9px 16px; border-radius: 10px; cursor: pointer; color: var(--foreground); background: color-mix(in srgb, var(--foreground) 10%, var(--background)); border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent); } button:disabled { opacity: .5; cursor: default; } button b { color: var(--accent); }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; justify-content: center; margin: 12px 0; } button.on { border-color: var(--accent); outline: 2px solid var(--accent); } button.on:focus-visible { outline: 3px solid var(--bright); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; justify-content: center; margin: 12px 0; } button.on { border-color: var(--accent); outline: none; background: color-mix(in srgb, var(--accent) 24%, var(--background)); box-shadow: inset 0 -3px 0 var(--accent); } button.on:focus-visible { outline: 3px solid var(--bright); }
   .layer { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: grid; overflow: auto; } .layer .box { pointer-events: auto; box-sizing: border-box; border-radius: 14px; padding: 16px 20px; background: color-mix(in srgb, var(--background) 95%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); font-size: 16px; line-height: 1.4; } .layer p { margin: 6px 0; } .layer h2 { margin: 0 0 6px; font-size: 20px; color: var(--bright); } .layer h3 { margin: 16px 0 4px; font-size: 16px; color: var(--bright); } .layer .row { justify-content: flex-start; margin: 9px 0; } .layer button { font-size: 15px; padding: 8px 12px; } .bad { color: var(--red-text); }
   .hour { vertical-align: -4px; flex: none; } .type { margin-inline-end: 10px; white-space: nowrap; } .type .hour { margin-inline-end: 4px; } .name { display: flex; align-items: center; gap: 6px; } .small { display: block; margin-top: 2px; font-size: 13px; color: var(--soft); } .small em { font-style: normal; margin-inline-start: 10px; } .small .strong { color: var(--green-text); } .small .weak, .small.short { color: var(--orange-text); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; } .grid button { text-align: start; }
@@ -212,6 +212,7 @@ function padKeys(pads, map) {
 // itself (names, talk, signs) are in the packs.
 const WORDS = {
   en: {
+    again: 'Press {Space} to go on',
     title: 'Hourlings',
     goal: 'A valley where the sun never quite rises. Meet its creatures, earn their trust, and mend the clock.',
     kMove: 'Walk, or move between buttons',
@@ -514,6 +515,7 @@ const WORDS = {
     bad_badOp: '{value} doesn’t fit what is there.',
   },
   pt: {
+    again: 'Pressione {Space} para continuar',
     title: 'Hourlings',
     goal: 'Um vale onde o sol nunca nasce de vez. Conheça suas criaturas, ganhe a confiança delas e conserte o relógio.',
     kMove: 'Andar, ou passar de um botão a outro',
@@ -816,6 +818,7 @@ const WORDS = {
     bad_badOp: '{value} não combina com o que está lá.',
   },
   es: {
+    again: 'Pulsa {Space} para seguir',
     title: 'Hourlings',
     goal: 'Un valle donde el sol nunca acaba de salir. Conoce a sus criaturas, gánate su confianza y arregla el reloj.',
     kMove: 'Caminar, o pasar de un botón a otro',
@@ -1118,6 +1121,7 @@ const WORDS = {
     bad_badOp: '{value} no encaja con lo que hay.',
   },
   fr: {
+    again: 'Appuyez sur {Space} pour continuer',
     title: 'Hourlings',
     goal: 'Une vallée où le soleil ne se lève jamais tout à fait. Rencontrez ses créatures, gagnez leur confiance et réparez l’horloge.',
     kMove: 'Marcher, ou passer d’un bouton à l’autre',
@@ -1420,6 +1424,7 @@ const WORDS = {
     bad_badOp: '{value} ne convient pas à ce qui s’y trouve.',
   },
   de: {
+    again: 'Drücke {Space}, um weiterzugehen',
     title: 'Hourlings',
     goal: 'Ein Tal, in dem die Sonne nie ganz aufgeht. Triff seine Wesen, gewinne ihr Vertrauen und repariere die Uhr.',
     kMove: 'Gehen, oder zwischen Knöpfen wechseln',
@@ -1722,6 +1727,7 @@ const WORDS = {
     bad_badOp: '{value} passt nicht zu dem, was dort steht.',
   },
   zh: {
+    again: '按 {Space} 继续',
     title: '时灵',
     goal: '这座山谷里，太阳总也升不起来。去认识这里的时灵，赢得它们的信任，修好大钟。',
     kMove: '行走，或在按钮之间移动',
@@ -3892,7 +3898,7 @@ function journalPage() {
     const one = find(world.content, 'creatures', book.page), seen = g.journal[book.page], trait = one.trait && find(world.content, 'traits', one.trait), gift_ = one.gift && find(world.content, 'gifts', one.gift);
     const likes = one.likes.map(like => say(`like_${like.when}`, { type: like.type ? typeWord(like.type.split(':')[1]) : '' }));
     return [act_(say('backWord'), () => { book.page = null; drawBook(); }, { first: true }), make('div', { class: 'entry' }, picture(portrait(world.content, one.id), 200), make('div', {}, make('h2', { textContent: inWords(one.name) }), make('p', {}, ...typesOf(one.id).map(typeTag)), para(inWords(one.about)), trait && para(sentences([`${inWords(trait.name)}: ${inWords(trait.about)}`], LANG)),
-      seen.met >= 2 || seen.joined ? para(say('likesAre', { what: listed(likes, LANG) })) : para(say('likesUnknown'), 'dim'), gift_ && (seen.met >= 2 || seen.joined) && para(say('lovesGift', { gift: inWords(gift_.name) })), para(say('metOf', { met: seen.met, joined: seen.joined }), 'dim')))];
+      seen.met >= 2 || seen.joined ? para(say('likesAre', { what: listed(likes, LANG) })) : para(say('likesUnknown'), 'dim'), gift_ && (seen.met >= 2 || seen.joined > 0) && para(say('lovesGift', { gift: inWords(gift_.name) })), para(say('metOf', { met: seen.met, joined: seen.joined }), 'dim')))];
   }
   for (const one of goals(world.content, g)) out.push(make('div', { class: 'task' }, make('h3', { textContent: inWords(one.name) }), para(one.done ? say('taskDone') : inWords(one.text))));
   out.push(para(say('knownOf', { n: known.length, max: all.length }), 'dim'), make('div', { class: 'grid cards' }, ...known.map(one => { const b = act_('', () => { book.page = one.id; drawBook(); aimLayer(); }); b.append(picture(portrait(world.content, one.id), 88), make('b', { textContent: inWords(one.name) }), make('span', {}, ...typesOf(one.id).map(type => icon(type))), make('small', { textContent: g.journal[one.id].joined || [...g.team, ...g.store].some(o => o.id === one.id) ? say('withYou') : '' })); return b; })));

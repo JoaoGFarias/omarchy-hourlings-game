@@ -2,6 +2,7 @@
 // itself (names, talk, signs) are in the packs.
 const WORDS = {
   en: {
+    again: 'Press {Space} to go on',
     title: 'Hourlings',
     goal: 'A valley where the sun never quite rises. Meet its creatures, earn their trust, and mend the clock.',
     kMove: 'Walk, or move between buttons',
@@ -304,6 +305,7 @@ const WORDS = {
     bad_badOp: '{value} doesn’t fit what is there.',
   },
   pt: {
+    again: 'Pressione {Space} para continuar',
     title: 'Hourlings',
     goal: 'Um vale onde o sol nunca nasce de vez. Conheça suas criaturas, ganhe a confiança delas e conserte o relógio.',
     kMove: 'Andar, ou passar de um botão a outro',
@@ -606,6 +608,7 @@ const WORDS = {
     bad_badOp: '{value} não combina com o que está lá.',
   },
   es: {
+    again: 'Pulsa {Space} para seguir',
     title: 'Hourlings',
     goal: 'Un valle donde el sol nunca acaba de salir. Conoce a sus criaturas, gánate su confianza y arregla el reloj.',
     kMove: 'Caminar, o pasar de un botón a otro',
@@ -908,6 +911,7 @@ const WORDS = {
     bad_badOp: '{value} no encaja con lo que hay.',
   },
   fr: {
+    again: 'Appuyez sur {Space} pour continuer',
     title: 'Hourlings',
     goal: 'Une vallée où le soleil ne se lève jamais tout à fait. Rencontrez ses créatures, gagnez leur confiance et réparez l’horloge.',
     kMove: 'Marcher, ou passer d’un bouton à l’autre',
@@ -1210,6 +1214,7 @@ const WORDS = {
     bad_badOp: '{value} ne convient pas à ce qui s’y trouve.',
   },
   de: {
+    again: 'Drücke {Space}, um weiterzugehen',
     title: 'Hourlings',
     goal: 'Ein Tal, in dem die Sonne nie ganz aufgeht. Triff seine Wesen, gewinne ihr Vertrauen und repariere die Uhr.',
     kMove: 'Gehen, oder zwischen Knöpfen wechseln',
@@ -1512,6 +1517,7 @@ const WORDS = {
     bad_badOp: '{value} passt nicht zu dem, was dort steht.',
   },
   zh: {
+    again: '按 {Space} 继续',
     title: '时灵',
     goal: '这座山谷里，太阳总也升不起来。去认识这里的时灵，赢得它们的信任，修好大钟。',
     kMove: '行走，或在按钮之间移动',
