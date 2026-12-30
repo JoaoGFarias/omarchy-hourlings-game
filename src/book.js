@@ -25,7 +25,7 @@ function journalPage() {
       seen.met >= 2 || seen.joined ? para(say('likesAre', { what: listed(likes, LANG) })) : para(say('likesUnknown'), 'dim'), gift_ && (seen.met >= 2 || seen.joined) && para(say('lovesGift', { gift: inWords(gift_.name) })), para(say('metOf', { met: seen.met, joined: seen.joined }), 'dim')))];
   }
   for (const one of goals(world.content, g)) out.push(make('div', { class: 'task' }, make('h3', { textContent: inWords(one.name) }), para(one.done ? say('taskDone') : inWords(one.text))));
-  out.push(para(say('knownOf', { n: known.length, max: all.length }), 'dim'), make('div', { class: 'grid cards' }, ...known.map(one => { const b = act_('', () => { book.page = one.id; drawBook(); aimLayer(); }); b.append(picture(portrait(world.content, one.id), 88), make('b', { textContent: inWords(one.name) }), make('span', {}, ...typesOf(one.id).map(type => icon(type))), g.journal[one.id].joined || [...g.team, ...g.store].some(o => o.id === one.id) ? make('small', { textContent: say('withYou') }) : null); return b; })));
+  out.push(para(say('knownOf', { n: known.length, max: all.length }), 'dim'), make('div', { class: 'grid cards' }, ...known.map(one => { const b = act_('', () => { book.page = one.id; drawBook(); aimLayer(); }); b.append(picture(portrait(world.content, one.id), 88), make('b', { textContent: inWords(one.name) }), make('span', {}, ...typesOf(one.id).map(type => icon(type))), make('small', { textContent: g.journal[one.id].joined || [...g.team, ...g.store].some(o => o.id === one.id) ? say('withYou') : '' })); return b; })));
   out.push(make('div', { class: 'rule' }, dial(150), make('div', {}, para(say('dialRule')), para(DIAL.map(typeWord).join(' → '), 'dim'))));
   return out;
 }

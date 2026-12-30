@@ -9,6 +9,7 @@ const _plain = (color, more = {}) => new THREE.MeshStandardMaterial({ color, rou
 const _soft = (size, stops) => { const c = document.createElement('canvas').getContext('2d'), h = size / 2; c.canvas.width = c.canvas.height = size; const g = c.createRadialGradient(h, h, h * 0.08, h, h, h); for (const [at, color] of stops) g.addColorStop(at, color); c.fillStyle = g; c.fillRect(0, 0, size, size); return new THREE.CanvasTexture(c.canvas); };
 
 function buildSky() {
+  scene.add(new THREE.AmbientLight('#fff2f4', DARK ? 1.35 : 0.8));      // the valley is bright in every theme
   const ball = new THREE.SphereGeometry(120, 24, 24); ball.setAttribute('color', new THREE.BufferAttribute(new Float32Array(ball.attributes.position.count * 3), 3));
   _dome = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); _dome.renderOrder = -2; _dome.frustumCulled = false; scene.add(_dome);
   _sunDisc = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshBasicMaterial({ map: _soft(256, [[0, 'rgba(255,250,225,1)'], [0.27, 'rgba(255,240,200,1)'], [0.31, 'rgba(255,222,170,.5)'], [1, 'rgba(255,210,150,0)']]), transparent: true, fog: false, depthWrite: false })); _sunDisc.renderOrder = -1; scene.add(_sunDisc);
@@ -39,9 +40,9 @@ function buildLand(content, g) {
   const kind = (x, y) => { const t = area.legend[area.map[y]?.[x]] ?? 'hill'; return t.includes(':') ? 'grass' : t; }, bright = now.mist < 0.4;
   paintSky(now.sky, bright ? 1 : 0);
   // The ground: a corner between tiles takes a little from each, so nothing looks square.
-  const bare = { path: hue.path, bridge: hue.water, water: blend(hue.water, hue.grass, 0.25), reeds: blend(hue.grass, hue.water, 0.35), hill: blend(hue.hill, hue.grass, 0.3), barley: blend(hue.crop, hue.path, 0.45), house: hue.path, mill: hue.path, clock: hue.path, sand: hue.path, camp: hue.path };
+  const bare = { path: hue.path, bridge: hue.water, water: blend(hue.water, hue.grass, 0.25), reeds: blend(hue.grass, hue.water, 0.35), hill: blend(hue.hill, hue.grass, 0.14), barley: blend(hue.crop, hue.path, 0.45), house: hue.path, mill: hue.path, clock: hue.path, sand: hue.path, camp: hue.path };
   const tileColor = (x, y) => new THREE.Color(bare[kind(x, y)] ?? hue.grass), near = high - 1;
-  const lift = (x, y) => { const t = kind(x, y); if (t === 'water' || t === 'bridge') return -0.42; if (t !== 'hill') return 0; const out = Math.max(0, -x, -y, x - wide + 1, y - near), k = y >= near ? 0.12 : 0.85; return (y >= near ? 0.3 : 0.9) + _noise(x, y) * (y >= near ? 0.4 : 1.1) + out * k + _noise(x * 3, y) * out * k * 0.8; };
+  const lift = (x, y) => { const t = kind(x, y); if (t === 'water' || t === 'bridge') return -0.42; if (t !== 'hill') return 0; const out = Math.max(0, -x, -y, x - wide + 1, y - near), k = y >= near ? 0.12 : 0.32; return (y >= near ? 0.3 : 0.9) + _noise(x, y) * (y >= near ? 0.4 : 0.9) + out * k + _noise(x * 3, y) * out * k * 0.8; };
   const heights = new Map(), hueAt = new Map(), spots_ = [], tints = [];
   for (let y = -EDGE; y <= high + EDGE; y++) for (let x = -EDGE; x <= wide + EDGE; x++) {
     const four = [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]], l = four.map(([i, j]) => lift(i, j)), sum = new THREE.Color(0, 0, 0); for (const [i, j] of four) sum.add(tileColor(i, j));
@@ -62,7 +63,7 @@ function buildLand(content, g) {
   const trunks = [], crowns = [], blades = [], stems = [], blooms = [], reeds = [], tips = [], rocks = [], posts = [], rails = [], corn = [], planks = [];
   for (let y = -EDGE; y < high + EDGE; y++) for (let x = -EDGE; x < wide + EDGE; x++) {
     const t = kind(x, y), r = n => _noise(x * 13 + n, y * 17 + n * 3), spot = n => ({ x: x + (r(n) - 0.5) * 0.9, z: y + (r(n + 0.5) - 0.5) * 0.9 }), outside = x < 0 || y < 0 || x >= wide || y >= high;
-    if (t === 'trees' || (t === 'hill' && r(9) > (outside ? 0.72 : 0.5) && y < near)) tree(trunks, crowns, spot(2), t === 'hill' ? lift(x, y) * 0.82 : 0, 0.8 + r(1) * 0.45, blend(t === 'hill' ? blend(hue.leaf, hue.hill, 0.45) : hue.leaf, r(3) > 0.5 ? hue.grass : hue.hill, r(4) * 0.4), r);
+    if (t === 'trees' || (t === 'hill' && r(9) > (outside ? 0.72 : 0.5) && y < near)) tree(trunks, crowns, spot(2), t === 'hill' ? lift(x, y) * 0.82 : 0, 0.66 + r(1) * 0.36, blend(t === 'hill' ? blend(hue.leaf, hue.hill, 0.45) : hue.leaf, r(3) > 0.5 ? hue.grass : hue.hill, r(4) * 0.4), r);
     if (outside) continue;
     if (t === 'grass' || t === 'flowers' || t === 'reeds') for (let n = 0; n < 3; n++) if (r(20 + n) > 0.35) blades.push({ ...spot(30 + n), y: 0.1, s: 0.7 + r(n) * 0.7, turn: r(n) * 6, tint: blend(hue.grass, r(n + 40) > 0.5 ? hue.leaf : WHITE, 0.24) });
     if (t === 'flowers' || (t === 'grass' && r(50) > 0.82)) for (let n = 0; n < (t === 'flowers' ? 8 : 2); n++) { const at = spot(60 + n), h = 0.2 + r(70 + n) * 0.2; stems.push({ ...at, y: h / 2, s: 1, sy: h, tint: hue.leaf }); blooms.push({ ...at, y: h, s: 0.8 + r(80 + n) * 0.5, turn: r(n) * 6, tint: [hue.flower, WHITE, '#ffe08a', blend(hue.flower, '#8a6bff', 0.55)][Math.floor(r(90 + n) * 4)] }); }

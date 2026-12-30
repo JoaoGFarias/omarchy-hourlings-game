@@ -1,7 +1,7 @@
 // ---- The game: input, screens and sound, over the rules in tale.js and battle.js. The frame calls build once,
 // reset for each start, update 120 times a second while playing, and draw on every picture.
 const BASE_PACK = new TextDecoder().decode(Uint8Array.from(atob('@file base-pack.json'), c => c.charCodeAt(0)));
-const VIEW = { up: 5.4, back: 9.2, ahead: 3.4 }, SPEED = 4.3, LAYERS = ['talk', 'match', 'pick', 'turn', 'book'], roll = n => Math.floor(random() * n);
+const VIEW = { up: 5, back: 8.8, ahead: 5 }, SPEED = 4.3, LAYERS = ['talk', 'match', 'pick', 'turn', 'book'], roll = n => Math.floor(random() * n);
 let g = null, world = null, layer = null, clock_ = 0, me_ = null, folk = new Map(), way = null, goal_ = null, saveIn = 0, moving_ = false, back_ = false, waitExit = 0, spot_ = 0, wantBook = null, wantNew = false, resume_ = false, begun_ = false, finished = null, fast = false;
 const inWords = t => t[LANG] ?? t.en, nameOf = (kind, id) => { const one = find(world.content, kind, id); return one ? inWords(one.name) : id; }, called = one => one.nick || nameOf('creatures', one.id ?? one.creature), typeWord = type => say(`type_${type}`), typesOf = id => find(world.content, 'creatures', id).types.map(t => t.split(':')[1]);
 const skill = () => saved.get('skill', 'normal'), count_ = id => g.gifts[id] ?? 0;
@@ -46,7 +46,7 @@ function build() {
     if (event.repeat && layer && ['Enter', 'Space'].includes(event.code)) { event.stopImmediatePropagation(); event.preventDefault(); }
   }, true);
   addEventListener('pagehide', () => { if (state !== 'title') keep(); }); addEventListener('blur', () => { if (state === 'playing' && !window.T) show('paused'); });
-  me_ = figure(menderPicture(false), null, 1.75);
+  me_ = figure(menderPicture(false), null, 2);
 }
 function freshStart() { if (saved.get('game', null) && $('fresh').dataset.sure !== 'yes') { $('fresh').dataset.sure = 'yes'; fill($('fresh'), 'newSure'); tell(spoken('newSure')); return; } wantNew = true; startRound(); }
 const screenInput = key => key === 'n' ? (freshStart(), true) : false;
@@ -62,7 +62,7 @@ function meetFolk() {
   const now = things(world.content, g), keys = new Set(now.map(t => t.key));
   for (const [key, one] of folk) if (!keys.has(key)) { drop(one.f); folk.delete(key); }
   for (const t of now) if (!folk.has(t.key) && ['people', 'creatures', 'gifts'].includes(t.kind)) {
-    const f = t.kind === 'people' ? figure(personPicture(world.content, t.id), null, 1.75, { kind: 'breathe', speed: 0.7 }) : t.kind === 'creatures' ? figure(portrait(world.content, t.id), portrait(world.content, t.id, true), 1.55, find(world.content, 'creatures', t.id).look.idle) : figure(giftPicture(t.id), null, 0.8, { kind: 'float', speed: 1 });
+    const f = t.kind === 'people' ? figure(personPicture(world.content, t.id), null, 2, { kind: 'breathe', speed: 0.7 }) : t.kind === 'creatures' ? figure(portrait(world.content, t.id), portrait(world.content, t.id, true), 1.55, find(world.content, 'creatures', t.id).look.idle) : figure(giftPicture(t.id), null, 0.8, { kind: 'float', speed: 1 });
     f.group.position.set(t.x, 0, t.y); folk.set(t.key, { f, thing: t });
   }
 }
