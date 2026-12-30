@@ -271,7 +271,7 @@ function draw(dt) {
   for (const { f, thing } of folk.values()) { const far = Math.hypot(thing.x - g.x, thing.y - g.y); if (thing.kind !== 'gifts' && far < 5 && Math.abs(g.x - thing.x) > 0.3) f.face = Math.sign(g.x - thing.x); if (thing.kind === 'creatures' && !calm()) f.group.position.set(thing.x + Math.sin(t * 0.5 + f.phase) * 0.3, 0, thing.y + Math.cos(t * 0.37 + f.phase) * 0.2); if (far < 22) animate(f, t, dt); }
   if (m) for (const f of m.figs) if (f) animate(f, t, dt);
   lookAt(false, dt); moveBits(dt); moveWorld(t); const mark = `${Math.round(lookAt.to.x)} ${Math.round(lookAt.to.z)} ${_turning.length}`; if (mark !== _shadowAt) { _shadowAt = mark; renderer.shadowMap.needsUpdate = true; }
-  if (live && !layer) { const near = inReach(world.content, g); put_('tip', near ? say(`do_${near.kind}`, { who: thingName(near) }) : say('tip')); $('tip').classList.toggle('near', !!near); if ((_told -= dt) < 0) { _told = 0.5; describe(); } }
+  if (live && !layer) { const near = inReach(world.content, g); put_('tip', near ? say(`do_${near.kind}`, { who: thingName(near) }) : say('tip')); $('tip').classList.toggle('near', !!near); if ((_told -= dt) < 0) { _told = 0.5; meetFolk(); describe(); } }
   music(layer === 'match' ? 220 : 196, [0, 2, 4, 7, 9], !!m && m.kind !== 'wild', live && saved_music());
 }
 const saved_music = () => comfort.music !== false;

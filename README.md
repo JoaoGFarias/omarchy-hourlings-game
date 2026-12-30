@@ -2,7 +2,7 @@
 
 A colourful creature-collecting game for [Omarchy](https://omarchy.org) Game Vibes. The day has broken into pieces, and each valley is stuck at one hour. You mend clocks. Should the day move again, and who decides?
 
-This first version has one region, **Dawn Valley**: about half an hour of play.
+This first version has one region, **Dawn Valley**, with one chapter of the story.
 
 - Walk through a valley where the sun is always about to rise. Meet five kinds of creature there, out of 16 in the game.
 - Creatures join because they trust you. The bar shows how far you are, and at 100 they always say yes. Nothing is caught and nothing is left to chance.
