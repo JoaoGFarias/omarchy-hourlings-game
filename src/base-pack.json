@@ -5,7 +5,7 @@
   "name": {"en":"Hourlings","zh":"时灵"},
   "about": {"en":"The base game: Dawn Valley.","pt":"O jogo base: Vale da Aurora.","es":"El juego base: Valle del Alba.","fr":"Le jeu de base : Vallée de l’Aube.","de":"Das Grundspiel: Morgental.","zh":"基础游戏：黎明谷。"},
   "authors": ["Hourlings"],
-  "license": "WTFPL",
+  "license": "MIT",
   "creatures": [
     {
       "id": "base:brindew",
