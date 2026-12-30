@@ -2,7 +2,7 @@
 // reset for each start, update 120 times a second while playing, and draw on every picture.
 const BASE_PACK = new TextDecoder().decode(Uint8Array.from(atob('@file base-pack.json'), c => c.charCodeAt(0)));
 const VIEW = { up: 5.4, back: 9.2, ahead: 3.4 }, SPEED = 4.3, LAYERS = ['talk', 'match', 'pick', 'turn', 'book'], roll = n => Math.floor(random() * n);
-let g = null, world = null, layer = null, clock_ = 0, me_ = null, folk = new Map(), way = null, goal_ = null, saveIn = 0, moving_ = false, back_ = false, waitExit = 0, spot_ = 0, wantBook = null, wantNew = false, resume_ = false, finished = null, fast = false;
+let g = null, world = null, layer = null, clock_ = 0, me_ = null, folk = new Map(), way = null, goal_ = null, saveIn = 0, moving_ = false, back_ = false, waitExit = 0, spot_ = 0, wantBook = null, wantNew = false, resume_ = false, begun_ = false, finished = null, fast = false;
 const inWords = t => t[LANG] ?? t.en, nameOf = (kind, id) => { const one = find(world.content, kind, id); return one ? inWords(one.name) : id; }, called = one => one.nick || nameOf('creatures', one.id ?? one.creature), typeWord = type => say(`type_${type}`), typesOf = id => find(world.content, 'creatures', id).types.map(t => t.split(':')[1]);
 const skill = () => saved.get('skill', 'normal'), count_ = id => g.gifts[id] ?? 0;
 
@@ -41,7 +41,9 @@ function build() {
   // Typing in a field is for the field, and Esc leaves the layer before it pauses the game.
   addEventListener('keydown', event => {
     if (event.target.matches?.('textarea, input') && !event.target.readOnly) { if (event.key === 'Escape') { event.target.blur(); $('book').querySelector('.tabs button.on')?.focus(); } event.stopImmediatePropagation(); return; }
-    if (event.key === 'Escape' && state === 'playing' && layer === 'book' && !event.repeat) { event.stopImmediatePropagation(); event.preventDefault(); closeLayer(); }
+    if (event.key === 'Escape' && state === 'playing' && layer === 'book' && !event.repeat) { event.stopImmediatePropagation(); event.preventDefault(); leaveBook(); }
+    // A key held down must not run through one page after another.
+    if (event.repeat && layer && ['Enter', 'Space'].includes(event.code)) { event.stopImmediatePropagation(); event.preventDefault(); }
   }, true);
   addEventListener('pagehide', () => { if (state !== 'title') keep(); }); addEventListener('blur', () => { if (state === 'playing' && !window.T) show('paused'); });
   me_ = figure(menderPicture(false), null, 1.75);
@@ -52,7 +54,8 @@ function resized() { fitPixels(); }
 function reset() {
   if (!resume_) { const was = wantNew ? null : saved.get('game', null); g = mend(world.content, was) ?? newGame(world.content); if (was && !g.quests) saved.set('game-old', was); }
   const fresh = !Object.keys(g.quests).length; resume_ = wantNew = false; finished = null; m = null; queue.length = 0; $('fresh').dataset.sure = ''; fill($('fresh'), 'newKey');
-  enter(); if (wantBook) { openBook(wantBook); wantBook = null; } else if (state !== 'playing') { queue.push(...advance(world.content, g, { asked: true })); if (queue.length) nextShow(); else if (!fresh) tell(standing()); }
+  enter(); if (!begun_) { begun_ = true; return; }      // the page has only just loaded: the world is there behind the title, and waits
+  queue.push(...advance(world.content, g, { asked: true })); if (wantBook) { openBook(wantBook); wantBook = null; } else if (queue.length) nextShow(); else if (!fresh) tell(standing());
 }
 function enter() { way = goal_ = null; closeLayer(); buildLand(world.content, g); buildStage(world.content, g); for (const one of folk.values()) drop(one.f); folk.clear(); meetFolk(); fillHud(); lookAt(true); shadows(true); renderer.shadowMap.needsUpdate = true; score = Object.values(g.journal).reduce((n, one) => n + one.joined, 0); }
 function meetFolk() {
@@ -70,6 +73,7 @@ function herald(text, seconds = 2.2) { $('herald').textContent = text; $('herald
 // ---- Layers over the world: talking, matches, choosing three, handing over, and the book
 function openLayer(name) { layer = name; for (const id of LAYERS) $(id).hidden = id !== name; for (const id of ['hud', 'panel', 'mirror']) $(id).inert = true; $('hud').hidden = $('panel').hidden = true; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); aimLayer(); }
 function closeLayer() { layer = null; for (const id of LAYERS) $(id).hidden = true; $('hud').hidden = $('panel').hidden = false; if (state === 'playing') for (const id of ['hud', 'panel', 'mirror']) $(id).inert = false; document.activeElement?.blur(); fillHud(); }
+const leaveBook = () => { closeLayer(); if (queue.length) nextShow(); };
 const reachable = () => [...$(layer).querySelectorAll('button, textarea, input')].filter(b => !b.disabled && b.getClientRects().length);
 function aimLayer() { const all = reachable(); (all.find(b => b.dataset.first) ?? all[0])?.focus({ preventScroll: true }); }
 // Arrow keys go to the nearest thing on that side.
@@ -120,11 +124,12 @@ function update(dt) {
   const right = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0), down = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0), act = wasPressed('action');
   if (wasPressed('info')) urge(layer === 'match' ? matchStands() : layer ? $(layer).textContent.slice(0, 600) : standing());
   if (layer) {
+    if (!$('mirror').inert) for (const id of ['hud', 'panel', 'mirror']) $(id).inert = true;
     const on = document.activeElement, held_ = $(layer).contains(on); moving_ = false; if (layer === 'match') matchTicks(dt, act);
     if (layer && !$(layer).contains(document.activeElement)) aimLayer();
     if (right || down) steer(right, right ? 0 : down); if (act && held_ && on.isConnected) on.click();
     if (layer === 'match') for (let n = 0; n < 4; n++) if (wasPressed(`n${n + 1}`)) $('match').querySelector(`[data-move="${n}"]:not(:disabled)`)?.click();
-    if (layer === 'book' && ['back', 'journal', 'team', 'packs', 'codes', 'places'].some(wasPressed)) closeLayer();
+    if (layer === 'book' && ['back', 'journal', 'team', 'packs', 'codes', 'places'].some(wasPressed)) leaveBook();
     return;
   }
   for (const tab of ['journal', 'team', 'packs', 'codes', 'places']) if (wasPressed(tab)) { openBook(tab); return; }

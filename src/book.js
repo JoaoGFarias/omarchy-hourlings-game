@@ -7,7 +7,7 @@ const packName = id => { const p = world.packs.find(one => one.id === id); retur
 function openBook(tab) { if (layer && layer !== 'book') return; Object.assign(book, { tab, page: null, uid: null, told: null, dropping: null }); drawBook(true); }
 // again: keep the focus on the button that stands where the pressed one stood.
 function drawBook(fresh = false) {
-  const old = fresh ? -1 : reachable().indexOf(document.activeElement), tabs = make('div', { class: 'tabs' }, ...TABS.map(tab => act_(say(`tab_${tab}`), () => { Object.assign(book, { tab, page: null, uid: null, told: null, dropping: null }); drawBook(); }, { pressed: book.tab === tab })), act_(say('close_'), closeLayer, { class: 'shut' }));
+  const old = fresh ? -1 : reachable().indexOf(document.activeElement), tabs = make('div', { class: 'tabs' }, ...TABS.map(tab => act_(say(`tab_${tab}`), () => { Object.assign(book, { tab, page: null, uid: null, told: null, dropping: null }); drawBook(); }, { pressed: book.tab === tab })), act_(say('close_'), leaveBook, { class: 'shut' }));
   const body = make('div', { class: 'page' }, book.told ? make('p', { class: `told ${book.told.bad ? 'bad' : ''}`, textContent: book.told.text }) : null, ...{ journal: journalPage, team: teamPage, packs: packsPage, codes: codesPage, places: placesPage }[book.tab]().flat().filter(Boolean));
   $('book').replaceChildren(make('div', { class: 'box' }, tabs, body)); if (layer !== 'book') openLayer('book');
   const all = reachable(); (fresh ? tabs.querySelector('.on') : all[Math.min(old, all.length - 1)] ?? tabs.querySelector('.on'))?.focus({ preventScroll: !fresh });
