@@ -164,9 +164,12 @@ const TOPS = {
   flame: ({ c, line, fill }) => { smooth(c, [[-14, 6], [-20, -18], [-4, -50], [4, -30], [16, -40], [18, -10], [12, 6]]); fill('#ff9a2e'); line(4.5); smooth(c, [[-6, 4], [-8, -10], [2, -28], [9, -10], [7, 4]]); fill('#ffe28a'); },
 };
 
+// Grown-ups: a long body under a head that is a fifth of the height.
+const TALL = 1.32, onBody = (c, act) => { c.save(); c.scale(1, TALL); act(); c.restore(); }, onNeck = (c, act) => { c.save(); c.translate(0, -96 * TALL); c.scale(0.76, 0.76); c.translate(0, 98); act(); c.restore(); };
 function drawPerson(c, look) {
   const { skin, hair, style, coat, legs, extra = 'none' } = look, ink = mixed(coat, '#1c1230', 0.68), line = (w = 4.5, color = ink) => { c.lineWidth = w; c.strokeStyle = color; c.lineJoin = c.lineCap = 'round'; c.stroke(); }, fill = color => { c.fillStyle = color; c.fill(); };
-  if (style === 'long') { smooth(c, [[-30, -140], [-34, -84], [-18, -70], [18, -70], [30, -96], [24, -146]]); fill(hair); line(); }
+  if (style === 'long') onNeck(c, () => { smooth(c, [[-30, -140], [-34, -84], [-18, -70], [18, -70], [30, -96], [24, -146]]); fill(hair); line(); });
+  onBody(c, () => {
   if (extra === 'net') { c.beginPath(); c.moveTo(-34, -2); c.lineTo(-46, -150); line(8); c.beginPath(); c.moveTo(-34, -2); c.lineTo(-46, -150); line(4, '#c9a36b'); oval(c, -50, -160, 17, 20); line(5); c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-80, -190, 60, 60); for (let i = -5; i < 6; i++) { c.beginPath(); c.moveTo(-70 + i * 7, -184); c.lineTo(-34 + i * 7, -136); c.moveTo(-34 + i * 7, -184); c.lineTo(-70 + i * 7, -136); line(1.6); } c.restore(); }
   for (const x of [-12, 11]) { c.beginPath(); c.roundRect(x - 8, -42, 16, 40, 7); fill(legs); line(); c.beginPath(); c.roundRect(x - 8, -9, 21, 10, 5); fill(ink); }
   smooth(c, [[-28, -30], [-27, -74], [-14, -98], [16, -98], [28, -72], [30, -30]]); fill(coat); line();
@@ -175,6 +178,8 @@ function drawPerson(c, look) {
   if (extra === 'satchel') { c.beginPath(); c.moveTo(-18, -92); c.lineTo(24, -46); line(8, '#7a4b2c'); c.beginPath(); c.roundRect(12, -52, 28, 23, 6); fill('#a86a3c'); line(); }
   if (extra === 'tools') for (const [x, h] of [[-9, 13], [1, 18], [10, 11]]) { c.beginPath(); c.roundRect(x - 3, -64 - h, 6, h + 6, 3); fill('#d9dde6'); line(3); }
   if (extra === 'tools') { c.beginPath(); c.roundRect(-18, -64, 38, 15, 4); fill('#8a5a34'); line(3.6); }
+  });
+  onNeck(c, () => {
   oval(c, 2, -122, 27, 28); fill(skin); line();
   for (const x of [-4, 16]) { oval(c, x, -121, 3.4, 4.6); fill('#231a38'); } c.beginPath(); c.arc(7, -113, 7, 0.15 * Math.PI, 0.85 * Math.PI); line(3, '#5b2f3a'); for (const x of [-12, 21]) { oval(c, x, -112, 5, 3.2); fill('rgba(240,90,90,.35)'); }
   if (style === 'cap') { c.beginPath(); c.arc(0, -128, 28, Math.PI, 0); c.lineTo(46, -127); c.lineTo(44, -121); c.lineTo(-28, -121); c.closePath(); fill(mixed(coat, '#1c1230', 0.25)); line(); }
@@ -185,16 +190,19 @@ function drawPerson(c, look) {
     smooth(c, [[-30, -110], [-30, -144], [0, -158], [30, -144], [31, -126], [12, -138], [-14, -134], [-22, -112]]); fill(hair); line();
   }
   if (extra === 'hat') { oval(c, 1, -141, 42, 9); fill(mixed(coat, '#1c1230', 0.3)); line(); smooth(c, [[-22, -142], [-20, -172], [4, -178], [24, -170], [24, -142]]); fill(mixed(coat, '#1c1230', 0.3)); line(); c.beginPath(); c.moveTo(-20, -147); c.lineTo(23, -147); line(6, '#f0b8d8'); }
+  });
 }
 // The player: a mender with a long coat, a satchel and a key on the back. Seen from behind when walking away.
 const MENDER = { skin: '#d9a07a', hair: '#4a3140', style: 'scarf', coat: '#3f63b8', legs: '#39405c', extra: 'satchel' };
 function drawMenderBack(c) {
   const ink = '#1d1c3f', line = (w = 4.5, color = ink) => { c.lineWidth = w; c.strokeStyle = color; c.lineJoin = c.lineCap = 'round'; c.stroke(); }, fill = color => { c.fillStyle = color; c.fill(); };
+  onBody(c, () => {
   for (const x of [-12, 11]) { c.beginPath(); c.roundRect(x - 8, -42, 16, 40, 7); fill(MENDER.legs); line(); c.beginPath(); c.roundRect(x - 9, -9, 18, 10, 5); fill(ink); }
   for (const [x, t] of [[-26, 0.24], [27, -0.24]]) within(c, x, -80, t, 1, () => { c.beginPath(); c.roundRect(-7, -6, 14, 44, 7); fill('#5273c4'); line(); oval(c, 0, 40, 6.5, 6.5); fill(MENDER.skin); line(3.4); });
   smooth(c, [[-28, -28], [-27, -74], [-14, -98], [16, -98], [28, -72], [30, -28]]); fill(MENDER.coat); line();
   for (const [w, color] of [[10, ink], [5, '#ffd36e']]) { c.beginPath(); c.moveTo(1, -78); c.lineTo(1, -50); line(w, color); for (const s of [-1, 1]) { oval(c, 1 + s * 11, -78, 9, 6.5); line(w, color); } }
-  oval(c, 0, -122, 28, 28); fill(MENDER.hair); line(); smooth(c, [[-32, -112], [-30, -148], [0, -158], [30, -148], [32, -112], [0, -100]]); fill(MENDER.hair); line();
+  });
+  onNeck(c, () => { oval(c, 0, -122, 28, 28); fill(MENDER.hair); line(); smooth(c, [[-32, -112], [-30, -148], [0, -158], [30, -148], [32, -112], [0, -100]]); fill(MENDER.hair); line(); });
 }
 
 // A picture as paper: the drawing with a cream edge cut around it.
@@ -202,7 +210,9 @@ const _pictures = new Map();
 function paper(key, act, size = 512) {
   if (_pictures.has(key)) return _pictures.get(key);
   const fresh = () => { const c = document.createElement('canvas').getContext('2d'); c.canvas.width = c.canvas.height = size; return c; }, flat = fresh(), edge = fresh(), out = fresh(), rim = size / 80;
-  flat.translate(size / 2, size * 0.94); flat.scale(size / 230, size / 230); act(flat);
+  // A tall one is drawn smaller until nothing touches the edge.
+  const within_ = () => { const all = flat.getImageData(0, 0, size, size).data, free = 10; for (let i = 0; i < size; i += 3) for (let j = 0; j < free; j += 4) if (all[(j * size + i) * 4 + 3] || all[(i * size + j) * 4 + 3] || all[(i * size + size - 1 - j) * 4 + 3]) return false; return true; };
+  for (let k = size / 230; k > 1; k *= 0.93) { flat.setTransform(1, 0, 0, 1, 0, 0); flat.clearRect(0, 0, size, size); flat.translate(size / 2, size * 0.94); flat.scale(k, k); act(flat); if (within_()) break; }
   edge.drawImage(flat.canvas, 0, 0); edge.globalCompositeOperation = 'source-in'; edge.fillStyle = '#fff8ea'; edge.fillRect(0, 0, size, size);
   for (let i = 0; i < 20; i++) out.drawImage(edge.canvas, Math.cos(i / 20 * TAU) * rim, Math.sin(i / 20 * TAU) * rim); out.drawImage(flat.canvas, 0, 0);
   _pictures.set(key, out.canvas); return out.canvas;

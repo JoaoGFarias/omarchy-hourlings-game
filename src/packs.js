@@ -112,7 +112,7 @@ export const CHECKS = {
   gifts: shape({ id, name: texts, about: texts }),
   people: shape({ id, name: texts, look: shape({ skin: colour, hair: colour, style: oneOf(HAIR), coat: colour, legs: colour }, { extra: oneOf(EXTRAS) }), lines: list(shape({ say: texts }, { if: flag }), 1, 12) }),
   rivals: shape({ id, person: ref('people'), team: list(shape({ creature: ref('creatures'), level }), 1, 4) }, { mind: oneOf(MINDS), habits: list(oneOf(['restless', 'careful', 'trickster']), 0, 3) }),
-  areas: shape({ id, name: texts, sky, map: list((v, path, c) => (typeof v === 'string' && v.length > 0 && v.length <= LIMITS.side) || bad(c, path, 'mapSize', { n: LIMITS.side }), 3, LIMITS.side), legend: (v, path, c) => { if (!isObject(v)) return bad(c, path, 'needObject'); for (const [char, thing] of Object.entries(v)) if (![...OPEN, ...SHUT].includes(thing)) ref('creatures', 'people', 'gifts')(thing, `${path}.${char}`, c); }, level: list(level, 2, 2) },
+  areas: shape({ id, name: texts, sky, map: list((v, path, c) => (typeof v === 'string' && v.length > 0 && v.length <= LIMITS.side) || bad(c, path, 'mapSize', { n: LIMITS.side }), 3, LIMITS.side), legend: (v, path, c) => { if (!isObject(v)) return bad(c, path, 'needObject'); for (const [char, thing] of Object.entries(v)) (String(thing).includes(':') ? ref('creatures', 'people', 'gifts') : oneOf([...OPEN, ...SHUT]))(thing, `${path}.${char}`, c); }, level: list(level, 2, 2) },
     { ground: shape({}, GROUND), mist, link: shape({ from: ref('areas'), side: oneOf(['north', 'south', 'east', 'west']) }), signs: list(texts, 0, 12), changes: list(shape({ if: flag }, { sky, ground: shape({}, GROUND), mist }), 0, 6) }, mapWorks),
   quests: shape({ id, name: texts, start: until, steps: list(step, 1, 80) }),
   phases: shape({ id, name: texts, areas: list(ref('areas'), 1, 12), quests: list(ref('quests'), 0, 24) }, { after: ref('phases') }),
@@ -122,7 +122,7 @@ export const isOpen = thing => OPEN.includes(thing) || !SHUT.includes(thing);
 function mapWorks({ map, legend }, path, c) {
   const wide = map[0].length, before = c.errors.length;
   let camp = null;
-  map.forEach((row, y) => { if (row.length !== wide) bad(c, `${path}.map[${y}]`, 'mapSize', { n: wide }); [...row].forEach((char, x) => { if (!Object.hasOwn(legend, char)) bad(c, `${path}.map[${y}]`, 'mapSign', { value: char, column: x + 1 }); else if (legend[char] === 'camp') camp ??= [x, y]; }); });
+  map.forEach((row, y) => { if (row.length !== wide) bad(c, `${path}.map[${y}]`, 'mapSize', { n: LIMITS.side }); [...row].forEach((char, x) => { if (!Object.hasOwn(legend, char)) bad(c, `${path}.map[${y}]`, 'mapSign', { value: char, column: x + 1 }); else if (legend[char] === 'camp') camp ??= [x, y]; }); });
   if (!camp) return bad(c, `${path}.map`, 'noCamp');
   if (c.errors.length > before) return;
   const seen = new Set([camp.join()]), walk = [camp];

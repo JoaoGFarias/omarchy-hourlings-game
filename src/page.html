@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hourlings</title>
-<meta name="description" content="A few words shown under the name in Game Vibes">
+<meta name="description" content="Meet clockwork creatures, earn their trust, mend the hours">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
   canvas { display: block; }
@@ -17,13 +17,27 @@
   .screen p { margin: 8px 0; font-size: 18px; }
   .key { color: var(--accent); }
   .dim { color: color-mix(in srgb, var(--foreground) 55%, var(--background)); }
-  #hud { align-items: center; justify-content: flex-start; gap: 12px; font-size: 18px; } #hud > .dim { margin-left: auto; }
-  #hud > span, #tip { padding: 5px 12px; border-radius: 8px; background: color-mix(in srgb, var(--background) 86%, transparent); }
-  #hud, #panel, #herald { visibility: hidden; } .playing #hud, .playing #panel, .playing #herald { visibility: visible; }
-  #panel { position: fixed; inset: auto 20px 14px 20px; display: flex; align-items: center; gap: 10px; font-size: 16px; pointer-events: none; } #tip { margin-right: auto; } #tip:empty { visibility: hidden; } #panel button { pointer-events: auto; }
-  #herald { position: fixed; left: 50%; top: 70px; transform: translate(-50%, -12px); padding: 9px 26px; border-radius: 10px; font-size: 24px; font-weight: 700; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; background: color-mix(in srgb, var(--background) 92%, transparent); border: 2px solid var(--accent); } #herald.show { opacity: 1; transform: translate(-50%, 0); }
-  button { font: inherit; font-size: 17px; padding: 9px 16px; border-radius: 10px; cursor: pointer; color: var(--foreground); background: color-mix(in srgb, var(--foreground) 10%, var(--background)); border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent); } button:disabled { opacity: .45; cursor: default; } button b { color: var(--accent); }
-  .row { display: flex; gap: 10px; justify-content: center; margin: 13px 0; } .row .on { border-color: var(--accent); outline: 2px solid var(--accent); }
+  #hud { align-items: flex-start; justify-content: flex-start; gap: 10px; font-size: 17px; } #hud > span { padding: 6px 13px; border-radius: 9px; background: color-mix(in srgb, var(--background) 90%, transparent); } #task { max-width: min(560px, 60vw); } #hud > .count { display: none; }
+  #hud, #panel, #herald, .layer { visibility: hidden; } .playing :is(#hud, #panel, #herald, .layer) { visibility: visible; }
+  #panel { position: fixed; inset: auto 16px 14px 16px; display: flex; align-items: center; gap: 8px; font-size: 16px; pointer-events: none; } #tip { margin-right: auto; padding: 7px 13px; border-radius: 9px; background: color-mix(in srgb, var(--background) 90%, transparent); } #tip.near { outline: 2px solid var(--bright); } #tip:empty { visibility: hidden; } #panel button { pointer-events: auto; padding: 7px 12px; font-size: 15px; }
+  #herald { position: fixed; z-index: 3; left: 50%; top: 70px; transform: translate(-50%, -12px); padding: 9px 26px; border-radius: 10px; font-size: 24px; font-weight: 700; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; background: color-mix(in srgb, var(--background) 94%, transparent); border: 2px solid var(--accent); } #herald.show { opacity: 1; transform: translate(-50%, 0); }
+  button { font: inherit; font-size: 17px; padding: 9px 16px; border-radius: 10px; cursor: pointer; color: var(--foreground); background: color-mix(in srgb, var(--foreground) 10%, var(--background)); border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent); } button:disabled { opacity: .5; cursor: default; } button b { color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; justify-content: center; margin: 12px 0; } button.on { border-color: var(--accent); outline: 2px solid var(--accent); } button.on:focus-visible { outline: 3px solid var(--bright); }
+  .layer { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: grid; overflow: auto; } .layer .box { pointer-events: auto; box-sizing: border-box; border-radius: 14px; padding: 16px 20px; background: color-mix(in srgb, var(--background) 95%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); font-size: 16px; line-height: 1.4; } .layer p { margin: 6px 0; } .layer h2 { margin: 0 0 6px; font-size: 20px; color: var(--bright); } .layer h3 { margin: 16px 0 4px; font-size: 16px; color: var(--bright); } .layer .row { justify-content: flex-start; margin: 9px 0; } .layer button { font-size: 15px; padding: 8px 12px; } .bad { color: var(--red-text); }
+  .hour { vertical-align: -4px; flex: none; } .type { margin-inline-end: 10px; white-space: nowrap; } .type .hour { margin-inline-end: 4px; } .name { display: flex; align-items: center; gap: 6px; } .small { display: block; margin-top: 2px; font-size: 13px; color: var(--soft); } .small em { font-style: normal; margin-inline-start: 10px; } .small .strong { color: var(--green-text); } .small .weak, .small.short { color: var(--orange-text); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; } .grid button { text-align: start; }
+  #talk, #turn, #pick { place-items: end center; padding: 14px; box-sizing: border-box; } #talk .box { display: flex; gap: 18px; align-items: center; width: min(860px, 100%); } #talk canvas { flex: none; } #talk .words { flex: 1; min-width: 0; font-size: 18px; } #talk .ask { flex-direction: column; align-items: stretch; } #talk .ask button { text-align: start; }
+  #turn, #pick { place-items: center; background: color-mix(in srgb, var(--background) 70%, transparent); } #turn { background: var(--background); } #turn .box { text-align: center; } #turn .row { justify-content: center; } #pick .box { width: min(880px, 100%); }
+  .mons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .mon { display: inline-flex; align-items: center; gap: 8px; text-align: start; padding: 6px 12px 6px 6px !important; } button.mon i { font-style: normal; font-size: 20px; color: var(--bright); min-width: 1ch; }
+  #match { align-content: space-between; padding: 14px; box-sizing: border-box; } .ends { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; } .foeside { width: 330px; min-width: 0; } .card, .trust { box-sizing: border-box; border-radius: 12px; padding: 10px 14px; font-size: 14px; background: color-mix(in srgb, var(--background) 93%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); } .card { width: 330px; min-width: 0; } .foeside .card { width: 100%; } .trust { margin-top: 8px; } .top { display: flex; flex-wrap: wrap; gap: 3px 9px; align-items: baseline; } .top b { font-size: 16px; }
+  .bar { position: relative; height: 19px; margin: 6px 0; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--foreground) 14%, var(--background)); border: 1px solid var(--edge); } .bar i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--green) 45%, var(--background)); transition: width .35s; } .bar.low i { background: color-mix(in srgb, var(--red) 50%, var(--background)); } .bar.love i { background: color-mix(in srgb, var(--magenta) 48%, var(--background)); } .bar span { position: absolute; inset: 0; text-align: center; font-size: 13px; line-height: 19px; }
+  .breath { display: flex; gap: 3px; align-items: center; } .breath i, .bench i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--edge); box-sizing: border-box; } .breath i.full { background: var(--cyan); } .breath span { margin-inline-start: 7px; } .marks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 20px; margin-top: 5px; } .mark { padding: 0 8px; border-radius: 6px; border: 1px solid var(--edge); } .bench { margin-inline-start: auto; display: flex; gap: 4px; } .bench i { border-radius: 3px; } .bench i.full { background: var(--text); }
+  .dial { position: relative; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--background) 93%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); } .dial .at { position: absolute; transform: translate(-50%, -50%); padding: 3px; border-radius: 50%; line-height: 0; border: 2px solid transparent; } .dial .is { border-color: var(--text); } .dial .hour { margin: 0; vertical-align: 0; } .dial b { position: absolute; right: -5px; top: 3px; font-size: 11px; color: var(--green-text); }
+  .deck { width: min(980px, 100%); margin: 0 auto; } .deck .line { font-size: 18px; min-height: 1.4em; } #match-note { min-height: 1.4em; font-size: 14px; } .ripe { border-color: var(--accent); outline: 2px solid var(--accent); }
+  #book { place-items: center; padding: 14px; box-sizing: border-box; } #book .box { width: min(1000px, 100%); height: min(760px, 100%); display: flex; flex-direction: column; } .tabs { display: flex; flex-wrap: wrap; gap: 8px; } .tabs .shut { margin-inline-start: auto; } .page { flex: 1; min-height: 0; overflow: auto; padding: 8px 6px 8px 4px; margin-top: 8px; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .cards button { display: flex; flex-direction: column; align-items: center; text-align: center; } .cards small { color: var(--soft); } .entry { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 10px; } .entry > div { flex: 1; min-width: 240px; } .rule { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 14px; } .rule > div:last-child { flex: 1; min-width: 200px; } .member { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent); } .member > .row { margin-inline-start: auto; } .pack { padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent); overflow-wrap: anywhere; } .list { display: grid; gap: 7px; } .list button { text-align: start; } .told { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--edge); }
+  .layer input:not([type=file]), .layer textarea { font: 14px ui-monospace, monospace; color: var(--text); background: var(--background); border: 1px solid var(--edge); border-radius: 8px; padding: 7px 10px; box-sizing: border-box; } .layer textarea { width: 100%; resize: vertical; }
+  @media (max-width: 760px), (max-height: 520px) { .layer .box { padding: 10px 12px; font-size: 14px; } .layer button { font-size: 13px; padding: 5px 9px; } #talk canvas { width: 64px !important; height: 64px !important; } #talk .words { font-size: 15px; } #match .dial { display: none; } .ends { gap: 6px; } .card, .foeside { width: 48vw; } .card, .trust { padding: 6px 8px; font-size: 12px; } .top b { font-size: 13px; } .breath i { display: none; } .grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 5px; } #match, #talk, #book, #pick { padding: 6px; } #hud, #panel button, #tip { font-size: 13px; } #panel { inset: auto 6px 6px 6px; gap: 4px; } #hud { inset: 6px 6px auto 6px; } .deck .line { font-size: 14px; margin: 2px 0; } #match-note { font-size: 12px; } #herald { font-size: 16px; } }
   [hidden] { display: none !important; }
   #title h1 { margin-bottom: 6px; } #title p { margin: 5px 0; } #title .row { margin: 9px 0; }
   #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
@@ -34,15 +48,18 @@
 <script src="../three.min.js"></script>
 </head>
 <body>
-<div id="hud"><span id="score">0</span><span id="left"></span><span class="dim"><span data-say="best"></span> <span id="best">—</span></span></div>
+<div id="hud"><span id="area"></span><span id="task"></span><span class="count"><span id="score">0</span><span id="best"></span></span></div>
 
 <div id="herald" aria-hidden="true"></div>
-<div id="panel"><span id="tip"></span></div>
+<div id="panel"><span id="tip"></span><button id="b-journal"></button><button id="b-team"></button><button id="b-packs"></button><button id="b-codes"></button><button id="b-places"></button></div>
+<div id="talk" class="layer" hidden></div><div id="match" class="layer" hidden></div><div id="pick" class="layer" hidden></div><div id="turn" class="layer" hidden></div><div id="book" class="layer" hidden></div>
 
 <div id="title" class="screen show"><div>
   <h1 data-say="title"></h1>
   <p data-say="goal"></p>
   <button id="begin" class="plain" data-say="begin"></button>
+  <div class="row" id="skills" role="group"><span data-say="skillWord"></span></div>
+  <div class="row"><button id="t-packs" data-say="tab_packs"></button><button id="t-codes" data-say="tab_codes"></button><button id="fresh" data-say="newKey"></button></div>
   <p class="dim"><button id="to-options" class="plain" data-say="optionsKey"></button></p>
 </div></div>
 
@@ -65,6 +82,9 @@
   <table>
     <tr><td class="key" data-say="arrows"></td><td data-say="kMove"></td></tr>
     <tr><td class="key" data-say="mouse"></td><td data-say="kMouse"></td></tr>
+    <tr><td class="key" data-say="space"></td><td data-say="kAct"></td></tr>
+    <tr><td class="key">1 2 3 4</td><td data-say="kMoves"></td></tr>
+    <tr><td class="key">J T K C L</td><td data-say="kBook"></td></tr>
     <tr><td class="key">Esc / P</td><td data-say="kPause"></td></tr>
     <tr><td class="key">M</td><td data-say="kMute"></td></tr>
     <tr><td class="key">I</td><td data-say="kInfo"></td></tr>
@@ -94,9 +114,10 @@ const KEY_REPEAT = true;                  // true: a held move key repeats, for 
 const ACTIONS = {
   left: ['ArrowLeft', 'a'], right: ['ArrowRight', 'd'], up: ['ArrowUp', 'w'], down: ['ArrowDown', 's'],
   action: ['Space', 'Enter'], pause: ['Escape', 'p'], leave: ['q'], mute: ['m'], help: ['/', '?'], options: ['o'],
-  info: ['i'],
+  info: ['i'], journal: ['j'], team: ['t'], packs: ['k'], codes: ['c'], places: ['l'], back: ['b', 'Backspace'],
+  n1: ['Digit1', 'Numpad1'], n2: ['Digit2', 'Numpad2'], n3: ['Digit3', 'Numpad3'], n4: ['Digit4', 'Numpad4'],
 };
-const PAD = { 8: '?' };      // what a gamepad's other buttons press
+const PAD = { 1: 'b', 2: 'j', 3: 'l', 4: 't', 5: 'k', 8: '?' };      // what a gamepad's other buttons press
 
 // @include shared/kit.js
 // @include words.js
@@ -104,9 +125,16 @@ const PAD = { 8: '?' };      // what a gamepad's other buttons press
 // @include shared/log.js
 // @include shared/base.js
 // @include shared/aid.js
-// @include rules.js
+// @include battle.js
+// @include minds.js
+// @include packs.js
+// @include team.js
+// @include tale.js
 // @include shared/effects.js
+// @include look.js
+// @include stage.js
 // @include game.js
+// @include book.js
 // @include shared/loop.js
 </script>
 </body>

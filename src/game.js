@@ -1,38 +1,273 @@
-// ---- The game: drawing, sound and input. The frame calls build once, reset for each round, update 120 times a
-// second while playing, and draw on every picture. Rules belong in rules.js.
-const DARK = PALETTE.mode === 'dark', clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pick_ = n => Math.floor(random() * n), spot = i => i - (SIZE - 1) / 2;
-let g = null, hero, gem;
-function build() {
-  buildGlow(0.5, 0.6);
-  const tint = (color, k) => new THREE.MeshStandardMaterial({ color: new THREE.Color(PALETTE.background).lerp(new THREE.Color(color), k), roughness: 0.7 }), tiles = [tint(PALETTE.foreground, 0.22), tint(PALETTE.foreground, 0.34)], tile = new THREE.BoxGeometry(0.96, 0.2, 0.96);
-  for (let i = 0; i < SIZE * SIZE; i++) { const m = new THREE.Mesh(tile, tiles[i % 2]); m.position.set(spot(i % SIZE), -0.1, spot(Math.floor(i / SIZE))); m.receiveShadow = true; scene.add(m); }
-  hero = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 20), new THREE.MeshStandardMaterial({ color: PALETTE.accent, roughness: 0.35 }));
-  gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshStandardMaterial({ color: PALETTE.yellow, emissive: PALETTE.yellow, emissiveIntensity: DARK ? 0.5 : 0.1, roughness: 0.2 }));
-  for (const m of [hero, gem]) { m.castShadow = true; scene.add(m); }
+// ---- The game: input, screens and sound, over the rules in tale.js and battle.js. The frame calls build once,
+// reset for each start, update 120 times a second while playing, and draw on every picture.
+const BASE_PACK = new TextDecoder().decode(Uint8Array.from(atob('@file base-pack.json'), c => c.charCodeAt(0)));
+const VIEW = { up: 5.4, back: 9.2, ahead: 3.4 }, SPEED = 4.3, LAYERS = ['talk', 'match', 'pick', 'turn', 'book'], roll = n => Math.floor(random() * n);
+let g = null, world = null, layer = null, clock_ = 0, me_ = null, folk = new Map(), way = null, goal_ = null, saveIn = 0, moving_ = false, back_ = false, waitExit = 0, spot_ = 0, wantBook = null, wantNew = false, resume_ = false, finished = null, fast = false;
+const inWords = t => t[LANG] ?? t.en, nameOf = (kind, id) => { const one = find(world.content, kind, id); return one ? inWords(one.name) : id; }, called = one => one.nick || nameOf('creatures', one.id ?? one.creature), typeWord = type => say(`type_${type}`), typesOf = id => find(world.content, 'creatures', id).types.map(t => t.split(':')[1]);
+const skill = () => saved.get('skill', 'normal'), count_ = id => g.gifts[id] ?? 0;
+
+// Makes a piece of the page. Text always goes in as text, never as markup: some of it comes from packs.
+function make(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (k === 'class') el.className = v; else if (k === 'label') el.setAttribute('aria-label', v); else if (k === 'pressed') { el.setAttribute('aria-pressed', v); el.classList.toggle('on', v); } else if (k === 'css') Object.assign(el.style, v); else if (v !== undefined) el[k] = v;
+  el.append(...kids.filter(kid => kid !== null && kid !== undefined && kid !== false)); return el;
 }
-function resized() { fitCamera(SIZE + 1, SIZE + 1, { tilt: 1, margin: 0.85 }); fitPixels(); }
-function reset() { g = begin(pick_); score = 0; hero.position.set(spot(g.at.x), 0.36, spot(g.at.y)); describe(); tell(standing()); }
-function herald(text, seconds = 1.6) { $('herald').textContent = text; $('herald').className = 'show'; clearTimeout(herald.timer); herald.timer = setTimeout(() => { $('herald').className = ''; }, seconds * 1000); }
-const place_ = ({ x, y }) => `${x + 1}, ${y + 1}`, standing = () => say('stands', { at: place_(g.at), gem: place_(g.gem), n: Math.ceil(g.left) });
-// The board as buttons, for screen readers.
-function describe() { mirror(say('board'), Array.from({ length: SIZE * SIZE }, (_, i) => { const s = { x: i % SIZE, y: Math.floor(i / SIZE) }, is = o => o.x === s.x && o.y === s.y; return `${place_(s)}${is(g.at) ? `, ${say('you')}` : is(g.gem) ? `, ${say('gem')}` : ''}`; }), g.at.y * SIZE + g.at.x, () => {}); }
-function go(dx, dy) {
-  const what = move(g, dx, dy, pick_);
-  if (what === 'wall') { sound(140, 0.08, 'triangle', 100, 0.12); urge(say('wall')); return; }
-  if (what === 'gem') { sound(660, 0.12, 'triangle', 990, 0.16); shake = 0.15; score = g.score; tell(say('found', { gem: place_(g.gem) })); } else sound(320, 0.04, 'triangle', 340, 0.06);
-  describe();
+function icon(type, size = 20) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'hour');
+  path.setAttribute('d', HOURS[type][1]); path.setAttribute('fill', readable(HOURS[type][0], PALETTE.background, 3)); svg.append(path); return svg;
+}
+const typeTag = type => make('span', { class: 'type' }, icon(type), typeWord(type)), picture = (canvas, size, dark = false) => { const c = make('canvas', { width: size * 2, height: size * 2, class: dark ? 'dark' : '' }); c.style.width = c.style.height = `${size}px`; c.setAttribute('aria-hidden', 'true'); c.getContext('2d').drawImage(canvas, 0, 0, size * 2, size * 2); return c; };
+// The six hours as a clock. marked: the types to ring, with what each one is good for said below it.
+function dial(size, marked = []) {
+  const box = make('div', { class: 'dial', css: { width: `${size}px`, height: `${size}px` } }); box.setAttribute('role', 'img'); box.setAttribute('aria-label', say('dialRule'));
+  DIAL.forEach((type, i) => { const a = i / 6 * TAU - TAU / 4, m = marked.length ? strength(multiplier(type, marked)) : 'even'; box.append(make('span', { class: `at ${marked.includes(type) ? 'is' : ''} ${m}`, css: { left: `${50 + Math.cos(a) * 36}%`, top: `${50 + Math.sin(a) * 36}%` } }, icon(type, size / 6.4), m === 'strong' ? make('b', {}, '▲') : null)); });
+  return box;
+}
+
+// ---- Packs and saves
+function loadWorld() { const kept = saved.get('packs', {}), files = Array.isArray(kept.files) ? kept.files.filter(f => typeof f === 'string') : [], off = Array.isArray(kept.off) ? kept.off : []; world = { ...loadPacks([BASE_PACK, ...files], off), files, off }; for (const p of world.packs) if (p.errors.length) log('warn', 'pack', { id: p.id, errors: p.errors.slice(0, 3).map(e => `${e.path} ${e.key}`) }); if (world.packs[0].state !== 'on') throw Error('the base pack is broken'); }
+function keepPacks(files, off) {
+  keep(); const was = saved.get('packs', {}); saved.set('packs', { files, off });
+  if (JSON.stringify(saved.get('packs', {})) !== JSON.stringify({ files, off })) { saved.set('packs', was); return false; }
+  loadWorld(); g = mend(world.content, JSON.parse(JSON.stringify(g))) ?? newGame(world.content); enter(); keep(); return true;
+}
+function keep() { saveIn = 6; if (!FIXED_SEED && g) saved.set('game', { ...g, packs: world.packs.filter(p => p.state === 'on').map(({ id, version, hash }) => ({ id, version, hash })) }); }
+
+function build() {
+  buildGlow(0.2, 0.94); buildSky(); loadWorld(); for (const id of LAYERS) $(id).hidden = true;
+  for (const [id, act] of [['b-journal', () => openBook('journal')], ['b-team', () => openBook('team')], ['b-packs', () => openBook('packs')], ['b-codes', () => openBook('codes')], ['b-places', () => openBook('places')]]) { $(id).onclick = act; $(id).textContent = `${say(`tab_${id.slice(2)}`)} ${{ journal: 'J', team: 'T', packs: 'K', codes: 'C', places: 'L' }[id.slice(2)]}`; }
+  for (const [id, tab] of [['t-packs', 'packs'], ['t-codes', 'codes']]) $(id).onclick = () => { wantBook = tab; startRound(); };
+  $('fresh').onclick = () => freshStart(); $('skills').append(...MINDS.map(mind => make('button', { textContent: say(`mind_${mind}`), pressed: skill() === mind, onclick: event => { saved.set('skill', mind); for (const b of $('skills').querySelectorAll('button')) { b.classList.toggle('on', b === event.currentTarget); b.setAttribute('aria-pressed', b === event.currentTarget); } } })));
+  // Typing in a field is for the field, and Esc leaves the layer before it pauses the game.
+  addEventListener('keydown', event => {
+    if (event.target.matches?.('textarea, input') && !event.target.readOnly) { if (event.key === 'Escape') { event.target.blur(); $('book').querySelector('.tabs button.on')?.focus(); } event.stopImmediatePropagation(); return; }
+    if (event.key === 'Escape' && state === 'playing' && layer === 'book' && !event.repeat) { event.stopImmediatePropagation(); event.preventDefault(); closeLayer(); }
+  }, true);
+  addEventListener('pagehide', () => { if (state !== 'title') keep(); }); addEventListener('blur', () => { if (state === 'playing' && !window.T) show('paused'); });
+  me_ = figure(menderPicture(false), null, 1.75);
+}
+function freshStart() { if (saved.get('game', null) && $('fresh').dataset.sure !== 'yes') { $('fresh').dataset.sure = 'yes'; fill($('fresh'), 'newSure'); tell(spoken('newSure')); return; } wantNew = true; startRound(); }
+const screenInput = key => key === 'n' ? (freshStart(), true) : false;
+function resized() { fitPixels(); }
+function reset() {
+  if (!resume_) { const was = wantNew ? null : saved.get('game', null); g = mend(world.content, was) ?? newGame(world.content); if (was && !g.quests) saved.set('game-old', was); }
+  const fresh = !Object.keys(g.quests).length; resume_ = wantNew = false; finished = null; m = null; queue.length = 0; $('fresh').dataset.sure = ''; fill($('fresh'), 'newKey');
+  enter(); if (wantBook) { openBook(wantBook); wantBook = null; } else if (state !== 'playing') { queue.push(...advance(world.content, g, { asked: true })); if (queue.length) nextShow(); else if (!fresh) tell(standing()); }
+}
+function enter() { way = goal_ = null; closeLayer(); buildLand(world.content, g); buildStage(world.content, g); for (const one of folk.values()) drop(one.f); folk.clear(); meetFolk(); fillHud(); lookAt(true); shadows(true); renderer.shadowMap.needsUpdate = true; score = Object.values(g.journal).reduce((n, one) => n + one.joined, 0); }
+function meetFolk() {
+  const now = things(world.content, g), keys = new Set(now.map(t => t.key));
+  for (const [key, one] of folk) if (!keys.has(key)) { drop(one.f); folk.delete(key); }
+  for (const t of now) if (!folk.has(t.key) && ['people', 'creatures', 'gifts'].includes(t.kind)) {
+    const f = t.kind === 'people' ? figure(personPicture(world.content, t.id), null, 1.75, { kind: 'breathe', speed: 0.7 }) : t.kind === 'creatures' ? figure(portrait(world.content, t.id), portrait(world.content, t.id, true), 1.55, find(world.content, 'creatures', t.id).look.idle) : figure(giftPicture(t.id), null, 0.8, { kind: 'float', speed: 1 });
+    f.group.position.set(t.x, 0, t.y); folk.set(t.key, { f, thing: t });
+  }
+}
+const giftPicture = id => paper(`gift ${id}`, c => { const tone = ['#7fe0e0', '#ffcf5a', '#c9a36b', '#ffb347', '#fff0c4', '#e88a5a', '#b46ad0'][[...find(world.content, 'gifts', id).id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 7], line = w => { c.lineWidth = w; c.strokeStyle = '#4a3140'; c.lineJoin = 'round'; c.stroke(); }; oval(c, 0, -78, 46, 40); c.fillStyle = tone; c.fill(); line(7); oval(c, -14, -92, 13, 9); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); smooth(c, [[-66, -66], [66, -66], [50, -6], [-50, -6]]); c.fillStyle = '#d99a5c'; c.fill(); line(7); for (const x of [-26, 0, 26]) { c.beginPath(); c.moveTo(x, -58); c.lineTo(x * 0.8, -12); line(4); } });
+function fillHud() { put_('area', inWords(world.content.areas.get(g.area).name)); const now = goals(world.content, g).at(-1); put_('task', now ? inWords(now.text) : ''); }
+function herald(text, seconds = 2.2) { $('herald').textContent = text; $('herald').className = 'show'; clearTimeout(herald.timer); herald.timer = setTimeout(() => { $('herald').className = ''; }, seconds * 1000); }
+
+// ---- Layers over the world: talking, matches, choosing three, handing over, and the book
+function openLayer(name) { layer = name; for (const id of LAYERS) $(id).hidden = id !== name; for (const id of ['hud', 'panel', 'mirror']) $(id).inert = true; $('hud').hidden = $('panel').hidden = true; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); aimLayer(); }
+function closeLayer() { layer = null; for (const id of LAYERS) $(id).hidden = true; $('hud').hidden = $('panel').hidden = false; if (state === 'playing') for (const id of ['hud', 'panel', 'mirror']) $(id).inert = false; document.activeElement?.blur(); fillHud(); }
+const reachable = () => [...$(layer).querySelectorAll('button, textarea, input')].filter(b => !b.disabled && b.getClientRects().length);
+function aimLayer() { const all = reachable(); (all.find(b => b.dataset.first) ?? all[0])?.focus({ preventScroll: true }); }
+// Arrow keys go to the nearest thing on that side.
+function steer(dx, dy) {
+  const from = document.activeElement?.getBoundingClientRect(), all = reachable(); if (!from || !$(layer).contains(document.activeElement)) { aimLayer(); return; }
+  const mid = r => [(r.left + r.right) / 2, (r.top + r.bottom) / 2], [x, y] = mid(from); let best = null, least = Infinity;
+  for (const b of all) { if (b === document.activeElement) continue; const r = b.getBoundingClientRect(), [i, j] = mid(r), on = dx ? (dx > 0 ? r.left - from.left : from.right - r.right) : dy > 0 ? r.top - from.top : from.bottom - r.bottom, gap = dx ? Math.max(0, r.top - from.bottom, from.top - r.bottom) : Math.max(0, r.left - from.right, from.left - r.right), far = Math.abs(dx ? i - x : j - y) + gap * 4 + Math.abs(dx ? j - y : i - x) * 0.3; if (on > 3 && !(dx && gap > 0) && far < least) { least = far; best = b; } }
+  if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); sound(420, 0.03, 'triangle', 430, 0.05); }
+}
+
+// ---- What the story shows, one thing after another
+const queue = [];
+function nextShow() {
+  const one = queue.shift();
+  if (!one) { if (layer === 'talk') closeLayer(); meetFolk(); keep(); if (finished) { const done = finished; finished = null; resume_ = true; sound(523, 0.4, 'triangle', 784, 0.15); score = Object.values(g.journal).reduce((n, j) => n + j.joined, 0); endRound(true, { title: say('chapterDone'), detail: say('chapterSays', { quest: nameOf('quests', done), n: score }) }); } return; }
+  if (one.do === 'quest') { herald(nameOf('quests', one.quest), 3); sound(392, 0.3, 'triangle', 587, 0.12); nextShow(); return; }
+  if (one.do === 'done') { finished = one.quest; nextShow(); return; }
+  if (one.do === 'fight') { openPick({ kind: 'rival', rival: one.rival }); return; }
+  const who = one.by ? nameOf('people', one.by) : one.gift ? say('gotGift') : '', text = one.gift ? say('gave', { n: one.count, gift: nameOf('gifts', one.gift) }) : typeof one.text === 'string' ? one.text : inWords(one.text), art = one.by ? personPicture(world.content, one.by) : one.gift ? giftPicture(one.gift) : one.creature ? portrait(world.content, one.creature) : null;
+  if (one.gift) sound(660, 0.16, 'triangle', 990, 0.12); else sound(300 + (one.by ?? 'x').length * 11, 0.05, 'triangle', 330, 0.07);
+  const choices_ = one.do === 'ask' ? one.options.map((option, n) => make('button', { textContent: typeof option === 'string' ? option : inWords(option), onclick: () => { if (one.act) one.act(n); else { const was = JSON.stringify(mood(world.content, g)); queue.unshift(...answer(world.content, g, one.quest, n)); if (JSON.stringify(mood(world.content, g)) !== was) { buildLand(world.content, g); buildStage(world.content, g); renderer.shadowMap.needsUpdate = true; } } nextShow(); } })) : [make('button', { textContent: say('goOn'), onclick: nextShow })];
+  $('talk').replaceChildren(make('div', { class: 'box' }, art ? picture(art, 116) : null, make('div', { class: 'words' }, who ? make('h2', { textContent: who }) : null, make('p', { textContent: text }), make('div', { class: `row ${one.do === 'ask' ? 'ask' : ''}` }, ...choices_))));
+  openLayer('talk'); tell(sentences([who, text], LANG));
+}
+const showAll = list_ => { queue.push(...list_); nextShow(); };
+
+// ---- Walking about
+const steps = n => say('steps', { n: Math.max(1, Math.round(n)) }), thingName = t => ['creatures', 'people', 'gifts'].includes(t.kind) ? nameOf(t.kind, t.id) : say(`thing_${t.kind}`), whereIs = t => say('whereIs', { what: thingName(t), where: say(`to_${heading(t.x - g.x, t.y - g.y)}`), far: steps(t.far) });
+function standing() { const now = goals(world.content, g).at(-1), near = nearby(world.content, g).slice(0, 4); return sentences([inWords(world.content.areas.get(g.area).name), now && inWords(now.text), ...near.map(whereIs)], LANG); }
+function describe() { const near = nearby(world.content, g); spot_ = clamp(spot_, 0, Math.max(0, near.length - 1)); mirror(say('places'), near.map(whereIs), spot_, i => goTo(near[i])); }
+function goTo(t) { closeLayer(); way = route(world.content.areas.get(g.area), g, t) ?? null; goal_ = t; if (way) tell(say('walkingTo', { what: thingName(t) })); else { goal_ = null; urge(say('noWay')); } }
+function interact(t) {
+  way = goal_ = null;
+  if (t.kind === 'people') showAll(talk(world.content, g, t.id));
+  else if (t.kind === 'creatures') { const made = meet(world.content, g, t, roll); startMatch({ kind: 'wild', thing: t, mind: 'gentle', habits: [] }, made, [g.team.slice(0, IN_MATCH), made.foes]); }
+  else if (t.kind === 'sign') showAll((world.content.areas.get(g.area).signs ?? []).map(text => ({ do: 'say', text }))); else if (t.kind === 'clock') showAll([{ do: 'say', text: say(mood(world.content, g).mist < 0.4 ? 'clockGoes' : 'clockStill') }]);
+  else if (t.kind === 'camp') { g.resting = {}; meetFolk(); sound(330, 0.3, 'triangle', 440, 0.1); tell(say('rested')); openBook('team'); }
+  else pickUp(t);
+}
+function pickUp(t) { take(g, t); const one = folk.get(t.key); if (one) burst('stars', '#ffe08a', one.f.group.position.clone().add(new THREE.Vector3(0, 0.6, 0))); meetFolk(); sound(660, 0.16, 'triangle', 990, 0.14); const text = say('gave', { n: 1, gift: nameOf('gifts', t.id) }); herald(text); tell(text); keep(); }
+function leaveBy(side) {
+  const to = ways(world.content, g.area, side); if (!to.length) { if (waitExit <= 0) { waitExit = 4; herald(say('roadEnds')); tell(say('roadEnds')); } return; }
+  const go_ = id => { arrive(world.content, g, id, side); enter(); keep(); const name_ = nameOf('areas', id); herald(name_); tell(name_); const show_ = advance(world.content, g); if (show_.length) showAll(show_); };
+  way = goal_ = null; if (to.length === 1) go_(to[0]); else showAll([{ do: 'ask', text: say('whichWay'), options: to.map(id => nameOf('areas', id)), act: n => go_(to[n]) }]);
 }
 function update(dt) {
-  if (wasPressed('info')) urge(standing());
-  const dx = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0), dy = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0);
-  if (dx || dy) go(dx, dx ? 0 : dy);
-  if (wasClicked(0)) { const p = pickPlane(0); if (p) { const x = Math.round(p.x) - spot(g.at.x), z = Math.round(p.z) - spot(g.at.y); if (x || z) Math.abs(x) >= Math.abs(z) ? go(Math.sign(x), 0) : go(0, Math.sign(z)); } }
-  if (pass(g, dt)) endRound(true, { title: say('timeUp'), detail: say('result', { n: g.score }) });
+  g.time += dt; waitExit -= dt;
+  const right = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0), down = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0), act = wasPressed('action');
+  if (wasPressed('info')) urge(layer === 'match' ? matchStands() : layer ? $(layer).textContent.slice(0, 600) : standing());
+  if (layer) {
+    const on = document.activeElement, held_ = $(layer).contains(on); moving_ = false; if (layer === 'match') matchTicks(dt, act);
+    if (layer && !$(layer).contains(document.activeElement)) aimLayer();
+    if (right || down) steer(right, right ? 0 : down); if (act && held_ && on.isConnected) on.click();
+    if (layer === 'match') for (let n = 0; n < 4; n++) if (wasPressed(`n${n + 1}`)) $('match').querySelector(`[data-move="${n}"]:not(:disabled)`)?.click();
+    if (layer === 'book' && ['back', 'journal', 'team', 'packs', 'codes', 'places'].some(wasPressed)) closeLayer();
+    return;
+  }
+  for (const tab of ['journal', 'team', 'packs', 'codes', 'places']) if (wasPressed(tab)) { openBook(tab); return; }
+  if (_reading) { if (down || right) { spot_ += down || right; describe(); } }
+  let dx = 0, dy = 0;
+  if (!_reading) { dx = (isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0); dy = (isHeld('down') ? 1 : 0) - (isHeld('up') ? 1 : 0); }
+  if (dx || dy) way = goal_ = null;
+  else if (way) { while (way.length && Math.hypot(way[0].x - g.x, way[0].y - g.y) < 0.08) { g.x = way[0].x; g.y = way[0].y; way.shift(); } if (way.length) { dx = way[0].x - g.x; dy = way[0].y - g.y; } else { const t = goal_; way = goal_ = null; if (t?.key) interact(t); if (layer) return; } }
+  const long = Math.hypot(dx, dy); moving_ = long > 0;
+  if (moving_) { const step = Math.min(SPEED * dt, way ? long : 9) / long; back_ = dy < -0.5 * Math.abs(dx || 0.01) && dy < 0; if (Math.abs(dx) > 0.1) me_.face = Math.sign(dx); const side = walk(world.content, g, dx * step, dy * step); if (side && !way) { leaveBy(side); return; } if ((saveIn -= dt) < 0) keep(); }
+  const near = inReach(world.content, g); if (near?.kind === 'gifts' && near.far < 0.9) { pickUp(near); return; }
+  if (act && near) { interact(near); return; }
+  if (wasClicked(0)) { const p = pickPlane(0); if (p) { const x = Math.round(p.x), y = Math.round(p.z), hit = things(world.content, g).map(t => [Math.hypot(t.x - p.x, t.y - p.z), t]).sort((a, b) => a[0] - b[0])[0]; if (hit && hit[0] < 1) goTo(hit[1]); else { way = route(world.content.areas.get(g.area), g, { x, y }); goal_ = null; } } }
 }
+
+// ---- Choosing three, for matches with other people
+function openPick(options, team = g.team, chosen = null) {
+  const rival = options.rival && world.content.rivals.get(options.rival), foes = options.foes ?? rival.team.map(f => ({ id: f.creature, level: f.level })), picked = chosen ?? team.slice(0, IN_MATCH), who = options.by ?? (rival ? nameOf('people', rival.person) : say('friend'));
+  const line_ = one => make('span', { class: 'mon' }, picture(portrait(world.content, one.id), 58), make('span', {}, make('b', { textContent: called(one) }), ` ${say('level', { n: one.level })}`, make('br'), ...typesOf(one.id).map(typeTag)));
+  const draw_ = () => { $('pick').replaceChildren(make('div', { class: 'box' }, make('h2', { textContent: options.title ?? say('matchWith', { who }) }), options.hideFoes ? null : make('p', { textContent: say('theirTeam') }), options.hideFoes ? null : make('div', { class: 'mons' }, ...foes.map(line_)), make('p', { textContent: say('chooseThree') }), make('div', { class: 'mons' }, ...team.map(one => { const at = picked.indexOf(one), b = make('button', { class: 'mon', pressed: at >= 0, onclick: () => { if (at >= 0) picked.splice(at, 1); else if (picked.length < IN_MATCH) picked.push(one); draw_(); [...$('pick').querySelectorAll('button.mon')][team.indexOf(one)].focus(); } }); b.append(...line_(one).childNodes, make('i', { textContent: at >= 0 ? `${at + 1}` : '' })); return b; })), make('div', { class: 'row' }, make('button', { textContent: say('startMatch'), disabled: !picked.length, onclick: () => { document.activeElement.blur(); options.go ? options.go(picked) : startRival(options, picked); } }), options.kind === 'rival' ? make('button', { textContent: say('later'), onclick: () => { closeLayer(); nextShow(); } }) : null))); };
+  draw_(); openLayer('pick'); const first = $('pick').querySelector('.row button'); first?.focus(); tell(sentences([options.title ?? say('matchWith', { who }), options.hideFoes ? '' : say('theirTeam'), ...options.hideFoes ? [] : foes.map(f => listed([called(f), say('level', { n: f.level })], LANG))], LANG));
+}
+function startRival({ rival }, picked) {
+  const rest_ = g.team.filter(one => !picked.includes(one)); g.team = [...picked, ...rest_]; const made = challenge(world.content, g, rival, roll), n = picked.length; if (n < IN_MATCH) made.state.sides[0].team.length = Math.min(made.state.sides[0].team.length, n);
+  const one = world.content.rivals.get(rival); startMatch({ kind: 'rival', rival, mind: skill() === 'normal' ? one.mind ?? 'normal' : skill(), habits: one.habits ?? [], by: nameOf('people', one.person) }, made, [picked, made.foes]);
+}
+
+// ---- A match on screen. m.state is the truth; m.seen is what has been shown of it so far.
+let m = null;
+function startMatch(options, made, teams) {
+  m = { ...options, state: made.state, foes: made.foes, teams, list: [...made.events], wait: 0.2, seen: [null, null], figs: [null, null], picks: [null, null], who: 0, menu: null, line: '', sealed: null };
+  for (const i of [0, 1]) setOut(i, m.state.sides[i].at);
+  const name_ = called(teams[1][0]); m.line = options.kind === 'wild' ? say('meets', { who: name_ }) : say('begins', { who: options.by ?? say('friend') }); tell(m.line); sound(294, 0.18, 'triangle', 440, 0.13);
+  $('match').replaceChildren(); openLayer('match'); lookAt(true); drawMatch();
+}
+function setOut(i, at) {
+  const f = m.state.sides[i].team[at], old = m.figs[i]; if (old) drop(old);
+  const looks = find(world.content, 'creatures', f.creature).look, fig = figure(portrait(world.content, f.creature), portrait(world.content, f.creature, true), i ? 2.5 : 2.9, looks.idle); fig.face = fig.faceNow = i ? -1 : 1; fig.group.position.copy(STAGE).add(i ? new THREE.Vector3(2.15, 0, -1.3) : new THREE.Vector3(-1.9, 0, 0.9)); if (old) fig.hop = 1;
+  m.figs[i] = fig; m.seen[i] = { at, creature: f.creature, types: f.types, level: f.level, max: f.max, hp: f.hp, breath: f.breath, status: f.status, shield: f.shield, charged: f.charged };
+}
+const fighterName = i => { const name_ = called(m.teams[i][m.seen[i].at]); return i && called(m.teams[0][m.seen[0].at]) === name_ ? say('theirs', { who: name_ }) : name_; };
+function playEvent(e) {
+  const i = e.side, s = m.seen[i], fig = m.figs[i], who = i === undefined ? fighterName(1) : fighterName(i), at = fig?.group.position.clone().add(new THREE.Vector3(0, 1.1, 0.3));
+  switch (e.type) {
+    case 'move': { const { show: art, type } = find(world.content, 'moves', e.move), t = type.split(':')[1]; fig.lunge = 1; m.art = art ?? { kind: 'stars', colour: HOURS[t][0] }; sound(260 + DIAL.indexOf(t) * 60, 0.12, 'triangle', 180 + DIAL.indexOf(t) * 70, 0.14); return [say('ev_move', { who, move: nameOf('moves', e.move) }), 0.75]; }
+    case 'hurt': s.hp = e.hp; fig.hit = fig.flash = 1; burst(m.art?.kind ?? 'stars', m.art?.colour ?? '#ffffff', at, e.strength === 'strong' ? 18 : 10); noise(0.1, e.strength === 'strong' ? 0.25 : 0.14, e.strength === 'weak' ? 700 : 1800); if (e.strength === 'strong') shake = 0.12; return [say(`hurt_${e.how === 'hit' ? e.strength : e.how}`, { who, n: e.amount }), 0.85];
+    case 'heal': s.hp = e.hp; burst('petals', '#a8f0b0', at, 9); sound(520, 0.2, 'triangle', 780, 0.1); return [say('ev_heal', { who, n: e.amount }), 0.7];
+    case 'status': s.status = e.status; sound(240, 0.2, 'triangle', 160, 0.12); return [say(`ev_${e.status}`, { who }), 0.9];
+    case 'clear': s.status = null; return [say('ev_clear', { who }), 0.5];
+    case 'immune': return [say('ev_immune', { who }), 0.6];
+    case 'breath': s.breath = clamp(s.breath + e.amount, 0, BREATH); return [say(e.amount > 0 ? 'ev_breathUp' : 'ev_breathDown', { who, n: Math.abs(e.amount) }), 0.6];
+    case 'shield': s.shield = true; burst('rings', '#ffffff', at, 8); return [say('ev_shield', { who }), 0.7];
+    case 'charge': s.charged = true; burst('rays', '#ffe08a', at, 12); return [say('ev_charge', { who }), 0.7];
+    case 'trait': return [say('ev_trait', { who, trait: nameOf('traits', e.trait) }), 0.6];
+    case 'leaves': return [say('ev_leaves', { who }), 0.5];
+    case 'enters': { setOut(i, m.enter?.[i] ?? s.at); Object.assign(m.seen[i], { status: null, shield: false, charged: false }); if (m.before) m.seen[i].hp = m.before[i][m.seen[i].at]; sound(392, 0.12, 'triangle', 523, 0.12); return [say('ev_enters', { who: fighterName(i) }), 0.8]; }
+    case 'rest': return [say('ev_rest', { who }), 0.6];
+    case 'dozes': fig.doze = true; sound(300, 0.5, 'triangle', 120, 0.13); return [say('ev_dozes', { who }), 1.1];
+    case 'gift': if (e.liked) { g.gifts[e.gift]--; m.figs[1].hop = 1; } return [say(e.liked ? 'ev_giftYes' : 'ev_giftNo', { who, gift: nameOf('gifts', e.gift) }), 1];
+    case 'trust': m.trust = e.trust; if (e.amount > 0) { burst('stars', '#ffd36e', m.figs[1].group.position.clone().add(new THREE.Vector3(0, 1.4, 0.3)), 7); sound(500 + e.trust * 3, 0.15, 'triangle', 600 + e.trust * 3, 0.1); } return e.amount ? [say(e.amount > 0 ? 'ev_trust' : 'ev_trustLost', { n: Math.abs(e.amount), why: say(`why_${e.why}`) }), 0.75] : null;
+    default: return null;
+  }
+}
+function matchTicks(dt, act) {
+  if (!m.list) return;
+  m.wait -= dt * (fast ? 50 : 1); if (act && m.list.length) m.wait = 0;
+  while (m.list && m.wait <= 0) {
+    const e = m.list.shift();
+    if (!e) { m.list = null; const s = m.state; for (const i of [0, 1]) { const f = active(s, i); Object.assign(m.seen[i], { hp: f.hp, breath: f.breath, status: f.status, shield: f.shield, charged: f.charged }); } if (s.wild) m.trust = s.wild.trust; if (s.over) endMatch(); else yourTurn(); return; }
+    const shown = playEvent(e); if (!shown) continue;
+    [m.line, m.wait] = shown; if (calm()) m.wait += 0.2; tell(m.line); drawMatch();
+  }
+}
+function yourTurn() {
+  const s = m.state; m.menu = null;
+  if (m.kind === 'hotseat') { m.who = choices(s, 0)[0] === null ? 1 : 0; m.picks = [choices(s, 0)[0] === null ? null : undefined, choices(s, 1)[0] === null ? null : undefined]; handOver(m.who); return; }
+  // The other side chooses first, before you do, and only from what it has seen.
+  m.sealed = decide(view(s, 1, roll), 1, m.mind, roll, m.habits);
+  if (choices(s, 0)[0] === null) { go(null, m.sealed); return; }
+  m.line = s.need[0] ? say('whoNext') : say('yourMove', { who: fighterName(0) }); drawMatch(); tell(m.line);
+}
+function choose(c) {
+  if (m.list || !allowed(m.state, m.who, c)) return;
+  if (m.kind !== 'hotseat') { go(c, m.sealed); return; }
+  m.picks[m.who] = c; if (m.who === 0 && m.picks[1] === undefined) { handOver(1); return; } go(m.picks[0], m.picks[1]);
+}
+function handOver(i) { m.who = i; const name_ = say('player', { n: i + 1 }); $('turn').replaceChildren(make('div', { class: 'box' }, make('h2', { textContent: say('passTo', { who: name_ }) }), make('p', { textContent: say('passSays') }), make('div', { class: 'row' }, make('button', { textContent: say('ready'), onclick: () => { m.line = say(m.state.need[i] ? 'whoNext' : 'yourMove', { who: called(m.teams[i][m.seen[i].at]) }); openLayer('match'); drawMatch(); tell(m.line); } })))); openLayer('turn'); tell(say('passTo', { who: name_ })); }
+function go(a, b) {
+  const r = play(m.state, a, b); m.enter = [a, b].map(c => c?.do === 'switch' ? c.to : null); m.before = m.state.sides.map(side => side.team.map(f => f.hp)); m.state = r.state; m.list = r.events; m.wait = 0; m.menu = null; if (layer !== 'match') openLayer('match'); drawMatch();
+}
+function endMatch() {
+  const { winner, how } = m.state.over, foe = fighterName(1), was = m; let text;
+  if (m.kind === 'hotseat') text = winner === null ? say('draw') : say('wins', { who: say('player', { n: winner + 1 }) }); else text = how === 'joined' ? say('joins', { who: foe }) : how === 'gone' ? say('goneAway', { who: foe }) : how === 'left' ? say('goodbye', { who: foe }) : winner === 0 ? say('youWin') : winner === null ? say('draw') : say(m.kind === 'shadow' ? 'youLoseShadow' : 'youLose');
+  const lines_ = []; let show_ = [];
+  if (m.kind === 'wild' || m.kind === 'rival') {
+    const r = settleMatch(world.content, g, m.state, m.foes, { thing: m.thing ?? null, rival: m.rival ?? null }); show_ = r.show; log('info', 'match', { kind: m.kind, how, winner, turns: m.state.turn });
+    for (const n of r.news) { const one = [...g.team, ...g.store].find(o => o.uid === n.uid); lines_.push(say('levelUp', { who: called(one), n: n.level })); for (const move of n.learned) lines_.push(say('learned', { who: called(one), move: nameOf('moves', move) })); if (n.grew) lines_.push(say('grew', { who: nameOf('creatures', n.id), into: nameOf('creatures', n.grew) })); }
+    if (r.joined) { lines_.push(say(g.team.some(o => o.uid === r.joined.uid) ? 'inTeam' : 'inStore')); m.figs[1].hop = 1; }
+  } else log('info', 'match', { kind: m.kind, how, winner, turns: m.state.turn });
+  if (winner === 0) for (const [f, s] of [[392, 0], [494, 0.12], [587, 0.24]]) setTimeout(() => sound(f, 0.25, 'triangle', f, 0.12), s * 1000);
+  m.line = text; m.after = lines_; m.menu = 'over'; m.leave = () => { for (const f of was.figs) drop(f); m = null; closeLayer(); if (was.kind === 'shadow' || was.kind === 'hotseat') { lookAt(true); openBook('codes'); return; } meetFolk(); lookAt(true); keep(); showAll(show_); }; drawMatch(); tell(sentences([text, ...lines_], LANG));
+}
+function matchStands() { const side = i => { const s = m.seen[i]; return listed([fighterName(i), say('level', { n: s.level }), s.types.map(typeWord).join(' / '), say('healthOf', { n: s.hp, max: s.max }), say('breathOf', { n: s.breath }), s.status && say(`status_${s.status}`), s.shield && say('shielded'), s.charged && say('charged')], LANG); }; return sentences([m.line, side(0), side(1), m.state.wild && say('trustOf', { n: m.trust ?? m.state.wild.trust })], LANG); }
+function effectText(e) { return e.do === 'status' ? say(e.to === 'foe' ? 'fx_status' : 'fx_selfStatus', { what: say(`status_${e.status}`) }) : e.do === 'breath' || e.do === 'tire' ? say(`fx_${e.do}_${e.to ?? 'self'}${e.do === 'breath' && e.amount < 0 ? '_less' : ''}`, { n: Math.abs(e.amount) }) : say(`fx_${e.do}`, { n: e.amount ?? 0 }); }
+const moveText = move => sentences([move.power ? say('power', { n: move.power }) : '', move.priority ? say('goesFirst') : '', ...move.effects.map(effectText)], LANG);
+function drawMatch() {
+  const s = m.state, mine = m.who, busy = !!m.list || m.menu === 'over', note_ = make('p', { id: 'match-note', class: 'dim' }), keepAt = [...$('match').querySelectorAll('button')].indexOf(document.activeElement);
+  const card = i => { const f = m.seen[i], c = make('div', { class: `card side${i}` }, make('div', { class: 'top' }, make('b', { textContent: called(m.teams[i][f.at]) }), make('span', { textContent: say('level', { n: f.level }) }), ...f.types.map(typeTag)), bar('hp', f.hp / f.max, say('healthOf', { n: f.hp, max: f.max })), make('div', { class: 'breath', label: say('breathOf', { n: f.breath }) }, ...Array.from({ length: BREATH }, (_, n) => make('i', { class: n < f.breath ? 'full' : '' })), make('span', { textContent: say('breathOf', { n: f.breath }) })), make('div', { class: 'marks' }, ...[f.status && say(`status_${f.status}`), f.shield && say('shielded'), f.charged && say('charged')].filter(Boolean).map(t => make('span', { class: 'mark', textContent: t })), make('span', { class: 'bench', label: say('awakeOf', { n: awake(s, i) }) }, ...s.sides[i].team.map(one => make('i', { class: one.hp ? 'full' : '' }))))); c.firstChild.nextSibling.classList.add('health'); return c; };
+  const tell_ = text => ({ onfocus: () => { note_.textContent = text; }, onpointerenter: () => { note_.textContent = text; } }), buttons = [];
+  if (m.menu === 'over') buttons.push(make('div', { class: 'row' }, make('button', { textContent: say('goOn'), onclick: m.leave })));
+  else if (!busy) {
+    const me = active(s, mine), foe = active(s, 1 - mine);
+    if (m.menu === 'gift') buttons.push(make('div', { class: 'grid' }, ...Object.keys(g.gifts).filter(id => count_(id) > 0 && find(world.content, 'gifts', id)).map(id => make('button', { onclick: () => choose({ do: 'gift', gift: id }), ...tell_(inWords(find(world.content, 'gifts', id).about)) }, `${nameOf('gifts', id)} × ${count_(id)}`)), make('button', { textContent: say('backWord'), onclick: () => { m.menu = null; drawMatch(); aimLayer(); } })));
+    else {
+      if (!s.need[mine]) buttons.push(make('div', { class: 'grid moves' }, ...me.moves.map((move, n) => { const cost = costOf(me, move), short = Math.max(0, cost - me.breath), much = strength(multiplier(move.type, foe.types)), about = sentences([moveText(move), short && short <= OVERREACH ? say('overreachBy', { n: Math.round(me.max * 0.08 * short) }) : ''], LANG); const b = make('button', { disabled: !allowed(s, mine, { do: 'move', n }), onclick: () => choose({ do: 'move', n }), label: sentences([nameOf('moves', move.id), typeWord(move.type), say('costs', { n: cost }), move.power ? say(much) : '', about], LANG), ...tell_(about) }, make('span', { class: 'name' }, icon(move.type), nameOf('moves', move.id)), make('span', { class: `small ${short ? 'short' : ''}` }, say('costs', { n: cost }), move.power ? make('em', { class: much, textContent: `${{ strong: '▲ ', even: '', weak: '▼ ' }[much]}${say(much)}` }) : null)); b.dataset.move = n; return b; })));
+      const bench = s.sides[mine].team.map((f, to) => ({ f, to })).filter(({ to }) => to !== s.sides[mine].at), wild = s.wild && !s.need[0];
+      buttons.push(make('div', { class: 'grid' }, ...bench.map(({ f, to }) => make('button', { disabled: !allowed(s, mine, { do: 'switch', to }), onclick: () => choose({ do: 'switch', to }), ...tell_(listed([say('healthOf', { n: f.hp, max: f.max }), say('breathOf', { n: f.breath }), f.types.map(typeWord).join(' / ')], LANG)) }, make('span', { class: 'name' }, ...f.types.map(t => icon(t)), say('switchTo', { who: called(m.teams[mine][to]) })), make('span', { class: 'small', textContent: f.hp ? say('healthOf', { n: f.hp, max: f.max }) : say('dozing') }))),
+        s.need[mine] ? null : make('button', { textContent: say('rest'), onclick: () => choose({ do: 'rest' }), ...tell_(say('restSays')) }), wild ? make('button', { textContent: say('giveGift'), disabled: !Object.keys(g.gifts).some(id => count_(id) > 0 && find(world.content, 'gifts', id)), onclick: () => { m.menu = 'gift'; drawMatch(); aimLayer(); }, ...tell_(say('giftSays')) }) : null, wild ? make('button', { class: s.wild.trust >= 100 ? 'ripe' : '', textContent: say('invite'), disabled: s.wild.trust < 100, onclick: () => choose({ do: 'invite' }), ...tell_(say('inviteSays')) }) : null, wild ? make('button', { textContent: say('goodbyeWord'), onclick: () => choose({ do: 'leave' }), ...tell_(say('leaveSays')) }) : null));
+      if (!s.need[mine]) { const [a, b] = [pace(me), pace(foe)]; note_.textContent = a === b ? say('sameSpeed') : say('fasterIs', { who: a > b ? called(m.teams[mine][m.seen[mine].at]) : fighterName(1 - mine) }); }
+    }
+  }
+  const trust = s.wild ? make('div', { class: 'trust' }, bar('love', (m.trust ?? s.wild.trust) / 100, say('trustOf', { n: m.trust ?? s.wild.trust })), make('span', { class: 'dim', textContent: say('turnOf', { n: Math.min(WILD_TURNS, s.turn + (m.list ? 0 : 1)), max: WILD_TURNS }) })) : null;
+  $('match').replaceChildren(make('div', { class: 'ends' }, card(0), dial(112, m.seen[1 - mine].types), make('div', { class: 'foeside' }, card(1), trust)), make('div', { class: 'box deck' }, make('p', { class: 'line', textContent: m.line }), ...(m.menu === 'over' ? m.after : []).map(textContent => make('p', { textContent })), ...buttons, busy ? null : note_));
+  if (!busy || m.menu === 'over') { const all = reachable(); if (state === 'playing') (all[keepAt] && m.kept === m.who && m.menu === null ? all[keepAt] : all[0])?.focus({ preventScroll: true }); m.kept = m.who; }
+}
+const bar = (kind, k, text) => { const b = make('div', { class: `bar ${kind} ${kind === 'hp' && k < 0.25 ? 'low' : ''}` }, make('i', { css: { width: `${clamp(k, 0, 1) * 100}%` } }), make('span', { textContent: text })); return b; };
+
+// ---- Every picture
+function lookAt(now = false, dt = 0) {
+  const at = layer === 'match' || m ? [STAGE.x, STAGE.y + 2.7, STAGE.z + 8.4, STAGE.x, 0.35 + (innerHeight < 500 ? -0.4 : 0), STAGE.z - 1] : [g.x, VIEW.up, g.y + VIEW.back, g.x, 1.1, g.y - VIEW.ahead], k = now || calm() ? 1 : 1 - Math.exp(-7 * dt);
+  const p = camera.position; p.set(p.x + (at[0] - p.x) * k, p.y + (at[1] - p.y) * k, p.z + (at[2] - p.z) * k); lookAt.to = (lookAt.to ?? new THREE.Vector3()).lerp(new THREE.Vector3(at[3], at[4], at[5]), k); camera.lookAt(lookAt.to);
+  sun.target.position.set(lookAt.to.x, 0, lookAt.to.z); sun.target.updateMatrixWorld(); sun.position.set(lookAt.to.x + 9, 14, lookAt.to.z + 5);
+}
+let _told = 0, _shadowAt = '';
 function draw(dt) {
-  put_('left', say('seconds', { n: Math.ceil(g.left) })); put_('tip', state === 'playing' ? say('tip') : '');
-  document.body.classList.toggle('playing', state === 'playing');
-  const near = (from, to) => calm() ? to : THREE.MathUtils.damp(from, to, 18, dt);
-  hero.position.set(near(hero.position.x, spot(g.at.x)), 0.36, near(hero.position.z, spot(g.at.y)));
-  gem.position.set(spot(g.gem.x), 0.45, spot(g.gem.y)); if (!calm()) gem.rotation.y += dt * 2;
+  const live = state === 'playing', t = clock_ += live || state === 'title' ? dt : 0; document.body.classList.toggle('playing', live); document.body.classList.toggle('inmatch', !!m);
+  if (!g) return;
+  const face_ = menderPicture(back_ && moving_ || (back_ && !layer)); me_.open = face_; me_.group.position.set(g.x, 0, g.y); animate(me_, t, dt, moving_ && live);
+  for (const { f, thing } of folk.values()) { const far = Math.hypot(thing.x - g.x, thing.y - g.y); if (thing.kind !== 'gifts' && far < 5 && Math.abs(g.x - thing.x) > 0.3) f.face = Math.sign(g.x - thing.x); if (thing.kind === 'creatures' && !calm()) f.group.position.set(thing.x + Math.sin(t * 0.5 + f.phase) * 0.3, 0, thing.y + Math.cos(t * 0.37 + f.phase) * 0.2); if (far < 22) animate(f, t, dt); }
+  if (m) for (const f of m.figs) if (f) animate(f, t, dt);
+  lookAt(false, dt); moveBits(dt); moveWorld(t); const mark = `${Math.round(lookAt.to.x)} ${Math.round(lookAt.to.z)} ${_turning.length}`; if (mark !== _shadowAt) { _shadowAt = mark; renderer.shadowMap.needsUpdate = true; }
+  if (live && !layer) { const near = inReach(world.content, g); put_('tip', near ? say(`do_${near.kind}`, { who: thingName(near) }) : say('tip')); $('tip').classList.toggle('near', !!near); if ((_told -= dt) < 0) { _told = 0.5; describe(); } }
+  music(layer === 'match' ? 220 : 196, [0, 2, 4, 7, 9], !!m && m.kind !== 'wild', live && saved_music());
 }
+const saved_music = () => comfort.music !== false;
+function gameOptions(setting) { setting(say('optMusic'), [say('on'), say('off')], saved_music() ? 0 : 1, n => { comfort.music = n === 0; saved.set('comfort', comfort); }); }
