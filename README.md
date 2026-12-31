@@ -6,11 +6,11 @@ A colourful creature-collecting game for [Omarchy](https://omarchy.org) Game Vib
 
 Six regions and the place where they meet, seven chapters, 30 Hourlings, and an ending that each region answers for itself, from what you did there. If somebody trusts you, you may ask for a third answer.
 
-- Walk through a valley where the sun is always about to rise. Meet five kinds of creature there, out of 16 in the game.
+- Walk from a valley where the sun is always about to rise to a market that is only there at night. 30 creatures, each at home in its own hour.
 - Creatures join because they trust you. The bar shows how far you are, and at 100 they always say yes. Nothing is caught and nothing is left to chance.
 - Matches of three against three. Both sides choose at once. Six hours on a dial, and each beats the next two. No move ever misses.
 - The computer chooses before you do, and sees only what you have shown. Three levels.
-- One quest, with a choice that changes the valley. Two rivals.
+- Thirteen quests, with choices that change the places you come back to. Nine matches against five rivals.
 - **Packs** add creatures, places and quests from a file. [PACKS.md](PACKS.md) says how to make one.
 - **Team codes**: swap a line of text with someone and play their team, run by the computer, or play two at one computer.
 

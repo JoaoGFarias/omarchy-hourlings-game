@@ -84,7 +84,7 @@ Single forms, 14 creatures, which come with their regions:
 Steps: 1 engine and opponents. 2 packs. 3 team codes. 4 Dawn Valley, playable. **Stop and play it.** 5 A workshop screen for pack authors. 6 The other five regions with their 14 creatures. 7 Inside the Dial. 8 Release and accessibility ticket.
 
 ## Where it stands (31 December 2026)
-**The story is complete**, from Dawn Valley to the end Inside the Dial: seven maps, 13 quests, 13 people, 9 rivals, in six languages. A test bot plays it to the end with every kind of choice, with real matches, and needs 50 to 90 of them. Each region's answer comes from its flags (`dawn_wound` or `dawn_still`, and so on); where the side quest is done (`valley_friend`, `terrace_friend`, `noon_friend`, `kiln_friend`, `dusk_friend`, `market_friend`) a shared hour (`…_shared`) may be asked for. `dial_open` takes six people from home, `home` brings them back.
+**The story is complete**, from Dawn Valley to the end Inside the Dial: seven maps, 13 quests, 17 people, 9 rivals, in six languages. A test bot plays it to the end with every kind of choice, with real matches, and needs 50 to 90 of them. Each region's answer comes from its flags (`dawn_wound` or `dawn_still`, and so on); where the side quest is done (`valley_friend`, `terrace_friend`, `noon_friend`, `kiln_friend`, `dusk_friend`, `market_friend`) a shared hour (`…_shared`) may be asked for. `dial_open` takes six people from home, `home` brings them back.
 
 **Not yet checked:** nobody has looked at the regions after Dawn Valley in pictures, in dark and light. No native speaker has read the translations.
 
