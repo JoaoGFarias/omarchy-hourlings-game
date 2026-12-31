@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUDGET, CHECKS, KINDS, LIMITS, crc32, find, inRange, loadPacks, nearest, readPack, weight } from '../src/packs.js';
+import { BUDGET, CHECKS, EXTRAS, HAIR, IDLES, KINDS, LIMITS, OPEN, PARTS, PATTERNS, PLANS, SHOWS, SHUT, crc32, find, inRange, isOpen, loadPacks, nearest, readPack, weight } from '../src/packs.js';
 import { base, baseText, marshText } from '../testlib/base.js';
 
 const en = text => ({ en: text }), BASE = JSON.parse(baseText);
@@ -135,3 +135,97 @@ test('the fingerprint follows what matters in a match, not words or colours', ()
   const hash = p => base(p).packs[1].hash; assert.equal(hash(pack({})), hash(pack({ creatures: [{ ...CREATURE, name: en('Other') }] }))); assert.notEqual(hash(pack({})), hash(pack({ creatures: [change(CREATURE, 'stats.hp', 61)] }))); assert.notEqual(hash(patch('set', 'stats.hp', 50)), hash(patch('set', 'stats.hp', 51))); assert.equal(hash(patch('set', 'look.palette', ['#000000', '#111111', '#222222'])), hash(patch('set', 'look.palette', ['#000001', '#111111', '#222222'])));
 });
 test('every kind has a checker', () => assert.deepEqual(Object.keys(CHECKS).sort(), [...KINDS].sort()));
+
+
+// ---- Exactly what is allowed, and exactly what is said
+const said = p => base(p).packs[1].errors, saidOf = (path, value) => said(pack({ creatures: [change(CREATURE, path, value)] })), quest_ = more => pack({ quests: [{ id: 'moss:q', name: en('Q'), start: { when: 'flag', flag: 'moss:x' }, steps: [{ rest: true }], ...more }] });
+const PERSON = { id: 'moss:ann', name: en('Ann'), look: { skin: '#aabbcc', hair: '#aabbcc', style: 'bun', coat: '#aabbcc', legs: '#aabbcc' }, lines: [{ say: en('Hi') }] }, RIVAL = { id: 'moss:r', person: 'base:juno', team: [{ creature: 'moss:mossling', level: 5 }] };
+test('the words a pack may use', () => {
+  assert.deepEqual([PLANS, PATTERNS, IDLES, SHOWS, HAIR, EXTRAS, OPEN, SHUT], [
+    ['blob', 'quadruped', 'biped', 'bird', 'serpent', 'fish', 'insect', 'floater'], ['none', 'rings', 'spots', 'cracks', 'stripes', 'checks', 'petals', 'stars'], ['breathe', 'sway', 'hop', 'float', 'shiver'], ['drops', 'petals', 'rays', 'embers', 'rings', 'stars'],
+    ['short', 'long', 'bun', 'curls', 'cap', 'scarf'], ['none', 'satchel', 'net', 'apron', 'tools', 'hat'], ['grass', 'path', 'flowers', 'reeds', 'bridge', 'sand', 'camp'], ['water', 'trees', 'rock', 'fence', 'house', 'mill', 'barley', 'sign', 'clock', 'lamp', 'hill'],
+  ]); assert.deepEqual(PARTS, {
+    ears: ['long', 'round', 'point', 'reed', 'leaf', 'tuft'], eyes: ['bright', 'sleepy', 'keen', 'round', 'glow', 'dot'], snout: ['beak', 'muzzle', 'button', 'long', 'bill', 'fangs'], tail: ['fan', 'curl', 'puff', 'leaf', 'wisp', 'stub'],
+    wings: ['feather', 'square', 'leaf', 'shawl', 'fin', 'small'], shell: ['bowl', 'fountain', 'pillar', 'orchard', 'pot', 'kiln'], top: ['hood', 'cone', 'chimney', 'roofs', 'flame', 'crest'], fin: ['dial', 'grand', 'sail', 'spikes', 'mane', 'reeds'],
+    throat: ['bell', 'peal', 'ruff', 'scarf', 'lantern', 'gem'], mark: ['cheeks', 'belly', 'socks', 'mask', 'star', 'drops'],
+  });
+  for (const thing of OPEN) assert.ok(isOpen(thing)); for (const thing of SHUT) assert.ok(!isOpen(thing)); assert.ok(isOpen('base:juno'));
+  for (const [kind, shapes] of Object.entries(PARTS)) for (const shape of shapes) assert.deepEqual(saidOf('look.parts', [{ kind, shape, size: 1, colour: 2 }]), []);
+});
+test('each problem says what was found, and what would be right', () => {
+  const at = 'creatures[0]', one = (path, value) => { const [e, ...more] = saidOf(path, value); assert.deepEqual(more, []); return [e.path.replace(`${at}.`, ''), e.key, e.gaps, e.hint]; }, long = 'x'.repeat(50);
+  assert.deepEqual(one('stats.hp', 29), ['stats.hp', 'needWhole', { lo: 30, hi: 110 }, null]); assert.deepEqual(one('look.body', { w: '1' }), ['look.body.w', 'needNumber', { lo: 0.6, hi: 1.5 }, null]); assert.deepEqual(one('look.body', { h: 0.5 })[1], 'needNumber');
+  assert.deepEqual(one('look.plan', long), ['look.plan', 'notOne', { value: 'x'.repeat(40) }, null]); assert.deepEqual(one('look.plan', [long])[2], { value: `["${'x'.repeat(38)}` }); assert.deepEqual(one('look.plan', null)[2], { value: 'null' });
+  for (const wrong_ of ['#1122334', 'x#112233', 7, ['#112233']]) assert.deepEqual(one('look.palette', [wrong_, '#112233', '#112233']).slice(0, 2), ['look.palette[0]', 'needColour'], `${wrong_}`); assert.deepEqual(one('look.palette', ['red', '#112233', '#AABBCC'])[2], { value: 'red' });
+  assert.deepEqual(one('look.palette', Array(6).fill('#112233')), ['look.palette', 'needList', { lo: 3, hi: 5 }, null]); assert.deepEqual(one('about', en(' ')), ['about.en', 'needText', { n: 600 }, null]); assert.deepEqual(saidOf('about', en('x'.repeat(600))), []); assert.deepEqual(one('name', null).slice(0, 2), ['name', 'needWords']);
+  assert.deepEqual(one('stats', undefined), [at, 'missing', { field: 'stats' }, null]); assert.deepEqual(one('id', 'base:x')[2], { value: 'base:x', pack: 'moss' }); for (const id of ['moss:a b', 'moss:!a:b', ['moss:x']]) assert.equal(one('id', id)[1], 'notOwn', `${id}`);
+  assert.deepEqual(one('types', ['base:dex']), ['types[0]', 'notFound', { value: 'base:dex' }, 'base:dew']); assert.deepEqual(one('moves', [[1, 'moss:drip'], [31, 'moss:drip']]), ['moves[1][0]', 'needWhole', { lo: 1, hi: 30 }, null]);
+  assert.deepEqual(one('stats', { hp: 100, might: 100, guard: 50, speed: 50 }), ['stats', 'tooStrong', { n: 300, max: 280 }, null]); assert.deepEqual(saidOf('stats', { hp: 100, might: 80, guard: 50, speed: 50 }), []); assert.deepEqual(one('grows', { to: 'moss:mossling', level: 10 }), ['grows.to', 'circle', { value: 'moss:mossling' }, null]);
+  const move = more => said(pack({ moves: [{ ...MOVE, ...more }] })).map(e => [e.path, e.key, e.gaps]); assert.deepEqual(move({ power: 41 }), [['moves[0]', 'overBudget', { n: 41, max: 40, breath: 2 }]]);
+});
+test('versions, ranges and names from start to end', () => {
+  const key = more => said({ ...pack({}), ...more }).map(e => [e.path, e.key]); for (const version of ['x1.0.0', '1.0.0x', '1.0']) assert.deepEqual(key({ version }), [['version', 'needVersion']], version); for (const version of ['10.0.0', '1.0.10', '1.10.0']) assert.deepEqual(key({ version }), []);
+  for (const range of ['x>=1.0.0', '>=1.0.0x', '>=1.0']) assert.deepEqual(said(pack({ requires: { base: range } })), [{ path: 'requires.base', key: 'needRange', gaps: { value: range }, hint: null }], range); for (const range of ['<10.0.0', '<9.10.0', '<9.0.10', '>=1.0.0 <2.0.0']) assert.deepEqual(key({ requires: { base: range } }), [], range);
+  assert.deepEqual([['1.0.0', '<=0.9.9'], ['1.0.0', '<1.0.0'], ['1.0.1', '<=1.0.0'], ['12.0.0', '>11.0.0'], ['1.0.12', '=1.0.12']].map(([v, range]) => inRange(v, range)), [false, false, false, true, true]);
+  for (const id of ['x'.repeat(25), 'x', '1moss', 'moss ']) assert.ok(said({ ...pack({}), id }).some(e => e.path === 'id' && e.key === 'badId'), id);
+});
+test('the nearest word is near, for short words and long', () => {
+  assert.equal(nearest('elephants', ['elephabcd']), 'elephabcd'); assert.equal(nearest('elephants', ['elephbcde']), null); assert.equal(nearest('elephants', ['elephbc']), null); assert.equal(nearest('ab', ['xyb']), 'xyb'); assert.equal(nearest('ab', ['xyz']), null); assert.equal(nearest('dewx', ['dew']), 'dew');
+  const { warnings } = base(pack({ about: Object.fromEntries([['en', 'x'], ...['en', 'pt', 'es', 'fr', 'de', 'zh'].map(l => [`${l}q`, 'y'])]) })).packs[1]; assert.deepEqual(warnings.map(w => w.hint), ['en', 'pt', 'es', 'fr', 'de', 'zh']); assert.deepEqual(warnings[0], { path: 'about.enq', key: 'unknownField', gaps: { field: 'enq' }, hint: 'en' });
+  assert.equal(base(pack({ [`c${'x'.repeat(60)}`]: 1 })).packs[1].warnings[0].gaps.field, `c${'x'.repeat(39)}`);
+});
+test('what everything a move does counts for', () => {
+  const cost = effect => weight({ effects: [effect] }); assert.deepEqual([{ do: 'status', to: 'foe' }, { do: 'heal', amount: 10 }, { do: 'drain', amount: 50 }, { do: 'breath', to: 'self', amount: 2 }, { do: 'shield' }, { do: 'charge' }].map(cost), [20, 20, 20, 16, 40, 35]); assert.equal(weight({ power: 30, priority: 1, effects: [] }), 45);
+  const move = effect => said(pack({ moves: [{ ...MOVE, power: 10, breath: 6, effects: [effect] }] })).map(e => e.path); for (const effect of [{ do: 'shield' }, { do: 'charge' }, { do: 'cleanse' }, { do: 'tire', to: 'foe', amount: 20 }, { do: 'drain', amount: 100 }]) assert.deepEqual(move(effect), [], effect.do);
+  assert.deepEqual(move({ do: 'tire', to: 'foe', amount: 21 }), ['moves[0].effects[0].amount']); assert.deepEqual(move({ do: 'tire', amount: 5 }), ['moves[0].effects[0]']); assert.deepEqual(move({ do: 'tire', to: 'you', amount: 5 }), ['moves[0].effects[0].to']);
+  const trait = more => said(pack({ traits: [{ id: 'moss:t', num: 1, name: en('T'), about: en('T'), ...more }] })).map(e => [e.key, e.gaps]), heal = amount => ({ effects: [{ do: 'heal', amount }] });
+  assert.deepEqual(trait({ hook: 'turn' }), [['missing', { field: 'effects' }]]); assert.deepEqual(trait(heal(1)), [['missing', { field: 'hook' }]]); assert.deepEqual(trait({ hook: 'turn', ...heal(6) }), []); assert.deepEqual(trait({ hook: 'turn', ...heal(7) }), [['overBudget', { n: 14, max: 12, breath: 0 }]]);
+});
+test('quests: everything a step can wait for or do', () => {
+  const until = (when, more) => said(quest_({ steps: [{ until: { when, ...more } }] })).map(e => [e.path.replace('quests[0].steps[0].', ''), e.key]);
+  for (const [when, good, wrong_] of [['enter_area', { area: 'base:dawn_valley' }, { area: 'x' }], ['talked', { person: 'base:juno' }, { person: 'x' }], ['recruited', { creature: 'base:kilnip' }, { creature: 'x' }], ['recruited_any', { count: 1 }, { count: 0 }], ['won', { rival: 'base:corin_dawn' }, { rival: 'x' }], ['flag', { flag: 'base:x' }, { flag: 'x' }], ['level', { level: 30 }, { level: 31 }], ['finished', { quest: 'moss:q' }, { quest: 'x' }]]) { assert.deepEqual(until(when, good), [], when); const [field] = Object.keys(good); assert.equal(until(when, wrong_)[0][0], `until.${field}`); assert.deepEqual(until(when, {}), [['until', 'missing']]); }
+  assert.deepEqual(said(quest_({ steps: [7] })), [{ path: 'quests[0].steps[0]', key: 'needStep', gaps: { list: 'say, ask, until, give, fight, set, rest, goal' }, hint: null }]);
+  for (const step of [{ rest: true }, { goal: en('Go') }, { give: { gift: 'base:honey_crumb', count: 2 } }, { fight: 'base:corin_dawn' }, { ask: { text: en('?'), options: [{ text: en('A'), set: 'moss:a' }, { text: en('B'), set: 'moss:b' }] } }]) assert.deepEqual(said(quest_({ steps: [step] })), [], JSON.stringify(step));
+  for (const flag of ['x moss:a', 'moss:a b', '!moss:a b']) assert.equal(said(quest_({ steps: [{ rest: true, if: flag }] }))[0]?.key, 'badId', flag);
+});
+test('people, rivals, places and chapters', () => {
+  assert.deepEqual(said(pack({ people: [PERSON], rivals: [{ ...RIVAL, mind: 'hard', habits: ['restless', 'careful', 'trickster'] }] })), []);
+  const area = more => said(pack({ areas: [{ ...AREA, ...more }] })).map(({ path, key, gaps }) => [path.replace('areas[0].', ''), key, gaps]);
+  for (const side of ['north', 'south', 'east', 'west']) assert.deepEqual(area({ link: { from: 'base:dawn_valley', side } }), []); assert.equal(area({ link: { from: 'base:dawn_valley', side: 'up' } })[0][1], 'notOne');
+  const wide = n => ['#'.repeat(n), `C${'.'.repeat(n - 1)}`, '#'.repeat(n)]; assert.deepEqual(area({ map: wide(64) }), []); assert.deepEqual(area({ map: wide(65) }), [0, 1, 2].map(i => [`map[${i}]`, 'mapSize', { n: 64 }])); assert.deepEqual(area({ map: ['', 'C', '#'] }), [['map[0]', 'mapSize', { n: 64 }]]); assert.deepEqual(area({ map: ['####', '#C.m', ['#', '#', '#', '#']] }), [['map[2]', 'mapSize', { n: 64 }]]);
+  assert.deepEqual(area({ map: ['####', '#C.m', '###'] }), [['map[2]', 'mapSize', { n: 64 }]]); assert.deepEqual(area({ map: ['####', '#C?m', '####'] }), [['map[1]', 'mapSign', { value: '?', column: 3 }]]); assert.deepEqual(area({ map: ['####', 'C.#m', '####'] }), [['map[1]', 'cutOff', { value: 'moss:mossling', column: 4 }]]);
+  for (const map of [['#m##', '#.##', '#C##'], ['#C##', '#.##', '#m##'], ['m..C', '####', '####'], ['C..m', '####', '####']]) assert.deepEqual(area({ map }), [], map.join());
+  assert.deepEqual(said(pack({ areas: [AREA], phases: [{ id: 'moss:p', name: en('P'), areas: ['moss:glade'], quests: [], after: 'base:dawn' }] })).map(e => [e.path, e.key]), []);
+});
+
+test('a file too large, too deep or too new: where and by how much', () => {
+  const one = text => { const { errors, warnings, pack: p, hash } = readPack(text); assert.deepEqual([errors.length, warnings, p, hash], [1, [], null, 0]); const { path, key, gaps, hint } = errors[0]; assert.equal(hint, null); return [path, key, gaps]; }, deep = n => `{"a": ${'['.repeat(n)}${']'.repeat(n)}}`, full = JSON.stringify(pack({}));
+  assert.deepEqual(one(' '.repeat(LIMITS.bytes + 1)), ['', 'tooBig', { n: 1 }]); assert.deepEqual(readPack(full.padEnd(LIMITS.bytes)).errors, []); assert.deepEqual(one('7'), ['', 'needObject', {}]); assert.deepEqual(one('{\n  oops'), ['', 'notJson', { line: 2, column: 3 }]); assert.deepEqual(one('{"a": '), ['', 'notJson', { line: 1, column: 7 }]);
+  assert.deepEqual(one(deep(12)), [`a${'[0]'.repeat(11)}`, 'tooDeep', { n: 12 }]); assert.ok(readPack(deep(11)).errors.every(e => e.key !== 'tooDeep')); assert.deepEqual(one('{"a": {"b": {"constructor": 1}}}'), ['a.b', 'badKey', { value: 'constructor' }]); assert.deepEqual(one('{"format": 2}'), ['format', 'newFormat', { n: 2 }]);
+});
+test('the fingerprint of a pack never changes, or team codes would stop working', () => {
+  const hash = p => readPack(JSON.stringify(p)).hash, trait = { id: 'moss:t', num: 1, name: en('T'), about: en('T'), hook: 'turn', effects: [{ do: 'heal', amount: 3 }], immune: ['drowsy'] }, full = pack({ creatures: [{ ...CREATURE, trait: 'moss:t', grows: { to: 'moss:big', level: 9 } }], moves: [{ ...MOVE, priority: 1 }], traits: [trait], patches: [{ target: 'base:brindew', op: 'set', path: 'stats.hp', value: 50 }] });
+  assert.deepEqual([hash(full), hash(other('none', {}))], [1360083314, 1252263346]);
+});
+test('what goes wrong when packs meet', () => {
+  const twice_ = base(pack({}), pack({})).packs[2]; assert.deepEqual(twice_.errors, [{ path: 'id', key: 'twice', gaps: { value: 'moss' }, hint: null }]); const off = loadPacks([baseText, JSON.stringify(pack({})), JSON.stringify(pack({}))], ['moss']); assert.deepEqual(off.packs.map(p => p.state), ['on', 'off', 'off']); assert.deepEqual(off.packs[2].errors, []);
+  const lone = base(other('late', { requires: { moss: '>=1.0.0' } }), other('fine', {})); assert.deepEqual(lone.packs[1].errors, [{ path: 'requires.moss', key: 'needsPack', gaps: { value: 'moss', range: '>=1.0.0' }, hint: null }]); assert.deepEqual(lone.packs.map(p => p.state), ['on', 'broken', 'on']);
+  const ring = base(other('aa', { requires: { bb: '>=1.0.0' } }), other('bb', { requires: { aa: '>=1.0.0' } })); assert.deepEqual(ring.packs[1].errors, [{ path: 'requires', key: 'circle', gaps: { value: 'aa' }, hint: null }]);
+  assert.deepEqual(said(pack({ moves: [MOVE, { ...MOVE, num: 2 }] })), [{ path: 'moves[1].id', key: 'twice', gaps: { value: 'moss:drip' }, hint: null }]); assert.deepEqual(said(pack({ moves: [MOVE, { ...MOVE, id: 'moss:two' }] })), [{ path: 'moves[1].num', key: 'twice', gaps: { value: '1' }, hint: null }]);
+  const late = base(other('zz', { requires: { moss: '>=1.0.0' }, creatures: [{ ...CREATURE, id: 'zz:a', moves: [[1, 'moss:drip']] }] }), pack({})); assert.deepEqual(late.packs.map(p => p.state), ['on', 'on', 'on']);
+});
+test('patches: only what is listed can be touched, and refusals say why', () => {
+  const why = (...args) => said(patch(...args)).map(({ path, key, gaps, hint }) => [path, key, gaps, hint]); assert.deepEqual(why('set', 'stats.hp', 1, 'base:brindw'), [['patches[0].target', 'notFound', { value: 'base:brindw' }, 'base:brindew']]); assert.deepEqual(why('set', 'types', []), [['patches[0].path', 'badPatch', { value: 'types' }, null]]); assert.deepEqual(why('add', 'gift', 1), [['patches[0]', 'badOp', { value: 'add' }, null]]); assert.deepEqual(why('set', 'stats.hp', 500), [['patches[0].value', 'needWhole', { lo: 30, hi: 110 }, null]]);
+  assert.deepEqual(why('remove', 'moves', 'x')[0][1], 'badOp'); assert.deepEqual(why('multiply', 'gift', 2)[0][1], 'badOp'); assert.deepEqual(why('append', 'about', 2)[0][1], 'badOp'); assert.deepEqual(why('add', 'stats.hp', '1')[0][1], 'badOp');
+  const allowed = { 'creatures base:brindew': ['stats.hp', 'stats.might', 'stats.guard', 'stats.speed', 'likes', 'gift', 'moves', 'about', 'look.palette', 'look.parts', 'look.body', 'look.pattern', 'look.idle'], 'moves base:drip_tap': ['power', 'breath', 'effects', 'show'], 'traits base:full_bowl': ['about'], 'gifts base:honey_crumb': ['about'], 'people base:juno': ['lines'], 'rivals base:corin_dawn': ['mind', 'habits', 'team'], 'areas base:dawn_valley': ['signs', 'level', 'sky', 'mist', 'ground', 'changes'], 'quests base:one_notch': ['name'], 'phases base:dawn': ['areas', 'quests'] };
+  for (const [what, paths] of Object.entries(allowed)) { const [kind, id] = what.split(' '), item = base().content[kind].get(id); for (const path of paths) { const now = path.split('.').reduce((o, n) => o?.[n], item); if (now !== undefined) assert.deepEqual(why('set', path, now, id), [], `${what} ${path}`); } for (const path of ['id', 'num', 'name.en']) if (!paths.includes(path)) assert.equal(why('set', path, 1, id)[0][1], 'badPatch', `${what} ${path}`); }
+});
+test('patches: what they leave marked', () => {
+  const r = base({ ...patch('add', 'stats.hp', -1), id: 'aa' }, { ...patch('set', 'look.idle', { kind: 'hop' }), id: 'bb' }, { ...patch('set', 'about', en('x')), id: 'cc' }); assert.deepEqual([...r.content.touched], [['base:brindew', ['aa']]]); assert.deepEqual([...r.content.changes], [['base:brindew look.idle', 'bb'], ['base:brindew about', 'cc']]);
+  const broken_ = base({ ...patch('set', 'stats.hp', 50), id: 'aa' }, { ...patch('set', 'stats.hp', 500), id: 'bb' }); assert.deepEqual([broken_.clashes, brindew(broken_).stats.hp], [[], 50]);
+});
+test('what each part of a pack touches', () => {
+  const affects = more => base(other('odd', more)).packs[1].affects, by = path => affects({ patches: [{ target: 'x', op: 'set', path }] });
+  for (const path of ['stats.hp', 'likes', 'gift', 'moves', 'power', 'breath', 'effects', 'team', 'mind', 'habits']) assert.equal(by(path), 'battle', path); for (const path of ['lines', 'signs', 'level', 'name', 'x.look', 'x.stats']) assert.equal(by(path), 'world', path); for (const path of ['look.body', 'show', 'about']) assert.equal(by(path), 'looks', path);
+  for (const kind of ['creatures', 'moves', 'traits']) assert.equal(affects({ [kind]: [{}] }), 'battle', kind); for (const kind of ['gifts', 'people', 'rivals', 'areas', 'quests', 'phases']) assert.equal(affects({ [kind]: [{}] }), 'world', kind); assert.equal(affects({ creatures: [], gifts: [], patches: 'moves' }), 'looks'); assert.equal(affects({ creatures: 'all' }), 'looks');
+});

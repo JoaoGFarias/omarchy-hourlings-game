@@ -2728,7 +2728,7 @@ const line_ = (v, path, c) => {
 const texts = (v, path, c) => {
   if (!isObject(v)) return bad(c, path, 'needWords');
   if (!v.en) bad(c, path, 'needWords');
-  for (const [lang, text] of Object.entries(v)) if (/^[a-z]{2}$/.test(lang)) line_(text, `${path}.${lang}`, c); else unknown(c, `${path}.${lang}`, lang, []);
+  for (const [lang, text] of Object.entries(v)) if (/^[a-z]{2}$/.test(lang)) line_(text, `${path}.${lang}`, c); else unknown(c, `${path}.${lang}`, lang, ['en', 'pt', 'es', 'fr', 'de', 'zh']);
 };
 const list = (check, lo, hi) => (v, path, c) => { if (!Array.isArray(v) || v.length < lo || v.length > hi) return bad(c, path, 'needList', { lo, hi }); v.forEach((one, i) => check(one, `${path}[${i}]`, c)); };
 const unknown = (c, path, field, known) => c.warnings.push({ path, key: 'unknownField', gaps: { field: field.slice(0, 40) }, hint: nearest(field, known) });
@@ -2753,7 +2753,7 @@ const BUDGET = [0, 20, 40, 50, 60, 72, 85];
 const weigh = e => e.do === 'status' ? (e.to === 'foe' ? 20 : 0) : e.do === 'heal' ? e.amount * 2 : e.do === 'drain' ? e.amount * 0.4 : e.do === 'breath' ? (e.to === 'foe' ? -e.amount : e.amount) * 8 : e.do === 'shield' ? 40 : e.do === 'charge' ? 35 : e.do === 'cleanse' ? 10 : e.to === 'foe' ? e.amount * 2 : 0;
 const weight = move => (move.power ?? 0) + (move.priority ? 15 : 0) + move.effects.reduce((sum, e) => sum + Math.max(0, weigh(e)), 0);
 const TO = { to: oneOf(['self', 'foe']) }, effect = when('do', {
-  status: [{ ...TO, status: oneOf(STATUSES), turns: number(1, 3) }], heal: [{ amount: number(1, 40) }], drain: [{ amount: number(1, 100) }], breath: [{ ...TO, amount: number(-4, 4) }], shield: [{}], charge: [{}], cleanse: [{}], tire: [{ ...TO, amount: number(1, 20) }],
+  status: [{ ...TO, status: oneOf(STATUSES), turns: number(1, 3) }], heal: [{ amount: number(1, 40) }], drain: [{ amount: number(1, 100) }], breath: [{ ...TO, amount: number(-4, 4) }], shield: [], charge: [], cleanse: [], tire: [{ ...TO, amount: number(1, 20) }],
 });
 const HOOKS = { enter: 45, leave: 45, low: 45, struck: 20, turn: 12 };
 const look = shape({ plan: oneOf(PLANS), palette: list(colour, 3, 5), parts: list(when('kind', Object.fromEntries(Object.entries(PARTS).map(([kind, shapes]) => [kind, [{ shape: oneOf(shapes) }, { size: number(0.3, 2, false), colour: number(0, 4) }]]))), 1, LIMITS.parts) },
@@ -2789,7 +2789,7 @@ const CHECKS = {
   phases: shape({ id, name: texts, areas: list(ref('areas'), 1, 12), quests: list(ref('quests'), 0, 24) }, { after: ref('phases') }),
 };
 // A map must be a rectangle of known signs, with a camp from which everything in it can be reached.
-const isOpen = thing => OPEN.includes(thing) || !SHUT.includes(thing);
+const isOpen = thing => !SHUT.includes(thing);
 function mapWorks({ map, legend }, path, c) {
   const wide = map[0].length, before = c.errors.length;
   let camp = null;
@@ -2872,11 +2872,14 @@ function addPack(content, p, clashes) {
   clashes.push(...met);
   return next;
 }
-const LOOKS = /^(look|show|about)/, PATCHABLE = { creatures: /^(stats\.(hp|might|guard|speed)|likes|gift|moves|about|look\.(palette|parts|body|pattern|idle))$/, moves: /^(power|breath|effects|show)$/, traits: /^about$/, gifts: /^about$/, people: /^lines$/, rivals: /^(mind|habits|team)$/, areas: /^(signs|level|sky|mist|ground|changes)$/, quests: /^name$/, phases: /^(areas|quests)$/ };
+const LOOKS = /^(look|show|about)/, PATCHABLE = {
+  creatures: ['stats.hp', 'stats.might', 'stats.guard', 'stats.speed', 'likes', 'gift', 'moves', 'about', 'look.palette', 'look.parts', 'look.body', 'look.pattern', 'look.idle'], moves: ['power', 'breath', 'effects', 'show'], traits: ['about'], gifts: ['about'],
+  people: ['lines'], rivals: ['mind', 'habits', 'team'], areas: ['signs', 'level', 'sky', 'mist', 'ground', 'changes'], quests: ['name'], phases: ['areas', 'quests'],
+};
 function change(next, { target, op, path: field, value }, path, c, met) {
   const kind = KINDS.find(name => next[name].has(next.aliases.get(target) ?? target)), key = next.aliases.get(target) ?? target;
   if (!kind) return bad(c, `${path}.target`, 'notFound', { value: shown_(target) }, nearest(target, KINDS.flatMap(name => [...next[name].keys()])));
-  if (!PATCHABLE[kind].test(field)) return bad(c, `${path}.path`, 'badPatch', { value: shown_(field) });
+  if (!PATCHABLE[kind].includes(field)) return bad(c, `${path}.path`, 'badPatch', { value: shown_(field) });
   const item = structuredClone(next[kind].get(key)), names = field.split('.'), last = names.pop(), holder = names.reduce((o, name) => o[name], item), now = holder[last];
   const numbers = typeof now === 'number' && typeof value === 'number', at = Array.isArray(now) ? now.findIndex(one => JSON.stringify(one) === JSON.stringify(value)) : -1;
   if (op === 'set') holder[last] = value;
