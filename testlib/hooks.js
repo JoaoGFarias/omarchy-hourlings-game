@@ -1,6 +1,6 @@
 window.T = {
   arriveAt: id => {
-    arrive(world.content, g, id);
+    arrive(world.content, game, id);
     enter();
   },
   tick(n) {
@@ -8,10 +8,10 @@ window.T = {
     for (let i = 0; i < n && state === 'playing'; i++) update(1 / 120);
   },
   get g() {
-    return g;
+    return game;
   },
   get m() {
-    return m;
+    return bout;
   },
   get world() {
     return world;
@@ -31,16 +31,16 @@ window.T = {
   calm,
   name: NAME,
   words: WORDS[LANG],
-  things: () => things(world.content, g),
+  things: () => things(world.content, game),
   meet: t => interact(t),
   book: openBook,
   close: closeLayer,
   showAll,
   readOut,
-  code: () => encodeTeam(world.content, world.packs, g.team),
+  code: () => encodeTeam(world.content, world.packs, game.team),
   goto: (area, x, y, flags = []) => {
-    Object.assign(g, { area, x, y });
-    g.flags.push(...flags);
+    Object.assign(game, { area, x, y });
+    game.flags.push(...flags);
     enter();
   },
   end: () => {

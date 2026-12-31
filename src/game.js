@@ -6,7 +6,7 @@ const SPEED = 4.3;
 const LAYERS = ['talk', 'match', 'pick', 'turn', 'book'];
 const roll = n => Math.floor(random() * n);
 let behind_ = null;
-let g = null;
+let game = null;
 let world = null;
 let layer = null;
 let clock_ = 0;
@@ -35,7 +35,7 @@ const called = one => one.nick || nameOf('creatures', one.id ?? one.creature);
 const typeWord = type => say(`type_${type}`);
 const typesOf = id => find(world.content, 'creatures', id).types.map(t => t.split(':')[1]);
 const skill = () => saved.get('skill', 'normal');
-const count_ = id => g.gifts[id] ?? 0;
+const count_ = id => game.gifts[id] ?? 0;
 
 // Makes a piece of the page. Text always goes in as text, never as markup: some of it comes from packs.
 function make(tag, props = {}, ...kids) {
@@ -123,7 +123,7 @@ function keepPacks(files, off) {
     return false;
   }
   loadWorld();
-  g = mend(world.content, JSON.parse(JSON.stringify(g))) ?? newGame(world.content);
+  game = mend(world.content, JSON.parse(JSON.stringify(game))) ?? newGame(world.content);
   enter();
   keep();
   return true;
@@ -131,8 +131,11 @@ function keepPacks(files, off) {
 
 function keep() {
   saveIn = 6;
-  if (!FIXED_SEED && g)
-    saved.set('game', { ...g, packs: world.packs.filter(p => p.state === 'on').map(({ id, version, hash }) => ({ id, version, hash })) });
+  if (!FIXED_SEED && game)
+    saved.set('game', {
+      ...game,
+      packs: world.packs.filter(p => p.state === 'on').map(({ id, version, hash }) => ({ id, version, hash })),
+    });
 }
 
 function build() {
@@ -228,13 +231,13 @@ function resized() {
 function reset() {
   if (!resume_) {
     const was = wantNew ? null : saved.get('game', null);
-    g = mend(world.content, was) ?? newGame(world.content);
-    if (was && !g.quests) saved.set('game-old', was);
+    game = mend(world.content, was) ?? newGame(world.content);
+    if (was && !game.quests) saved.set('game-old', was);
   }
-  const fresh = !Object.keys(g.quests).length;
+  const fresh = !Object.keys(game.quests).length;
   resume_ = wantNew = false;
   finished = null;
-  m = null;
+  bout = null;
   queue.length = 0;
   $('fresh').dataset.sure = '';
   fill($('fresh'), 'newKey');
@@ -243,7 +246,7 @@ function reset() {
     begun_ = true;
     return;
   } // the page has only just loaded: the world is there behind the title, and waits
-  queue.push(...advance(world.content, g, { asked: true }));
+  queue.push(...advance(world.content, game, { asked: true }));
   if (wantBook) {
     openBook(wantBook);
     wantBook = null;
@@ -254,8 +257,8 @@ function reset() {
 function enter() {
   way = goal_ = null;
   closeLayer();
-  buildLand(world.content, g);
-  buildStage(world.content, g);
+  buildLand(world.content, game);
+  buildStage(world.content, game);
   for (const one of folk.values()) drop(one.f);
   folk.clear();
   meetFolk();
@@ -263,77 +266,77 @@ function enter() {
   lookAt(true);
   shadows(true);
   renderer.shadowMap.needsUpdate = true;
-  score = Object.values(g.journal).reduce((n, one) => n + one.joined, 0);
+  score = Object.values(game.journal).reduce((n, one) => n + one.joined, 0);
 }
 
 function meetFolk() {
-  const now = things(world.content, g);
+  const now = things(world.content, game);
   const keys = new Set(now.map(t => t.key));
   for (const [key, one] of folk)
     if (!keys.has(key)) {
       drop(one.f);
       folk.delete(key);
     }
-  for (const t of now)
-    if (!folk.has(t.key) && ['people', 'creatures', 'gifts'].includes(t.kind)) {
+  for (const thing of now)
+    if (!folk.has(thing.key) && ['people', 'creatures', 'gifts'].includes(thing.kind)) {
       const f =
-        t.kind === 'people'
-          ? figure(personPicture(world.content, t.id), null, 2, { kind: 'breathe', speed: 0.7 })
-          : t.kind === 'creatures'
+        thing.kind === 'people'
+          ? figure(personPicture(world.content, thing.id), null, 2, { kind: 'breathe', speed: 0.7 })
+          : thing.kind === 'creatures'
             ? figure(
-                portrait(world.content, t.id),
-                portrait(world.content, t.id, true),
+                portrait(world.content, thing.id),
+                portrait(world.content, thing.id, true),
                 1.55,
-                find(world.content, 'creatures', t.id).look.idle,
+                find(world.content, 'creatures', thing.id).look.idle,
               )
-            : figure(giftPicture(t.id), null, 0.8, { kind: 'float', speed: 1 });
-      f.group.position.set(t.x, 0, t.y);
-      folk.set(t.key, { f, thing: t });
+            : figure(giftPicture(thing.id), null, 0.8, { kind: 'float', speed: 1 });
+      f.group.position.set(thing.x, 0, thing.y);
+      folk.set(thing.key, { f, thing: thing });
     }
 }
 
 const giftPicture = id =>
-  paper(`gift ${id}`, c => {
+  paper(`gift ${id}`, pen => {
     const tone = ['#7fe0e0', '#ffcf5a', '#c9a36b', '#ffb347', '#fff0c4', '#e88a5a', '#b46ad0'][
       [...find(world.content, 'gifts', id).id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 7
     ];
     const line = w => {
-      c.lineWidth = w;
-      c.strokeStyle = '#4a3140';
-      c.lineJoin = 'round';
-      c.stroke();
+      pen.lineWidth = w;
+      pen.strokeStyle = '#4a3140';
+      pen.lineJoin = 'round';
+      pen.stroke();
     };
-    oval(c, 0, -78, 46, 40);
-    c.fillStyle = tone;
-    c.fill();
+    oval(pen, 0, -78, 46, 40);
+    pen.fillStyle = tone;
+    pen.fill();
     line(7);
-    oval(c, -14, -92, 13, 9);
-    c.fillStyle = 'rgba(255,255,255,.7)';
-    c.fill();
-    smooth(c, [
+    oval(pen, -14, -92, 13, 9);
+    pen.fillStyle = 'rgba(255,255,255,.7)';
+    pen.fill();
+    smooth(pen, [
       [-66, -66],
       [66, -66],
       [50, -6],
       [-50, -6],
     ]);
-    c.fillStyle = '#d99a5c';
-    c.fill();
+    pen.fillStyle = '#d99a5c';
+    pen.fill();
     line(7);
     for (const x of [-26, 0, 26]) {
-      c.beginPath();
-      c.moveTo(x, -58);
-      c.lineTo(x * 0.8, -12);
+      pen.beginPath();
+      pen.moveTo(x, -58);
+      pen.lineTo(x * 0.8, -12);
       line(4);
     }
   });
 // The newest task that isn't done; the last one done, if there is nothing to do.
 const goalNow = () => {
-  const all = goals(world.content, g);
+  const all = goals(world.content, game);
   return all.findLast(one => !one.done) ?? all.at(-1);
 };
 
 function fillHud() {
-  put_('area', inWords(world.content.areas.get(g.area).name));
+  put_('area', inWords(world.content.areas.get(game.area).name));
   const now = goalNow();
   put_('task', now ? inWords(now.text) : '');
 }
@@ -421,7 +424,7 @@ function nextShow() {
       finished = null;
       resume_ = true;
       sound(523, 0.4, 'triangle', 784, 0.15);
-      score = Object.values(g.journal).reduce((n, j) => n + j.joined, 0);
+      score = Object.values(game.journal).reduce((n, j) => n + j.joined, 0);
       endRound(true, { title: say('chapterDone'), detail: say('chapterSays', { quest: nameOf('quests', done), n: score }) });
     }
     return;
@@ -466,11 +469,11 @@ function nextShow() {
             onclick: () => {
               if (one.act) one.act(n);
               else {
-                const was = JSON.stringify(mood(world.content, g));
-                queue.unshift(...answer(world.content, g, one.quest, n));
-                if (JSON.stringify(mood(world.content, g)) !== was) {
-                  buildLand(world.content, g);
-                  buildStage(world.content, g);
+                const was = JSON.stringify(mood(world.content, game));
+                queue.unshift(...answer(world.content, game, one.quest, n));
+                if (JSON.stringify(mood(world.content, game)) !== was) {
+                  buildLand(world.content, game);
+                  buildStage(world.content, game);
                   renderer.shadowMap.needsUpdate = true;
                 }
               }
@@ -522,22 +525,22 @@ function readOut(el) {
 
 const steps = n => say('steps', { n: Math.max(1, Math.round(n)) });
 const thingName = t => (['creatures', 'people', 'gifts'].includes(t.kind) ? nameOf(t.kind, t.id) : say(`thing_${t.kind}`));
-const whereIs = t => say('whereIs', { what: thingName(t), where: say(`to_${heading(t.x - g.x, t.y - g.y)}`), far: steps(t.far) });
+const whereIs = t => say('whereIs', { what: thingName(t), where: say(`to_${heading(t.x - game.x, t.y - game.y)}`), far: steps(t.far) });
 function standing() {
   const now = goalNow();
-  const near = nearby(world.content, g).slice(0, 4);
-  return sentences([inWords(world.content.areas.get(g.area).name), now && inWords(now.text), ...near.map(whereIs)], LANG);
+  const near = nearby(world.content, game).slice(0, 4);
+  return sentences([inWords(world.content.areas.get(game.area).name), now && inWords(now.text), ...near.map(whereIs)], LANG);
 }
 
 function describe() {
-  const near = nearby(world.content, g);
+  const near = nearby(world.content, game);
   spot_ = clamp(spot_, 0, Math.max(0, near.length - 1));
   mirror(say('places'), near.map(whereIs), spot_, i => goTo(near[i]));
 }
 
 function goTo(t) {
   closeLayer();
-  way = route(world.content.areas.get(g.area), g, t) ?? null;
+  way = route(world.content.areas.get(game.area), game, t) ?? null;
   goal_ = t;
   if (way) tell(say('walkingTo', { what: thingName(t) }));
   else {
@@ -547,29 +550,29 @@ function goTo(t) {
 }
 
 const clockSays = () => {
-  const now = mood(world.content, g);
+  const now = mood(world.content, game);
   return now.clock ? inWords(now.clock) : say(now.going ? 'clockGoes' : 'clockStill');
 };
 
-function interact(t) {
+function interact(thing) {
   way = goal_ = null;
-  if (t.kind === 'people') showAll(talk(world.content, g, t.id));
-  else if (t.kind === 'creatures') {
-    const made = meet(world.content, g, t, roll);
-    startMatch({ kind: 'wild', thing: t, mind: 'gentle', habits: [] }, made, [g.team.slice(0, IN_MATCH), made.foes]);
-  } else if (t.kind === 'sign') showAll((world.content.areas.get(g.area).signs ?? []).map(text => ({ do: 'say', text })));
-  else if (t.kind === 'clock') showAll([{ do: 'say', text: clockSays() }]);
-  else if (t.kind === 'camp') {
-    g.resting = {};
+  if (thing.kind === 'people') showAll(talk(world.content, game, thing.id));
+  else if (thing.kind === 'creatures') {
+    const made = meet(world.content, game, thing, roll);
+    startMatch({ kind: 'wild', thing: thing, mind: 'gentle', habits: [] }, made, [game.team.slice(0, IN_MATCH), made.foes]);
+  } else if (thing.kind === 'sign') showAll((world.content.areas.get(game.area).signs ?? []).map(text => ({ do: 'say', text })));
+  else if (thing.kind === 'clock') showAll([{ do: 'say', text: clockSays() }]);
+  else if (thing.kind === 'camp') {
+    game.resting = {};
     meetFolk();
     sound(330, 0.3, 'triangle', 440, 0.1);
     tell(say('rested'));
     openBook('team');
-  } else pickUp(t);
+  } else pickUp(thing);
 }
 
 function pickUp(t) {
-  take(g, t);
+  take(game, t);
   const one = folk.get(t.key);
   if (one) burst('stars', '#ffe08a', one.f.group.position.clone().add(new THREE.Vector3(0, 0.6, 0)));
   meetFolk();
@@ -581,7 +584,7 @@ function pickUp(t) {
 }
 
 function leaveBy(side) {
-  const to = ways(world.content, g.area, side, g);
+  const to = ways(world.content, game.area, side, game);
   if (!to.length) {
     if (waitExit <= 0) {
       waitExit = 4;
@@ -591,13 +594,13 @@ function leaveBy(side) {
     return;
   }
   const go_ = id => {
-    arrive(world.content, g, id, side);
+    arrive(world.content, game, id, side);
     enter();
     keep();
     const name_ = nameOf('areas', id);
     herald(name_);
     tell(name_);
-    const show_ = advance(world.content, g);
+    const show_ = advance(world.content, game);
     if (show_.length) showAll(show_);
   };
   way = goal_ = null;
@@ -606,7 +609,7 @@ function leaveBy(side) {
 }
 
 function update(dt) {
-  g.time += dt;
+  game.time += dt;
   waitExit -= dt;
   const right = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0);
   const down = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0);
@@ -654,14 +657,14 @@ function update(dt) {
   }
   if (dx || dy) way = goal_ = null;
   else if (way) {
-    while (way.length && Math.hypot(way[0].x - g.x, way[0].y - g.y) < 0.08) {
-      g.x = way[0].x;
-      g.y = way[0].y;
+    while (way.length && Math.hypot(way[0].x - game.x, way[0].y - game.y) < 0.08) {
+      game.x = way[0].x;
+      game.y = way[0].y;
       way.shift();
     }
     if (way.length) {
-      dx = way[0].x - g.x;
-      dy = way[0].y - g.y;
+      dx = way[0].x - game.x;
+      dy = way[0].y - game.y;
     } else {
       const t = goal_;
       way = goal_ = null;
@@ -675,14 +678,14 @@ function update(dt) {
     const step = Math.min(SPEED * dt, way ? long : 9) / long;
     back_ = dy < -0.5 * Math.abs(dx || 0.01) && dy < 0;
     if (Math.abs(dx) > 0.1) me_.face = Math.sign(dx);
-    const side = walk(world.content, g, dx * step, dy * step);
+    const side = walk(world.content, game, dx * step, dy * step);
     if (side && !way) {
       leaveBy(side);
       return;
     }
     if ((saveIn -= dt) < 0) keep();
   }
-  const near = inReach(world.content, g);
+  const near = inReach(world.content, game);
   if (near?.kind === 'gifts' && near.far < 0.9) {
     pickUp(near);
     return;
@@ -696,12 +699,12 @@ function update(dt) {
     if (p) {
       const x = Math.round(p.x);
       const y = Math.round(p.z);
-      const hit = things(world.content, g)
+      const hit = things(world.content, game)
         .map(t => [Math.hypot(t.x - p.x, t.y - p.z), t])
         .sort((a, b) => a[0] - b[0])[0];
       if (hit && hit[0] < 1) goTo(hit[1]);
       else {
-        way = route(world.content.areas.get(g.area), g, { x, y });
+        way = route(world.content.areas.get(game.area), game, { x, y });
         goal_ = null;
       }
     }
@@ -709,7 +712,7 @@ function update(dt) {
 }
 
 // ---- Choosing three, for matches with other people
-function openPick(options, team = g.team, chosen = null) {
+function openPick(options, team = game.team, chosen = null) {
   const rival = options.rival && world.content.rivals.get(options.rival);
   const foes = options.foes ?? rival.team.map(f => ({ id: f.creature, level: f.level }));
   const picked = chosen ?? team.slice(0, IN_MATCH);
@@ -797,9 +800,9 @@ function openPick(options, team = g.team, chosen = null) {
 }
 
 function startRival({ rival }, picked) {
-  const rest_ = g.team.filter(one => !picked.includes(one));
-  g.team = [...picked, ...rest_];
-  const made = challenge(world.content, g, rival, roll);
+  const rest_ = game.team.filter(one => !picked.includes(one));
+  game.team = [...picked, ...rest_];
+  const made = challenge(world.content, game, rival, roll);
   const n = picked.length;
   if (n < IN_MATCH) made.state.sides[0].team.length = Math.min(made.state.sides[0].team.length, n);
   const one = world.content.rivals.get(rival);
@@ -817,9 +820,9 @@ function startRival({ rival }, picked) {
 }
 
 // ---- A match on screen. m.state is the truth; m.seen is what has been shown of it so far.
-let m = null;
+let bout = null;
 function startMatch(options, made, teams) {
-  m = {
+  bout = {
     ...options,
     state: made.state,
     foes: made.foes,
@@ -834,10 +837,10 @@ function startMatch(options, made, teams) {
     line: '',
     sealed: null,
   };
-  for (const i of [0, 1]) setOut(i, m.state.sides[i].at);
+  for (const i of [0, 1]) setOut(i, bout.state.sides[i].at);
   const name_ = called(teams[1][0]);
-  m.line = options.kind === 'wild' ? say('meets', { who: name_ }) : say('begins', { who: options.by ?? say('friend') });
-  tell(m.line);
+  bout.line = options.kind === 'wild' ? say('meets', { who: name_ }) : say('begins', { who: options.by ?? say('friend') });
+  tell(bout.line);
   sound(294, 0.18, 'triangle', 440, 0.13);
   $('match').replaceChildren();
   openLayer('match');
@@ -846,89 +849,89 @@ function startMatch(options, made, teams) {
 }
 
 function setOut(i, at) {
-  const f = m.state.sides[i].team[at];
-  const old = m.figs[i];
+  const fighter = bout.state.sides[i].team[at];
+  const old = bout.figs[i];
   if (old) drop(old);
-  const looks = find(world.content, 'creatures', f.creature).look;
-  const fig = figure(portrait(world.content, f.creature), portrait(world.content, f.creature, true), i ? 2.5 : 2.9, looks.idle);
+  const looks = find(world.content, 'creatures', fighter.creature).look;
+  const fig = figure(portrait(world.content, fighter.creature), portrait(world.content, fighter.creature, true), i ? 2.5 : 2.9, looks.idle);
   fig.face = fig.faceNow = i ? -1 : 1;
   fig.group.position.copy(STAGE).add(i ? new THREE.Vector3(2.15, 0, -1.3) : new THREE.Vector3(-1.9, 0, 0.9));
   if (old) fig.hop = 1;
-  m.figs[i] = fig;
-  m.seen[i] = {
+  bout.figs[i] = fig;
+  bout.seen[i] = {
     at,
-    creature: f.creature,
-    types: f.types,
-    level: f.level,
-    max: f.max,
-    hp: f.hp,
-    breath: f.breath,
-    status: f.status,
-    shield: f.shield,
-    charged: f.charged,
+    creature: fighter.creature,
+    types: fighter.types,
+    level: fighter.level,
+    max: fighter.max,
+    hp: fighter.hp,
+    breath: fighter.breath,
+    status: fighter.status,
+    shield: fighter.shield,
+    charged: fighter.charged,
   };
 }
 
 const fighterName = i => {
-  const name_ = called(m.teams[i][m.seen[i].at]);
-  return i && called(m.teams[0][m.seen[0].at]) === name_ ? say('theirs', { who: name_ }) : name_;
+  const name_ = called(bout.teams[i][bout.seen[i].at]);
+  return i && called(bout.teams[0][bout.seen[0].at]) === name_ ? say('theirs', { who: name_ }) : name_;
 };
 
-function playEvent(e) {
-  const i = e.side;
-  const s = m.seen[i];
-  const fig = m.figs[i];
+function playEvent(event) {
+  const i = event.side;
+  const seen = bout.seen[i];
+  const fig = bout.figs[i];
   const who = i === undefined ? fighterName(1) : fighterName(i);
   const at = fig?.group.position.clone().add(new THREE.Vector3(0, 1.1, 0.3));
-  switch (e.type) {
+  switch (event.type) {
     case 'move': {
-      const { show: art, type } = find(world.content, 'moves', e.move);
+      const { show: art, type } = find(world.content, 'moves', event.move);
       const t = type.split(':')[1];
       fig.lunge = 1;
-      m.art = art ?? { kind: 'stars', colour: HOURS[t][0] };
+      bout.art = art ?? { kind: 'stars', colour: HOURS[t][0] };
       sound(260 + DIAL.indexOf(t) * 60, 0.12, 'triangle', 180 + DIAL.indexOf(t) * 70, 0.14);
-      return [say('ev_move', { who, move: nameOf('moves', e.move) }), 0.75];
+      return [say('ev_move', { who, move: nameOf('moves', event.move) }), 0.75];
     }
     case 'hurt':
-      s.hp = e.hp;
+      seen.hp = event.hp;
       fig.hit = fig.flash = 1;
-      burst(m.art?.kind ?? 'stars', m.art?.colour ?? '#ffffff', at, e.strength === 'strong' ? 18 : 10);
-      noise(0.1, e.strength === 'strong' ? 0.25 : 0.14, e.strength === 'weak' ? 700 : 1800);
-      if (e.strength === 'strong') shake = 0.12;
-      return [say(`hurt_${e.how === 'hit' ? e.strength : e.how}`, { who, n: e.amount }), 0.85];
+      burst(bout.art?.kind ?? 'stars', bout.art?.colour ?? '#ffffff', at, event.strength === 'strong' ? 18 : 10);
+      noise(0.1, event.strength === 'strong' ? 0.25 : 0.14, event.strength === 'weak' ? 700 : 1800);
+      if (event.strength === 'strong') shake = 0.12;
+      return [say(`hurt_${event.how === 'hit' ? event.strength : event.how}`, { who, n: event.amount }), 0.85];
     case 'heal':
-      s.hp = e.hp;
+      seen.hp = event.hp;
       burst('petals', '#a8f0b0', at, 9);
       sound(520, 0.2, 'triangle', 780, 0.1);
-      return [say('ev_heal', { who, n: e.amount }), 0.7];
+      return [say('ev_heal', { who, n: event.amount }), 0.7];
     case 'status':
-      s.status = e.status;
+      seen.status = event.status;
       sound(240, 0.2, 'triangle', 160, 0.12);
-      return [say(`ev_${e.status}`, { who }), 0.9];
+      return [say(`ev_${event.status}`, { who }), 0.9];
     case 'clear':
-      s.status = null;
+      seen.status = null;
       return [say('ev_clear', { who }), 0.5];
     case 'immune':
       return [say('ev_immune', { who }), 0.6];
     case 'breath':
-      s.breath = clamp(s.breath + e.amount, 0, BREATH);
-      return [say(e.amount > 0 ? 'ev_breathUp' : 'ev_breathDown', { who, n: Math.abs(e.amount) }), 0.6];
+      seen.breath = clamp(seen.breath + event.amount, 0, BREATH);
+      return [say(event.amount > 0 ? 'ev_breathUp' : 'ev_breathDown', { who, n: Math.abs(event.amount) }), 0.6];
     case 'shield':
-      s.shield = true;
+      seen.shield = true;
       burst('rings', '#ffffff', at, 8);
       return [say('ev_shield', { who }), 0.7];
     case 'charge':
-      s.charged = true;
+      seen.charged = true;
       burst('rays', '#ffe08a', at, 12);
       return [say('ev_charge', { who }), 0.7];
     case 'trait':
-      return [say('ev_trait', { who, trait: nameOf('traits', e.trait) }), 0.6];
+      return [say('ev_trait', { who, trait: nameOf('traits', event.trait) }), 0.6];
     case 'leaves':
       return [say('ev_leaves', { who }), 0.5];
     case 'enters': {
-      setOut(i, m.enter?.[i] ?? s.at);
-      Object.assign(m.seen[i], { status: null, shield: false, charged: false });
-      if (m.before) m.seen[i].hp = m.before[i][m.seen[i].at];
+      setOut(i, bout.enter?.[i] ?? seen.at);
+      Object.assign(bout.seen[i], { status: null, shield: false, charged: false });
+      if (bout.before) bout.seen[i].hp = bout.before[i][bout.seen[i].at];
       sound(392, 0.12, 'triangle', 523, 0.12);
       return [say('ev_enters', { who: fighterName(i) }), 0.8];
     }
@@ -939,86 +942,88 @@ function playEvent(e) {
       sound(300, 0.5, 'triangle', 120, 0.13);
       return [say('ev_dozes', { who }), 1.1];
     case 'gift':
-      if (e.liked) {
-        g.gifts[e.gift]--;
-        m.figs[1].hop = 1;
+      if (event.liked) {
+        game.gifts[event.gift]--;
+        bout.figs[1].hop = 1;
       }
-      return [say(e.liked ? 'ev_giftYes' : 'ev_giftNo', { who, gift: nameOf('gifts', e.gift) }), 1];
+      return [say(event.liked ? 'ev_giftYes' : 'ev_giftNo', { who, gift: nameOf('gifts', event.gift) }), 1];
     case 'trust':
-      m.trust = e.trust;
-      if (e.amount > 0) {
-        burst('stars', '#ffd36e', m.figs[1].group.position.clone().add(new THREE.Vector3(0, 1.4, 0.3)), 7);
-        sound(500 + e.trust * 3, 0.15, 'triangle', 600 + e.trust * 3, 0.1);
+      bout.trust = event.trust;
+      if (event.amount > 0) {
+        burst('stars', '#ffd36e', bout.figs[1].group.position.clone().add(new THREE.Vector3(0, 1.4, 0.3)), 7);
+        sound(500 + event.trust * 3, 0.15, 'triangle', 600 + event.trust * 3, 0.1);
       }
-      return e.amount ? [say(e.amount > 0 ? 'ev_trust' : 'ev_trustLost', { n: Math.abs(e.amount), why: say(`why_${e.why}`) }), 0.75] : null;
+      return event.amount
+        ? [say(event.amount > 0 ? 'ev_trust' : 'ev_trustLost', { n: Math.abs(event.amount), why: say(`why_${event.why}`) }), 0.75]
+        : null;
     default:
       return null;
   }
 }
 
 function matchTicks(dt, act) {
-  if (!m.list) return;
-  m.wait -= dt * (fast ? 50 : 1);
-  if (act && m.list.length) m.wait = 0;
-  while (m.list && m.wait <= 0) {
-    const e = m.list.shift();
+  if (!bout.list) return;
+  bout.wait -= dt * (fast ? 50 : 1);
+  if (act && bout.list.length) bout.wait = 0;
+  while (bout.list && bout.wait <= 0) {
+    const e = bout.list.shift();
     if (!e) {
-      m.list = null;
-      const s = m.state;
+      bout.list = null;
+      const s = bout.state;
       for (const i of [0, 1]) {
         const f = active(s, i);
-        Object.assign(m.seen[i], { hp: f.hp, breath: f.breath, status: f.status, shield: f.shield, charged: f.charged });
+        Object.assign(bout.seen[i], { hp: f.hp, breath: f.breath, status: f.status, shield: f.shield, charged: f.charged });
       }
-      if (s.wild) m.trust = s.wild.trust;
+      if (s.wild) bout.trust = s.wild.trust;
       if (s.over) endMatch();
       else yourTurn();
       return;
     }
     const shown = playEvent(e);
     if (!shown) continue;
-    [m.line, m.wait] = shown;
-    if (calm()) m.wait += 0.2;
-    tell(m.line);
+    [bout.line, bout.wait] = shown;
+    if (calm()) bout.wait += 0.2;
+    tell(bout.line);
     drawMatch();
   }
 }
 
 function yourTurn() {
-  const s = m.state;
-  m.menu = null;
-  if (m.kind === 'hotseat') {
-    m.who = choices(s, 0)[0] === null ? 1 : 0;
-    m.picks = [choices(s, 0)[0] === null ? null : undefined, choices(s, 1)[0] === null ? null : undefined];
-    handOver(m.who);
+  const now = bout.state;
+  bout.menu = null;
+  if (bout.kind === 'hotseat') {
+    bout.who = choices(now, 0)[0] === null ? 1 : 0;
+    bout.picks = [choices(now, 0)[0] === null ? null : undefined, choices(now, 1)[0] === null ? null : undefined];
+    handOver(bout.who);
     return;
   }
   // The other side chooses first, before you do, and only from what it has seen.
-  m.sealed = decide(view(s, 1, roll), 1, m.mind, roll, m.habits);
-  if (choices(s, 0)[0] === null) {
-    go(null, m.sealed);
+  bout.sealed = decide(view(now, 1, roll), 1, bout.mind, roll, bout.habits);
+  if (choices(now, 0)[0] === null) {
+    go(null, bout.sealed);
     return;
   }
-  m.line = s.need[0] ? say('whoNext') : say('yourMove', { who: fighterName(0) });
+  bout.line = now.need[0] ? say('whoNext') : say('yourMove', { who: fighterName(0) });
   drawMatch();
-  tell(m.line);
+  tell(bout.line);
 }
 
 function choose(c) {
-  if (m.list || !allowed(m.state, m.who, c)) return;
-  if (m.kind !== 'hotseat') {
-    go(c, m.sealed);
+  if (bout.list || !allowed(bout.state, bout.who, c)) return;
+  if (bout.kind !== 'hotseat') {
+    go(c, bout.sealed);
     return;
   }
-  m.picks[m.who] = c;
-  if (m.who === 0 && m.picks[1] === undefined) {
+  bout.picks[bout.who] = c;
+  if (bout.who === 0 && bout.picks[1] === undefined) {
     handOver(1);
     return;
   }
-  go(m.picks[0], m.picks[1]);
+  go(bout.picks[0], bout.picks[1]);
 }
 
 function handOver(i) {
-  m.who = i;
+  bout.who = i;
   const name_ = say('player', { n: i + 1 });
   $('turn').replaceChildren(
     make(
@@ -1032,10 +1037,10 @@ function handOver(i) {
         make('button', {
           textContent: say('ready'),
           onclick: () => {
-            m.line = say(m.state.need[i] ? 'whoNext' : 'yourMove', { who: called(m.teams[i][m.seen[i].at]) });
+            bout.line = say(bout.state.need[i] ? 'whoNext' : 'yourMove', { who: called(bout.teams[i][bout.seen[i].at]) });
             openLayer('match');
             drawMatch();
-            tell(m.line);
+            tell(bout.line);
           },
         }),
       ),
@@ -1046,23 +1051,23 @@ function handOver(i) {
 }
 
 function go(a, b) {
-  const r = play(m.state, a, b);
-  m.enter = [a, b].map(c => (c?.do === 'switch' ? c.to : null));
-  m.before = m.state.sides.map(side => side.team.map(f => f.hp));
-  m.state = r.state;
-  m.list = r.events;
-  m.wait = 0;
-  m.menu = null;
+  const r = play(bout.state, a, b);
+  bout.enter = [a, b].map(c => (c?.do === 'switch' ? c.to : null));
+  bout.before = bout.state.sides.map(side => side.team.map(f => f.hp));
+  bout.state = r.state;
+  bout.list = r.events;
+  bout.wait = 0;
+  bout.menu = null;
   if (layer !== 'match') openLayer('match');
   drawMatch();
 }
 
 function endMatch() {
-  const { winner, how } = m.state.over;
+  const { winner, how } = bout.state.over;
   const foe = fighterName(1);
-  const was = m;
+  const was = bout;
   let text;
-  if (m.kind === 'hotseat') text = winner === null ? say('draw') : say('wins', { who: say('player', { n: winner + 1 }) });
+  if (bout.kind === 'hotseat') text = winner === null ? say('draw') : say('wins', { who: say('player', { n: winner + 1 }) });
   else
     text =
       how === 'joined'
@@ -1075,24 +1080,24 @@ function endMatch() {
               ? say('youWin')
               : winner === null
                 ? say('draw')
-                : say(m.kind === 'shadow' ? 'youLoseShadow' : 'youLose');
+                : say(bout.kind === 'shadow' ? 'youLoseShadow' : 'youLose');
   const lines_ = [];
   let show_ = [];
-  if (m.kind === 'wild' || m.kind === 'rival') {
-    const r = settleMatch(world.content, g, m.state, m.foes, { thing: m.thing ?? null, rival: m.rival ?? null });
+  if (bout.kind === 'wild' || bout.kind === 'rival') {
+    const r = settleMatch(world.content, game, bout.state, bout.foes, { thing: bout.thing ?? null, rival: bout.rival ?? null });
     show_ = r.show;
-    log('info', 'match', { kind: m.kind, how, winner, turns: m.state.turn });
+    log('info', 'match', { kind: bout.kind, how, winner, turns: bout.state.turn });
     for (const n of r.news) {
-      const one = [...g.team, ...g.store].find(o => o.uid === n.uid);
+      const one = [...game.team, ...game.store].find(o => o.uid === n.uid);
       lines_.push(say('levelUp', { who: called(one), n: n.level }));
       for (const move of n.learned) lines_.push(say('learned', { who: called(one), move: nameOf('moves', move) }));
       if (n.grew) lines_.push(say('grew', { who: nameOf('creatures', n.id), into: nameOf('creatures', n.grew) }));
     }
     if (r.joined) {
-      lines_.push(say(g.team.some(o => o.uid === r.joined.uid) ? 'inTeam' : 'inStore'));
-      m.figs[1].hop = 1;
+      lines_.push(say(game.team.some(o => o.uid === r.joined.uid) ? 'inTeam' : 'inStore'));
+      bout.figs[1].hop = 1;
     }
-  } else log('info', 'match', { kind: m.kind, how, winner, turns: m.state.turn });
+  } else log('info', 'match', { kind: bout.kind, how, winner, turns: bout.state.turn });
   if (winner === 0)
     for (const [f, s] of [
       [392, 0],
@@ -1100,12 +1105,12 @@ function endMatch() {
       [587, 0.24],
     ])
       setTimeout(() => sound(f, 0.25, 'triangle', f, 0.12), s * 1000);
-  m.line = text;
-  m.after = lines_;
-  m.menu = 'over';
-  m.leave = () => {
+  bout.line = text;
+  bout.after = lines_;
+  bout.menu = 'over';
+  bout.leave = () => {
     for (const f of was.figs) drop(f);
-    m = null;
+    bout = null;
     closeLayer();
     if (was.kind === 'shadow' || was.kind === 'hotseat') {
       lookAt(true);
@@ -1123,7 +1128,7 @@ function endMatch() {
 
 function matchStands() {
   const side = i => {
-    const s = m.seen[i];
+    const s = bout.seen[i];
     return listed(
       [
         fighterName(i),
@@ -1138,7 +1143,7 @@ function matchStands() {
       LANG,
     );
   };
-  return sentences([m.line, side(0), side(1), m.state.wild && say('trustOf', { n: m.trust ?? m.state.wild.trust })], LANG);
+  return sentences([bout.line, side(0), side(1), bout.state.wild && say('trustOf', { n: bout.trust ?? bout.state.wild.trust })], LANG);
 }
 
 function effectText(e) {
@@ -1155,45 +1160,45 @@ const moveText = move =>
     LANG,
   );
 function drawMatch() {
-  const s = m.state;
-  const mine = m.who;
-  const busy = !!m.list || m.menu === 'over';
+  const now = bout.state;
+  const mine = bout.who;
+  const busy = !!bout.list || bout.menu === 'over';
   const note_ = make('p', { id: 'match-note', class: 'dim' });
   const keepAt = [...$('match').querySelectorAll('button')].indexOf(document.activeElement);
   const card = i => {
-    const f = m.seen[i];
-    const c = make(
+    const fighter = bout.seen[i];
+    const box = make(
       'div',
       { class: `card side${i}` },
       make(
         'div',
         { class: 'top' },
-        make('b', { textContent: called(m.teams[i][f.at]) }),
-        make('span', { textContent: say('level', { n: f.level }) }),
-        ...f.types.map(typeTag),
+        make('b', { textContent: called(bout.teams[i][fighter.at]) }),
+        make('span', { textContent: say('level', { n: fighter.level }) }),
+        ...fighter.types.map(typeTag),
       ),
-      bar('hp', f.hp / f.max, say('healthOf', { n: f.hp, max: f.max })),
+      bar('hp', fighter.hp / fighter.max, say('healthOf', { n: fighter.hp, max: fighter.max })),
       make(
         'div',
-        { class: 'breath', label: say('breathOf', { n: f.breath }) },
-        ...Array.from({ length: BREATH }, (_, n) => make('i', { class: n < f.breath ? 'full' : '' })),
-        make('span', { textContent: say('breathOf', { n: f.breath }) }),
+        { class: 'breath', label: say('breathOf', { n: fighter.breath }) },
+        ...Array.from({ length: BREATH }, (_, n) => make('i', { class: n < fighter.breath ? 'full' : '' })),
+        make('span', { textContent: say('breathOf', { n: fighter.breath }) }),
       ),
       make(
         'div',
         { class: 'marks' },
-        ...[f.status && say(`status_${f.status}`), f.shield && say('shielded'), f.charged && say('charged')]
+        ...[fighter.status && say(`status_${fighter.status}`), fighter.shield && say('shielded'), fighter.charged && say('charged')]
           .filter(Boolean)
           .map(t => make('span', { class: 'mark', textContent: t })),
         make(
           'span',
-          { class: 'bench', label: say('awakeOf', { n: awake(s, i) }) },
-          ...s.sides[i].team.map(one => make('i', { class: one.hp ? 'full' : '' })),
+          { class: 'bench', label: say('awakeOf', { n: awake(now, i) }) },
+          ...now.sides[i].team.map(one => make('i', { class: one.hp ? 'full' : '' })),
         ),
       ),
     );
-    c.firstChild.nextSibling.classList.add('health');
-    return c;
+    box.firstChild.nextSibling.classList.add('health');
+    return box;
   };
   const tell_ = text => ({
     onfocus: () => {
@@ -1204,16 +1209,16 @@ function drawMatch() {
     },
   });
   const buttons = [];
-  if (m.menu === 'over') buttons.push(make('div', { class: 'row' }, make('button', { textContent: say('goOn'), onclick: m.leave })));
+  if (bout.menu === 'over') buttons.push(make('div', { class: 'row' }, make('button', { textContent: say('goOn'), onclick: bout.leave })));
   else if (!busy) {
-    const me = active(s, mine);
-    const foe = active(s, 1 - mine);
-    if (m.menu === 'gift')
+    const me = active(now, mine);
+    const foe = active(now, 1 - mine);
+    if (bout.menu === 'gift')
       buttons.push(
         make(
           'div',
           { class: 'grid' },
-          ...Object.keys(g.gifts)
+          ...Object.keys(game.gifts)
             .filter(id => count_(id) > 0 && find(world.content, 'gifts', id))
             .map(id =>
               make(
@@ -1225,7 +1230,7 @@ function drawMatch() {
           make('button', {
             textContent: say('backWord'),
             onclick: () => {
-              m.menu = null;
+              bout.menu = null;
               drawMatch();
               aimLayer();
             },
@@ -1233,7 +1238,7 @@ function drawMatch() {
         ),
       );
     else {
-      if (!s.need[mine])
+      if (!now.need[mine])
         buttons.push(
           make(
             'div',
@@ -1246,10 +1251,10 @@ function drawMatch() {
                 [moveText(move), short && short <= OVERREACH ? say('overreachBy', { n: Math.round(me.max * 0.08 * short) }) : ''],
                 LANG,
               );
-              const b = make(
+              const button = make(
                 'button',
                 {
-                  disabled: !allowed(s, mine, { do: 'move', n }),
+                  disabled: !allowed(now, mine, { do: 'move', n }),
                   onclick: () => choose({ do: 'move', n }),
                   label: sentences(
                     [nameOf('moves', move.id), typeWord(move.type), say('costs', { n: cost }), move.power ? say(much) : '', about],
@@ -1267,43 +1272,55 @@ function drawMatch() {
                     : null,
                 ),
               );
-              b.dataset.move = n;
-              return b;
+              button.dataset.move = n;
+              return button;
             }),
           ),
         );
-      const bench = s.sides[mine].team.map((f, to) => ({ f, to })).filter(({ to }) => to !== s.sides[mine].at);
-      const wild = s.wild && !s.need[0];
+      const bench = now.sides[mine].team.map((f, to) => ({ f, to })).filter(({ to }) => to !== now.sides[mine].at);
+      const wild = now.wild && !now.need[0];
       buttons.push(
         make(
           'div',
           { class: 'grid' },
-          ...bench.map(({ f, to }) =>
+          ...bench.map(({ f: fighter, to }) =>
             make(
               'button',
               {
-                disabled: !allowed(s, mine, { do: 'switch', to }),
+                disabled: !allowed(now, mine, { do: 'switch', to }),
                 onclick: () => choose({ do: 'switch', to }),
                 ...tell_(
                   listed(
-                    [say('healthOf', { n: f.hp, max: f.max }), say('breathOf', { n: f.breath }), f.types.map(typeWord).join(' / ')],
+                    [
+                      say('healthOf', { n: fighter.hp, max: fighter.max }),
+                      say('breathOf', { n: fighter.breath }),
+                      fighter.types.map(typeWord).join(' / '),
+                    ],
                     LANG,
                   ),
                 ),
               },
-              make('span', { class: 'name' }, ...f.types.map(t => icon(t, 20, true)), say('switchTo', { who: called(m.teams[mine][to]) })),
-              make('span', { class: 'small', textContent: f.hp ? say('healthOf', { n: f.hp, max: f.max }) : say('dozing') }),
+              make(
+                'span',
+                { class: 'name' },
+                ...fighter.types.map(t => icon(t, 20, true)),
+                say('switchTo', { who: called(bout.teams[mine][to]) }),
+              ),
+              make('span', {
+                class: 'small',
+                textContent: fighter.hp ? say('healthOf', { n: fighter.hp, max: fighter.max }) : say('dozing'),
+              }),
             ),
           ),
-          s.need[mine]
+          now.need[mine]
             ? null
             : make('button', { textContent: say('rest'), onclick: () => choose({ do: 'rest' }), ...tell_(say('restSays')) }),
           wild
             ? make('button', {
                 textContent: say('giveGift'),
-                disabled: !Object.keys(g.gifts).some(id => count_(id) > 0 && find(world.content, 'gifts', id)),
+                disabled: !Object.keys(game.gifts).some(id => count_(id) > 0 && find(world.content, 'gifts', id)),
                 onclick: () => {
-                  m.menu = 'gift';
+                  bout.menu = 'gift';
                   drawMatch();
                   aimLayer();
                 },
@@ -1312,9 +1329,9 @@ function drawMatch() {
             : null,
           wild
             ? make('button', {
-                class: s.wild.trust >= 100 ? 'ripe' : '',
+                class: now.wild.trust >= 100 ? 'ripe' : '',
                 textContent: say('invite'),
-                disabled: s.wild.trust < 100,
+                disabled: now.wild.trust < 100,
                 onclick: () => choose({ do: 'invite' }),
                 ...tell_(say('inviteSays')),
               })
@@ -1324,36 +1341,42 @@ function drawMatch() {
             : null,
         ),
       );
-      if (!s.need[mine]) {
+      if (!now.need[mine]) {
         const [a, b] = [pace(me), pace(foe)];
         note_.textContent =
-          a === b ? say('sameSpeed') : say('fasterIs', { who: a > b ? called(m.teams[mine][m.seen[mine].at]) : fighterName(1 - mine) });
+          a === b
+            ? say('sameSpeed')
+            : say('fasterIs', { who: a > b ? called(bout.teams[mine][bout.seen[mine].at]) : fighterName(1 - mine) });
       }
     }
   }
-  const trust = s.wild
+  const trust = now.wild
     ? make(
         'div',
         { class: 'trust' },
-        bar('love', (m.trust ?? s.wild.trust) / 100, say('trustOf', { n: m.trust ?? s.wild.trust })),
-        make('span', { class: 'dim', textContent: say('turnOf', { n: Math.min(WILD_TURNS, s.turn + (m.list ? 0 : 1)), max: WILD_TURNS }) }),
+        bar('love', (bout.trust ?? now.wild.trust) / 100, say('trustOf', { n: bout.trust ?? now.wild.trust })),
+        make('span', {
+          class: 'dim',
+          textContent: say('turnOf', { n: Math.min(WILD_TURNS, now.turn + (bout.list ? 0 : 1)), max: WILD_TURNS }),
+        }),
       )
     : null;
   $('match').replaceChildren(
-    make('div', { class: 'ends' }, card(0), dial(112, m.seen[1 - mine].types), make('div', { class: 'foeside' }, card(1), trust)),
+    make('div', { class: 'ends' }, card(0), dial(112, bout.seen[1 - mine].types), make('div', { class: 'foeside' }, card(1), trust)),
     make(
       'div',
       { class: 'box deck' },
-      make('p', { class: 'line', textContent: m.line }),
-      ...(m.menu === 'over' ? m.after : []).map(textContent => make('p', { textContent })),
+      make('p', { class: 'line', textContent: bout.line }),
+      ...(bout.menu === 'over' ? bout.after : []).map(textContent => make('p', { textContent })),
       ...buttons,
       busy ? null : note_,
     ),
   );
-  if (!busy || m.menu === 'over') {
+  if (!busy || bout.menu === 'over') {
     const all = reachable();
-    if (state === 'playing') (all[keepAt] && m.kept === m.who && m.menu === null ? all[keepAt] : all[0])?.focus({ preventScroll: true });
-    m.kept = m.who;
+    if (state === 'playing')
+      (all[keepAt] && bout.kept === bout.who && bout.menu === null ? all[keepAt] : all[0])?.focus({ preventScroll: true });
+    bout.kept = bout.who;
   }
 }
 
@@ -1370,9 +1393,9 @@ const bar = (kind, k, text) => {
 // ---- Every picture
 function lookAt(now = false, dt = 0) {
   const at =
-    layer === 'match' || m
+    layer === 'match' || bout
       ? [STAGE.x, STAGE.y + 2.7, STAGE.z + 8.4, STAGE.x, 0.35 + (innerHeight < 500 ? -0.4 : 0), STAGE.z - 1]
-      : [g.x, VIEW.up, g.y + VIEW.back, g.x, 1.1, g.y - VIEW.ahead];
+      : [game.x, VIEW.up, game.y + VIEW.back, game.x, 1.1, game.y - VIEW.ahead];
   const k = now || calm() ? 1 : 1 - Math.exp(-7 * dt);
   const p = camera.position;
   p.set(p.x + (at[0] - p.x) * k, p.y + (at[1] - p.y) * k, p.z + (at[2] - p.z) * k);
@@ -1388,26 +1411,26 @@ let _shadowAt = '';
 let reached;
 function draw(dt) {
   const live = state === 'playing';
-  const t = (clock_ += live || state === 'title' ? dt : 0);
+  const time = (clock_ += live || state === 'title' ? dt : 0);
   document.body.classList.toggle('playing', live);
-  document.body.classList.toggle('inmatch', !!m);
-  if (!g) return;
+  document.body.classList.toggle('inmatch', !!bout);
+  if (!game) return;
   const face_ = menderPicture((back_ && moving_) || (back_ && !layer));
   me_.open = face_;
-  me_.group.position.set(g.x, 0, g.y);
-  animate(me_, t, dt, moving_ && live);
+  me_.group.position.set(game.x, 0, game.y);
+  animate(me_, time, dt, moving_ && live);
   behind_.material.map = me_.paper.material.map;
   for (const { f, thing } of folk.values()) {
-    const far = Math.hypot(thing.x - g.x, thing.y - g.y);
-    if (thing.kind !== 'gifts' && far < 5 && Math.abs(g.x - thing.x) > 0.3) f.face = Math.sign(g.x - thing.x);
+    const far = Math.hypot(thing.x - game.x, thing.y - game.y);
+    if (thing.kind !== 'gifts' && far < 5 && Math.abs(game.x - thing.x) > 0.3) f.face = Math.sign(game.x - thing.x);
     if (thing.kind === 'creatures' && !calm())
-      f.group.position.set(thing.x + Math.sin(t * 0.5 + f.phase) * 0.3, 0, thing.y + Math.cos(t * 0.37 + f.phase) * 0.2);
-    if (far < 22) animate(f, t, dt);
+      f.group.position.set(thing.x + Math.sin(time * 0.5 + f.phase) * 0.3, 0, thing.y + Math.cos(time * 0.37 + f.phase) * 0.2);
+    if (far < 22) animate(f, time, dt);
   }
-  if (m) for (const f of m.figs) if (f) animate(f, t, dt);
+  if (bout) for (const f of bout.figs) if (f) animate(f, time, dt);
   lookAt(false, dt);
   moveBits(dt);
-  moveWorld(t);
+  moveWorld(time);
   const mark = `${Math.round(lookAt.to.x)} ${Math.round(lookAt.to.z)} ${_turning.length}`;
   if (mark !== _shadowAt) {
     _shadowAt = mark;
@@ -1415,7 +1438,7 @@ function draw(dt) {
   }
   // The tip is also read out, once, as a person or a thing comes within reach.
   if (live && !layer) {
-    const near = inReach(world.content, g);
+    const near = inReach(world.content, game);
     const tip = near ? say(`do_${near.kind}`, { who: thingName(near) }) : say('tip');
     put_('tip', tip);
     $('tip').classList.toggle('near', !!near);
@@ -1429,7 +1452,7 @@ function draw(dt) {
       describe();
     }
   }
-  music(layer === 'match' ? 220 : 196, [0, 2, 4, 7, 9], !!m && m.kind !== 'wild', live && saved_music());
+  music(layer === 'match' ? 220 : 196, [0, 2, 4, 7, 9], !!bout && bout.kind !== 'wild', live && saved_music());
 }
 
 const saved_music = () => comfort.music !== false;

@@ -2,7 +2,7 @@ import { beginMatch } from './battle.js';
 import { find, isOpen } from './packs.js';
 import { cleanNick, fighterOf, gain, latest, learnable, newOwned, wildXp } from './team.js';
 // The story and the walking, with no page: where you are, who is near, what a quest does next, who joins, what is
-// saved. g is the whole saved game and is plain data. Whatever has to be shown comes back as a list.
+// saved. game is the whole saved game and is plain data. Whatever has to be shown comes back as a list.
 export const TEAM = 4;
 export const IN_MATCH = 3;
 export const REACH = 1.5;
@@ -13,7 +13,7 @@ export const FIRST = 'base:kilnip';
 const spots = (area, thing) => area.map.flatMap((row, y) => [...row].flatMap((char, x) => (area.legend[char] === thing ? [{ x, y }] : [])));
 export const campOf = area => spots(area, 'camp')[0];
 export function newGame(content) {
-  const g = {
+  const game = {
     v: 1,
     area: HOME,
     x: 0,
@@ -31,9 +31,9 @@ export function newGame(content) {
     uid: 1,
     time: 0,
   };
-  Object.assign(g, campOf(content.areas.get(HOME)));
-  g.y++;
-  return g;
+  Object.assign(game, campOf(content.areas.get(HOME)));
+  game.y++;
+  return game;
 }
 
 // ---- Walking
@@ -46,15 +46,15 @@ const free = (area, x, y) => {
 const edges = (area, { x, y }) => ({ north: y === 0, south: y === area.map.length - 1, west: x === 0, east: x === area.map[0].length - 1 });
 // Moves by a small step, sliding along what is in the way. Says which side you walked out of, if any.
 const HALF = 0.28; // of how wide you are
-export function walk(content, g, dx, dy) {
-  const area = content.areas.get(g.area);
+export function walk(content, game, dx, dy) {
+  const area = content.areas.get(game.area);
   const clear = (x, y) => [x - HALF, x + HALF].every(one => free(area, one, y)) && [y - HALF, y + HALF].every(one => free(area, x, one));
   const inside = (v, most) => Math.min(most, Math.max(0, v));
-  const x = inside(g.x + dx, area.map[0].length - 1);
-  const y = inside(g.y + dy, area.map.length - 1);
-  if (clear(x, g.y)) g.x = x;
-  if (clear(g.x, y)) g.y = y;
-  const edge = edges(area, g);
+  const x = inside(game.x + dx, area.map[0].length - 1);
+  const y = inside(game.y + dy, area.map.length - 1);
+  if (clear(x, game.y)) game.x = x;
+  if (clear(game.x, y)) game.y = y;
+  const edge = edges(area, game);
   const toward = { north: dy < 0, south: dy > 0, west: dx < 0, east: dx > 0 };
   return Object.keys(toward).find(side => toward[side] && edge[side]) ?? null;
 }
@@ -88,30 +88,30 @@ export function route(area, from, to) {
 }
 
 // What is in an area now: people, creatures that are up, gifts not yet taken, signs and camps.
-export function things(content, g) {
-  const area = content.areas.get(g.area);
+export function things(content, game) {
+  const area = content.areas.get(game.area);
   const all = [];
   area.map.forEach((row, y) =>
     [...row].forEach((char, x) => {
       const what = area.legend[char];
-      const key = `${g.area} ${x},${y}`;
+      const key = `${game.area} ${x},${y}`;
       const only = area.only?.[char];
       const kind =
         what === 'camp' || what === 'sign' || what === 'clock'
           ? what
           : ['creatures', 'people', 'gifts'].find(name => find(content, name, what));
-      if (!kind || (only && !holds(g, only)) || g.taken.includes(key) || g.resting[key] > g.time) return;
+      if (!kind || (only && !holds(game, only)) || game.taken.includes(key) || game.resting[key] > game.time) return;
       all.push({ kind, id: what, x, y, key });
     }),
   );
   return all;
 }
 
-export const nearby = (content, g) =>
-  things(content, g)
-    .map(one => ({ ...one, far: Math.hypot(one.x - g.x, one.y - g.y) }))
+export const nearby = (content, game) =>
+  things(content, game)
+    .map(one => ({ ...one, far: Math.hypot(one.x - game.x, one.y - game.y) }))
     .sort((a, b) => a.far - b.far);
-export const inReach = (content, g) => nearby(content, g).find(one => one.far <= REACH) ?? null;
+export const inReach = (content, game) => nearby(content, game).find(one => one.far <= REACH) ?? null;
 export function heading(dx, dy) {
   const names = ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'];
   return names[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
@@ -119,26 +119,26 @@ export function heading(dx, dy) {
 
 // Where a side leads: to areas that hang on this one, or back to the one this hangs on. Some roads open after a quest.
 const FACING = { north: 'south', south: 'north', east: 'west', west: 'east' };
-export function ways(content, id, side, g) {
+export function ways(content, id, side, game) {
   const { link } = content.areas.get(id);
   const on = [...content.areas.values()]
-    .filter(a => a.link?.from === id && a.link.side === side && (!a.link.after || isDone(content, g, a.link.after)))
+    .filter(a => a.link?.from === id && a.link.side === side && (!a.link.after || isDone(content, game, a.link.after)))
     .map(a => a.id);
   return link && FACING[link.side] === side ? [link.from, ...on] : on;
 }
 
-export function arrive(content, g, id, side = null) {
+export function arrive(content, game, id, side = null) {
   const area = content.areas.get(id);
   const doors = side
     ? area.map.flatMap((row, y) => [...row].map((_, x) => ({ x, y }))).filter(at => edges(area, at)[FACING[side]] && free(area, at.x, at.y))
     : [];
-  g.area = id;
-  Object.assign(g, doors[Math.floor(doors.length / 2)] ?? campOf(area));
+  game.area = id;
+  Object.assign(game, doors[Math.floor(doors.length / 2)] ?? campOf(area));
 }
 
 // The look of an area now, with the changes your choices made.
-export function mood(content, g) {
-  const area = content.areas.get(g.area);
+export function mood(content, game) {
+  const area = content.areas.get(game.area);
   const now = {
     sky: area.sky,
     mist: area.mist ?? 0,
@@ -148,7 +148,7 @@ export function mood(content, g) {
     ground: { ...area.ground },
   };
   for (const { if: flag, ground, ...rest } of area.changes ?? [])
-    if (holds(g, flag)) {
+    if (holds(game, flag)) {
       Object.assign(now, rest);
       Object.assign(now.ground, ground);
     }
@@ -156,58 +156,59 @@ export function mood(content, g) {
 }
 
 // ---- Quests
-const holds = (g, flags) => [flags].flat().every(flag => (flag[0] === '!' ? !g.flags.includes(flag.slice(1)) : g.flags.includes(flag)));
-const joined = g => Object.values(g.journal).reduce((sum, one) => sum + one.joined, 0);
-export const isDone = (content, g, id) => (g.quests[id]?.at ?? 0) >= content.quests.get(id).steps.length;
-function met(content, g, cond, event) {
+const holds = (game, flags) =>
+  [flags].flat().every(flag => (flag[0] === '!' ? !game.flags.includes(flag.slice(1)) : game.flags.includes(flag)));
+const joined = game => Object.values(game.journal).reduce((sum, one) => sum + one.joined, 0);
+export const isDone = (content, game, id) => (game.quests[id]?.at ?? 0) >= content.quests.get(id).steps.length;
+function met(content, game, cond, event) {
   switch (cond.when) {
     case 'enter_area':
-      return g.area === cond.area;
+      return game.area === cond.area;
     case 'talked':
       return event.talked === cond.person;
     case 'recruited':
-      return (g.journal[cond.creature]?.joined ?? 0) > 0;
+      return (game.journal[cond.creature]?.joined ?? 0) > 0;
     case 'recruited_any':
-      return joined(g) >= cond.count;
+      return joined(game) >= cond.count;
     case 'won':
-      return g.won.includes(cond.rival);
+      return game.won.includes(cond.rival);
     case 'flag':
-      return holds(g, cond.flag);
+      return holds(game, cond.flag);
     case 'level':
-      return g.team.some(one => one.level >= cond.level);
+      return game.team.some(one => one.level >= cond.level);
     default:
-      return isDone(content, g, cond.quest);
+      return isDone(content, game, cond.quest);
   }
 }
 
 // Moves every quest on as far as it goes, and gives back what to show: say, ask, give, fight, or done.
-export function advance(content, g, event = {}) {
+export function advance(content, game, event = {}) {
   const show = [];
   for (const quest of content.quests.values()) {
-    if (!g.quests[quest.id]) {
-      if (!met(content, g, quest.start, event)) continue;
-      g.quests[quest.id] = { at: 0, goal: null, seen: null };
+    if (!game.quests[quest.id]) {
+      if (!met(content, game, quest.start, event)) continue;
+      game.quests[quest.id] = { at: 0, goal: null, seen: null };
       show.push({ do: 'quest', quest: quest.id });
     }
-    const q = g.quests[quest.id];
-    const from = q.at;
+    const progress = game.quests[quest.id];
+    const from = progress.at;
     const once = again => {
-      const show = again || q.seen !== q.at;
-      q.seen = q.at;
+      const show = again || progress.seen !== progress.at;
+      progress.seen = progress.at;
       return show;
     }; // a question or a match is put to you once, and again when you come back for it
-    for (; q.at < quest.steps.length; q.at++) {
-      const step = quest.steps[q.at];
-      if (step.if && !holds(g, step.if)) continue;
+    for (; progress.at < quest.steps.length; progress.at++) {
+      const step = quest.steps[progress.at];
+      if (step.if && !holds(game, step.if)) continue;
       if (step.say) show.push({ do: 'say', by: step.by ?? null, text: step.say });
-      else if (step.goal) q.goal = q.at;
-      else if (step.set) flag_(g, step.set);
+      else if (step.goal) progress.goal = progress.at;
+      else if (step.set) flag_(game, step.set);
       else if (step.give) {
-        gift(g, step.give.gift, step.give.count);
+        gift(game, step.give.gift, step.give.count);
         show.push({ do: 'give', gift: step.give.gift, count: step.give.count });
-      } else if (step.rest) Object.assign(g, campOf(content.areas.get(g.area)));
+      } else if (step.rest) Object.assign(game, campOf(content.areas.get(game.area)));
       else if (step.until) {
-        if (!met(content, g, step.until, event)) break;
+        if (!met(content, game, step.until, event)) break;
         event = {};
       } else if (step.ask) {
         if (once(event.asked || (event.talked && (!step.by || event.talked === step.by))))
@@ -215,131 +216,134 @@ export function advance(content, g, event = {}) {
         break;
       } else {
         const rival = content.rivals.get(step.fight);
-        if (g.won.includes(rival.id)) continue;
+        if (game.won.includes(rival.id)) continue;
         if (once(event.talked === rival.person)) show.push({ do: 'fight', rival: rival.id });
         break;
       }
     }
-    if (q.at > from && q.at >= quest.steps.length) show.push({ do: 'done', quest: quest.id });
+    if (progress.at > from && progress.at >= quest.steps.length) show.push({ do: 'done', quest: quest.id });
   }
   return show;
 }
 
-const flag_ = (g, name) => {
-  if (!g.flags.includes(name)) g.flags.push(name);
+const flag_ = (game, name) => {
+  if (!game.flags.includes(name)) game.flags.push(name);
 };
 
-export const gift = (g, id, count = 1) => {
-  g.gifts[id] = (g.gifts[id] ?? 0) + count;
+export const gift = (game, id, count = 1) => {
+  game.gifts[id] = (game.gifts[id] ?? 0) + count;
 };
 
-export function answer(content, g, quest, n) {
-  const q = g.quests[quest];
-  flag_(g, content.quests.get(quest).steps[q.at].ask.options[n].set);
+export function answer(content, game, quest, n) {
+  const q = game.quests[quest];
+  flag_(game, content.quests.get(quest).steps[q.at].ask.options[n].set);
   q.at++;
-  return [...advance(content, g), ...(q.at === content.quests.get(quest).steps.length ? [{ do: 'done', quest }] : [])];
+  return [...advance(content, game), ...(q.at === content.quests.get(quest).steps.length ? [{ do: 'done', quest }] : [])];
 }
 
-export function talk(content, g, id) {
-  const show = advance(content, g, { talked: id });
+export function talk(content, game, id) {
+  const show = advance(content, game, { talked: id });
   const { lines } = content.people.get(id);
-  return show.length ? show : [{ do: 'say', by: id, text: (lines.find(line => !line.if || holds(g, line.if)) ?? lines.at(-1)).say }];
+  return show.length ? show : [{ do: 'say', by: id, text: (lines.find(line => !line.if || holds(game, line.if)) ?? lines.at(-1)).say }];
 }
 
 // What to do now, from the newest quest that isn't done.
-export function goals(content, g) {
+export function goals(content, game) {
   return [...content.quests.values()]
-    .filter(({ id }) => g.quests[id]?.goal != null)
-    .map(({ id, name, steps }) => ({ quest: id, name, text: steps[g.quests[id].goal].goal, done: isDone(content, g, id) }));
+    .filter(({ id }) => game.quests[id]?.goal != null)
+    .map(({ id, name, steps }) => ({ quest: id, name, text: steps[game.quests[id].goal].goal, done: isDone(content, game, id) }));
 }
 
-export function take(g, thing) {
-  g.taken.push(thing.key);
-  gift(g, thing.id);
+export function take(game, thing) {
+  game.taken.push(thing.key);
+  gift(game, thing.id);
 }
 
 // ---- Matches
-const ready = g => g.team.slice(0, IN_MATCH);
-const note = (g, id) => (g.journal[id] ??= { met: 0, trust: 0, joined: 0 });
-export function meet(content, g, thing, pick) {
-  const [low, high] = content.areas.get(g.area).level;
+const ready = game => game.team.slice(0, IN_MATCH);
+const note = (game, id) => (game.journal[id] ??= { met: 0, trust: 0, joined: 0 });
+export function meet(content, game, thing, pick) {
+  const [low, high] = content.areas.get(game.area).level;
   const it = { id: thing.id, level: low + pick(high - low + 1), training: [] };
-  const seen = note(g, thing.id);
+  const seen = note(game, thing.id);
   const { likes, gift: liked = null } = find(content, 'creatures', thing.id);
   it.moves = latest(content, it.id, it.level);
   seen.met++;
   return {
     foes: [it],
     ...beginMatch({
-      teams: [ready(g).map(one => fighterOf(content, one)), [fighterOf(content, it)]],
+      teams: [ready(game).map(one => fighterOf(content, one)), [fighterOf(content, it)]],
       seed: pick(2 ** 32),
       wild: { likes: likes.map(like => (like.type ? { ...like, type: like.type.split(':')[1] } : like)), gift: liked, trust: seen.trust },
     }),
   };
 }
 
-export function challenge(content, g, id, pick) {
+export function challenge(content, game, id, pick) {
   const foes = content.rivals
     .get(id)
     .team.map(({ creature, level }) => ({ id: creature, level, training: [], moves: latest(content, creature, level) }));
-  for (const foe of foes) note(g, foe.id);
+  for (const foe of foes) note(game, foe.id);
   return {
     foes,
-    ...beginMatch({ teams: [ready(g).map(one => fighterOf(content, one)), foes.map(foe => fighterOf(content, foe))], seed: pick(2 ** 32) }),
+    ...beginMatch({
+      teams: [ready(game).map(one => fighterOf(content, one)), foes.map(foe => fighterOf(content, foe))],
+      seed: pick(2 ** 32),
+    }),
   };
 }
 
 // What a match leaves behind. Everyone rests afterwards, so only experience, trust and new friends count.
 // Answers { won, joined, news: [{ uid, id, levels, learned, grew }], show }.
-export function settleMatch(content, g, state, foes, { thing = null, rival = null } = {}) {
+export function settleMatch(content, game, state, foes, { thing = null, rival = null } = {}) {
   const { winner, how } = state.over;
   const won = winner === 0;
   const out = { won, joined: null, news: [] };
   if (won)
-    for (const [owned, part] of [...g.team.map(one => [one, 1]), ...g.store.map(one => [one, 0.75])]) {
+    for (const [owned, part] of [...game.team.map(one => [one, 1]), ...game.store.map(one => [one, 0.75])]) {
       const xp = foes.reduce((sum, foe) => sum + wildXp(foe.level, owned.level) * (rival ? 2.5 : 1), 0);
       const news = gain(content, owned, Math.round(xp * part));
       if (news.levels) out.news.push({ uid: owned.uid, id: owned.id, level: owned.level, ...news });
     }
   if (thing) {
-    const seen = note(g, thing.id);
+    const seen = note(game, thing.id);
     seen.trust = how === 'joined' ? 0 : Math.min(50, state.wild.trust);
-    g.resting[thing.key] = g.time + REST_TIME;
+    game.resting[thing.key] = game.time + REST_TIME;
     if (how === 'joined') {
-      const friend = newOwned(content, ++g.uid, thing.id, foes[0].level);
-      (g.team.length < TEAM ? g.team : g.store).push(friend);
+      const friend = newOwned(content, ++game.uid, thing.id, foes[0].level);
+      (game.team.length < TEAM ? game.team : game.store).push(friend);
       seen.joined++;
       seen.met = Math.max(2, seen.met);
       out.joined = friend;
     }
   }
-  if (rival && won) g.won.push(rival);
-  if (winner === 1) Object.assign(g, campOf(content.areas.get(g.area)));
-  out.show = advance(content, g);
+  if (rival && won) game.won.push(rival);
+  if (winner === 1) Object.assign(game, campOf(content.areas.get(game.area)));
+  out.show = advance(content, game);
   return out;
 }
 
 // ---- The team
-export function place(g, uid, to) {
+export function place(game, uid, to) {
   // to: a place in the team, or null for the store
-  const all = [g.team, g.store];
+  const all = [game.team, game.store];
   const from = all.find(list => list.some(one => one.uid === uid));
   const at = from.findIndex(one => one.uid === uid);
   if (to === null) {
-    if (from === g.store || g.team.length === 1) return false;
-    g.store.push(...g.team.splice(at, 1));
+    if (from === game.store || game.team.length === 1) return false;
+    game.store.push(...game.team.splice(at, 1));
     return true;
   }
-  if (from === g.team) {
-    if (!g.team[to]) return false;
-    [g.team[at], g.team[to]] = [g.team[to], g.team[at]];
+  if (from === game.team) {
+    if (!game.team[to]) return false;
+    [game.team[at], game.team[to]] = [game.team[to], game.team[at]];
     return true;
   }
-  const [one] = g.store.splice(at, 1);
-  if (g.team[to]) {
-    g.store.push(g.team[to]);
-    g.team[to] = one;
-  } else g.team.push(one);
+  const [one] = game.store.splice(at, 1);
+  if (game.team[to]) {
+    game.store.push(game.team[to]);
+    game.team[to] = one;
+  } else game.team.push(one);
   return true;
 }
 
@@ -363,7 +367,7 @@ const names = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.
 const table = v => Object.entries(Array.isArray(v) ? {} : (v ?? {}));
 export function mend(content, was) {
   if (was?.v !== 1) return null;
-  const g = newGame(content);
+  const game = newGame(content);
   const used = new Set();
   const all = [];
   for (const [first, list] of [
@@ -392,45 +396,48 @@ export function mend(content, was) {
         ]);
       }
   if (!all.length) return null;
-  g.team = [];
+  game.team = [];
   for (const [first, one] of all) {
     const kind = find(content, 'creatures', one.id);
     if (!kind) {
-      g.asleep.push(one);
+      game.asleep.push(one);
       continue;
     }
     one.id = kind.id;
     const can = learnable(content, one.id, one.level);
     one.moves = one.moves.filter(m => can.includes(m));
     if (!one.moves.length) one.moves = latest(content, one.id, one.level);
-    (first && g.team.length < TEAM ? g.team : g.store).push(one);
+    (first && game.team.length < TEAM ? game.team : game.store).push(one);
   }
-  g.uid = Math.max(...used);
-  if (!g.team.length) g.team.push(g.store.shift() ?? newOwned(content, ++g.uid, FIRST, 5));
-  for (const [id, n] of table(was.gifts)) if (whole(n, 1, 999)) g.gifts[id] = n;
+  game.uid = Math.max(...used);
+  if (!game.team.length) game.team.push(game.store.shift() ?? newOwned(content, ++game.uid, FIRST, 5));
+  for (const [id, n] of table(was.gifts)) if (whole(n, 1, 999)) game.gifts[id] = n;
   for (const [id, one] of table(was.journal))
     if (one && [one.met, one.trust, one.joined].every(n => whole(n, 0, 1e6)))
-      g.journal[id] = { met: one.met, trust: Math.min(50, one.trust), joined: one.joined };
+      game.journal[id] = { met: one.met, trust: Math.min(50, one.trust), joined: one.joined };
   for (const [id, q] of table(was.quests)) {
     const steps = content.quests.get(id)?.steps;
     const most = steps?.length ?? 1e3;
     if (q && whole(q.at, 0, most))
-      g.quests[id] = {
+      game.quests[id] = {
         at: q.at,
         goal: whole(q.goal, 0, most) && (!steps || steps[q.goal]?.goal) ? q.goal : null,
         seen: whole(q.seen, 0, most) ? q.seen : null,
       };
   }
-  for (const list of ['flags', 'taken', 'won']) g[list] = names(was[list]);
-  g.time = Number.isFinite(was.time) ? Math.max(0, was.time) : 0;
-  for (const [key, until] of table(was.resting)) if (Number.isFinite(until) && until < g.time + REST_TIME) g.resting[key] = until;
+  for (const list of ['flags', 'taken', 'won']) game[list] = names(was[list]);
+  game.time = Number.isFinite(was.time) ? Math.max(0, was.time) : 0;
+  for (const [key, until] of table(was.resting)) if (Number.isFinite(until) && until < game.time + REST_TIME) game.resting[key] = until;
   const area = content.areas.get(was.area);
   if (area) {
-    g.area = area.id;
-    Object.assign(g, Number.isFinite(was.x) && Number.isFinite(was.y) && free(area, was.x, was.y) ? { x: was.x, y: was.y } : campOf(area));
+    game.area = area.id;
+    Object.assign(
+      game,
+      Number.isFinite(was.x) && Number.isFinite(was.y) && free(area, was.x, was.y) ? { x: was.x, y: was.y } : campOf(area),
+    );
   }
-  return g;
+  return game;
 }
 
 // What would fall asleep if a pack were switched off.
-export const sleepers = (g, pack) => [...g.team, ...g.store].filter(one => one.id.startsWith(`${pack}:`)).length;
+export const sleepers = (game, pack) => [...game.team, ...game.store].filter(one => one.id.startsWith(`${pack}:`)).length;

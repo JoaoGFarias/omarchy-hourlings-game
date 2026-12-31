@@ -2,16 +2,16 @@ import { STATUSES, active, against, awake, blow, choices, costOf, multiplier, pl
 // Computer opponents. They choose from view(): the match as that side sees it. It leaves out the moves the other
 // side has not shown yet, puts a plain guess in their place, and says nothing about the choice being made now.
 export const MINDS = ['gentle', 'normal', 'hard'];
-export function view(s, side, pick) {
-  const other = s.sides[1 - side];
+export function view(state, side, pick) {
+  const other = state.sides[1 - side];
   const unknown = f => f.types.map(type => ({ id: null, type, power: 50, breath: 3, priority: 0, effects: [] }));
   const team = other.team.map(f => {
     const moves = [...f.moves.filter((_, n) => f.shown[n]), ...(f.shown.includes(false) ? unknown(f) : [])];
     return { ...f, moves, shown: moves.map(() => true), last: null };
   });
-  const sides = [...s.sides];
+  const sides = [...state.sides];
   sides[1 - side] = { ...other, team };
-  return { ...s, sides, seed: pick(1e9) };
+  return { ...state, sides, seed: pick(1e9) };
 }
 
 const most = (list, value) => list.reduce((best, one) => (value(one) > value(best) ? one : best));
@@ -22,11 +22,11 @@ const suits = (f, foe) =>
   (f.hp / f.max) * 0.5;
 
 // Stryker disable ArrayDeclaration: a habit nobody has heard of changes nothing
-export function decide(s, side, mind, pick, habits = []) {
+export function decide(state, side, mind, pick, habits = []) {
   // Stryker restore ArrayDeclaration
-  const all = choices(s, side);
-  const me = active(s, side);
-  const foe = active(s, 1 - side);
+  const all = choices(state, side);
+  const me = active(state, side);
+  const foe = active(state, 1 - side);
   if (all.length === 1) return all[0];
   if (mind === 'gentle') {
     const fine = all.filter(
@@ -37,23 +37,24 @@ export function decide(s, side, mind, pick, habits = []) {
     );
     return fine.length ? fine[pick(fine.length)] : (all.find(c => c.do === 'rest') ?? all[0]);
   }
-  if (!all.some(c => c.do === 'rest')) return most(all, c => suits(s.sides[side].team[c.to], foe)); // someone has to come in
+  if (!all.some(c => c.do === 'rest')) return most(all, c => suits(state.sides[side].team[c.to], foe)); // someone has to come in
   if (mind === 'hard') {
-    const { mix } = ahead(s, side, 2, 400);
+    const { mix } = ahead(state, side, 2, 400);
     let at = pick(1000) / 1000;
     return all.at(mix.findIndex(share => (at -= share) < 0)); // rounding may leave none, and at(-1) is the last
   }
-  const ranked = all.map(c => [worth(s, side, c, habits), c]).sort((a, b) => b[0] - a[0]);
+  const ranked = all.map(c => [worth(state, side, c, habits), c]).sort((a, b) => b[0] - a[0]);
   const near = ranked.filter(([w], i) => i < 2 && w > ranked[0][0] - 15);
   return near[pick(near.length)][1];
 }
 
 // What a choice is worth to the normal opponent, in hundredths of the foe's health.
-export function worth(s, side, c, habits) {
-  const me = active(s, side);
-  const foe = active(s, 1 - side);
+export function worth(state, side, c, habits) {
+  const me = active(state, side);
+  const foe = active(state, 1 - side);
   if (c.do === 'rest') return me.breath < 3 ? 25 : 0;
-  if (c.do === 'switch') return (suits(s.sides[side].team[c.to], foe) - suits(me, foe)) * 30 - 10 + (habits.includes('restless') ? 15 : 0);
+  if (c.do === 'switch')
+    return (suits(state.sides[side].team[c.to], foe) - suits(me, foe)) * 30 - 10 + (habits.includes('restless') ? 15 : 0);
   const move = me.moves[c.n];
   const share = blow(me, foe, move) / foe.max;
   const short = Math.max(0, costOf(me, move) - me.breath);
@@ -77,24 +78,24 @@ function helps(e, me, foe, habits) {
 // Looks two turns on, over both sides' choices at once. As neither side sees the other's, the answer is a mix of
 // choices rather than one.
 const ILL = new Set(STATUSES);
-export function standing_(s, side) {
+export function standing_(state, side) {
   const team = i =>
-    s.sides[i].team.reduce(
+    state.sides[i].team.reduce(
       (sum, f) =>
         sum + (f.hp ? 0.4 + f.hp / f.max + f.breath * 0.012 - (ILL.has(f.status) ? 0.07 : 0) + (f.shield || f.charged ? 0.08 : 0) : 0),
       0,
     );
-  const met = (i, f = active(s, i), foe = active(s, 1 - i)) =>
+  const met = (i, f = active(state, i), foe = active(state, 1 - i)) =>
     f.hp && foe.hp ? Math.max(...f.types.map(type => against(type, foe.types[0]))) * 0.12 : 0;
-  return team(side) - team(1 - side) + met(side) - met(1 - side) + (awake(s, 1 - side) ? 0 : 2) - (awake(s, side) ? 0 : 2);
+  return team(side) - team(1 - side) + met(side) - met(1 - side) + (awake(state, 1 - side) ? 0 : 2) - (awake(state, side) ? 0 : 2);
 }
 
-export function ahead(s, side, depth, rounds) {
-  const mine = choices(s, side);
-  const theirs = choices(s, 1 - side);
+export function ahead(now, side, depth, rounds) {
+  const mine = choices(now, side);
+  const theirs = choices(now, 1 - side);
   const table = mine.map(a =>
     theirs.map(b => {
-      const { state } = side ? play(s, b, a) : play(s, a, b);
+      const { state } = side ? play(now, b, a) : play(now, a, b);
       return depth === 1 || state.over ? standing_(state, side) : ahead(state, side, depth - 1, 40).value;
     }),
   );

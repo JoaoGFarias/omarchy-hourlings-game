@@ -272,17 +272,17 @@ function buildLand(content, g) {
   floor.receiveShadow = true;
   land.add(floor);
   // Water, with light moving on it.
-  const w = document.createElement('canvas').getContext('2d');
-  w.canvas.width = w.canvas.height = 256;
-  w.fillStyle = hue.water;
-  w.fillRect(0, 0, 256, 256);
-  w.strokeStyle = blend(hue.water, WHITE, 0.55);
-  w.lineCap = 'round';
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.canvas.width = pen.canvas.height = 256;
+  pen.fillStyle = hue.water;
+  pen.fillRect(0, 0, 256, 256);
+  pen.strokeStyle = blend(hue.water, WHITE, 0.55);
+  pen.lineCap = 'round';
   for (let i = 0; i < 26; i++) {
     const x = _noise(i, 1) * 256;
     const y = _noise(i, 2) * 256;
     const l = 12 + _noise(i, 3) * 26;
-    w.lineWidth = 2 + _noise(i, 4) * 2;
+    pen.lineWidth = 2 + _noise(i, 4) * 2;
     for (const [dx, dy] of [
       [0, 0],
       [256, 0],
@@ -290,13 +290,13 @@ function buildLand(content, g) {
       [0, 256],
       [0, -256],
     ]) {
-      w.beginPath();
-      w.moveTo(x + dx, y + dy);
-      w.quadraticCurveTo(x + dx + l / 2, y + dy - 6, x + dx + l, y + dy);
-      w.stroke();
+      pen.beginPath();
+      pen.moveTo(x + dx, y + dy);
+      pen.quadraticCurveTo(x + dx + l / 2, y + dy - 6, x + dx + l, y + dy);
+      pen.stroke();
     }
   }
-  _ripples = new THREE.CanvasTexture(w.canvas);
+  _ripples = new THREE.CanvasTexture(pen.canvas);
   _ripples.colorSpace = THREE.SRGBColorSpace;
   _ripples.wrapS = _ripples.wrapT = THREE.RepeatWrapping;
   _ripples.repeat.set(wide / 5, high / 5);
@@ -326,101 +326,101 @@ function buildLand(content, g) {
   const pots = [];
   for (let y = -EDGE; y < high + EDGE; y++)
     for (let x = -EDGE; x < wide + EDGE; x++) {
-      const t = kind(x, y);
-      const r = n => _noise(x * 13 + n, y * 17 + n * 3);
-      const spot = n => ({ x: x + (r(n) - 0.5) * 0.9, z: y + (r(n + 0.5) - 0.5) * 0.9 });
+      const here = kind(x, y);
+      const chance = n => _noise(x * 13 + n, y * 17 + n * 3);
+      const spot = n => ({ x: x + (chance(n) - 0.5) * 0.9, z: y + (chance(n + 0.5) - 0.5) * 0.9 });
       const outside = x < 0 || y < 0 || x >= wide || y >= high;
-      if (t === 'trees' || (t === 'hill' && style !== 'dial' && r(9) > (outside ? 0.72 : 0.5) && y < near))
+      if (here === 'trees' || (here === 'hill' && style !== 'dial' && chance(9) > (outside ? 0.72 : 0.5) && y < near))
         plant(
           style,
           { trunks, crowns, blooms, lights },
           spot(2),
-          t === 'hill' ? lift(x, y) * 0.82 : 0,
-          0.66 + r(1) * 0.36,
-          blend(t === 'hill' ? blend(hue.leaf, hue.hill, 0.45) : hue.leaf, r(3) > 0.5 ? hue.grass : hue.hill, r(4) * 0.4),
-          r,
+          here === 'hill' ? lift(x, y) * 0.82 : 0,
+          0.66 + chance(1) * 0.36,
+          blend(here === 'hill' ? blend(hue.leaf, hue.hill, 0.45) : hue.leaf, chance(3) > 0.5 ? hue.grass : hue.hill, chance(4) * 0.4),
+          chance,
         );
       if (outside) continue;
-      if (t === 'grass' || t === 'flowers' || t === 'reeds')
+      if (here === 'grass' || here === 'flowers' || here === 'reeds')
         for (let n = 0; n < 3; n++)
-          if (r(20 + n) > 0.35)
+          if (chance(20 + n) > 0.35)
             blades.push({
               ...spot(30 + n),
               y: 0.1,
-              s: 0.7 + r(n) * 0.7,
-              turn: r(n) * 6,
-              tint: blend(hue.grass, r(n + 40) > 0.5 ? hue.leaf : WHITE, 0.24),
+              s: 0.7 + chance(n) * 0.7,
+              turn: chance(n) * 6,
+              tint: blend(hue.grass, chance(n + 40) > 0.5 ? hue.leaf : WHITE, 0.24),
             });
-      if (t === 'flowers' || (t === 'grass' && r(50) > 0.82))
-        for (let n = 0; n < (t === 'flowers' ? 8 : 2); n++) {
+      if (here === 'flowers' || (here === 'grass' && chance(50) > 0.82))
+        for (let n = 0; n < (here === 'flowers' ? 8 : 2); n++) {
           const at = spot(60 + n);
-          const h = 0.2 + r(70 + n) * 0.2;
+          const h = 0.2 + chance(70 + n) * 0.2;
           stems.push({ ...at, y: h / 2, s: 1, sy: h, tint: hue.leaf });
           blooms.push({
             ...at,
             y: h,
-            s: 0.8 + r(80 + n) * 0.5,
-            turn: r(n) * 6,
-            tint: [hue.flower, WHITE, '#ffe08a', blend(hue.flower, '#8a6bff', 0.55)][Math.floor(r(90 + n) * 4)],
+            s: 0.8 + chance(80 + n) * 0.5,
+            turn: chance(n) * 6,
+            tint: [hue.flower, WHITE, '#ffe08a', blend(hue.flower, '#8a6bff', 0.55)][Math.floor(chance(90 + n) * 4)],
           });
         }
-      if (t === 'reeds')
+      if (here === 'reeds')
         for (let n = 0; n < 7; n++) {
           const at = spot(100 + n);
-          const h = 0.6 + r(110 + n) * 0.6;
-          reeds.push({ ...at, y: h / 2, sy: h, tint: blend(hue.leaf, hue.path, r(n) * 0.5) });
-          if (r(120 + n) > 0.5) tips.push({ ...at, y: h, tint: '#8a5a3c' });
+          const h = 0.6 + chance(110 + n) * 0.6;
+          reeds.push({ ...at, y: h / 2, sy: h, tint: blend(hue.leaf, hue.path, chance(n) * 0.5) });
+          if (chance(120 + n) > 0.5) tips.push({ ...at, y: h, tint: '#8a5a3c' });
         }
-      if (t === 'rock' || (t === 'water' && r(8) > 0.93))
+      if (here === 'rock' || (here === 'water' && chance(8) > 0.93))
         rocks.push({
           ...spot(3),
-          y: t === 'rock' ? 0.22 : -0.1,
-          s: t === 'rock' ? 0.55 + r(4) * 0.3 : 0.24,
-          turn: r(5) * 6,
+          y: here === 'rock' ? 0.22 : -0.1,
+          s: here === 'rock' ? 0.55 + chance(4) * 0.3 : 0.24,
+          turn: chance(5) * 6,
           tint: ROCK[style] ?? '#a9a6bd',
         });
-      if (t === 'wall')
+      if (here === 'wall')
         for (const h of [0, 1])
           for (const k of [-0.25, 0.25])
             blocks.push({
               x: x + k + h * 0.12 - 0.06,
               z: y,
               y: 0.17 + h * 0.3,
-              turn: (r(h + k) - 0.5) * 0.12,
-              tint: blend(ROCK[style] ?? '#c9bfae', WHITE, r(h * 3 + k) * 0.25),
+              turn: (chance(h + k) - 0.5) * 0.12,
+              tint: blend(ROCK[style] ?? '#c9bfae', WHITE, chance(h * 3 + k) * 0.25),
             });
-      if (t === 'pot')
+      if (here === 'pot')
         for (let n = 0; n < 3; n++)
           pots.push({
             ...spot(160 + n),
             y: 0.2,
-            s: 0.6 + r(170 + n) * 0.5,
-            turn: r(n) * 6,
+            s: 0.6 + chance(170 + n) * 0.5,
+            turn: chance(n) * 6,
             tint: blend(['#c8744a', '#a5553a', '#d9a066'][n], hue.crop, 0.2),
           });
-      if (t === 'fence') {
+      if (here === 'fence') {
         posts.push({ x, z: y, y: 0.32, tint: '#c79a6a' });
         for (const h of [0.26, 0.5]) {
           if (kind(x + 1, y) === 'fence') rails.push({ x: x + 0.5, z: y, y: h, tint: '#dcb384' });
           if (kind(x, y + 1) === 'fence') rails.push({ x, z: y + 0.5, y: h, turn: Math.PI / 2, tint: '#dcb384' });
         }
       }
-      if (t === 'barley')
+      if (here === 'barley')
         for (let n = 0; n < 16; n++) {
-          const h = 0.5 + r(130 + n) * 0.35;
+          const h = 0.5 + chance(130 + n) * 0.35;
           corn.push({
-            x: x - 0.4 + (n % 4) * 0.27 + r(n) * 0.08,
+            x: x - 0.4 + (n % 4) * 0.27 + chance(n) * 0.08,
             z: y - 0.4 + Math.floor(n / 4) * 0.27,
             y: h / 2,
             s: 1,
             sy: h,
-            tilt: (r(140 + n) - 0.5) * 0.3,
-            tint: blend(hue.crop, r(150 + n) > 0.5 ? WHITE : hue.path, 0.28),
+            tilt: (chance(140 + n) - 0.5) * 0.3,
+            tint: blend(hue.crop, chance(150 + n) > 0.5 ? WHITE : hue.path, 0.28),
           });
         }
-      if (t === 'bridge')
-        for (let n = 0; n < 4; n++) planks.push({ x, z: y - 0.375 + n * 0.25, y: 0, tint: blend('#c99a6c', WHITE, r(n) * 0.25) });
-      if (t === 'sign') {
+      if (here === 'bridge')
+        for (let n = 0; n < 4; n++) planks.push({ x, z: y - 0.375 + n * 0.25, y: 0, tint: blend('#c99a6c', WHITE, chance(n) * 0.25) });
+      if (here === 'sign') {
         solid(land, new THREE.CylinderGeometry(0.06, 0.07, 1), '#9a7048', [x, 0.5, y]);
         solid(land, new THREE.BoxGeometry(1, 0.5, 0.09), '#e3bd88', [x, 0.98, y + 0.05], 0.1);
         for (const [h, l] of [
@@ -429,17 +429,17 @@ function buildLand(content, g) {
         ])
           solid(land, new THREE.BoxGeometry(l, 0.05, 0.03), '#8a5a3c', [x, h, y + 0.12], 0.1);
       }
-      if (t === 'lamp') {
+      if (here === 'lamp') {
         solid(land, new THREE.CylinderGeometry(0.05, 0.08, 1.7), '#5a5470', [x, 0.85, y]);
         lights.push({ x, z: y, y: 1.8, s: style === 'market' ? 1.5 : 1.1, tint: style === 'market' ? '#ff6a4a' : '#ffe2a0', far: 2.6 });
       }
-      if (t === 'stall') stall(land, x, y, r(1) > 0.5 ? hue.flower : hue.crop, lights);
-      else if (t === 'well') well(land, x, y, style, hue);
-      else if (t === 'kiln') oven(land, x, y, hue, lights);
-      if (t === 'camp') tent(land, x, y);
-      else if (t === 'house') (HOUSES[style] ?? house)(land, x, y, hue, lights, r);
-      else if (t === 'mill') (LANDMARKS[style] ?? mill)(land, x, y, hue, lights);
-      else if (t === 'clock') tower(land, x, y, now.going, TOWERS[style] ?? TOWERS.village);
+      if (here === 'stall') stall(land, x, y, chance(1) > 0.5 ? hue.flower : hue.crop, lights);
+      else if (here === 'well') well(land, x, y, style, hue);
+      else if (here === 'kiln') oven(land, x, y, hue, lights);
+      if (here === 'camp') tent(land, x, y);
+      else if (here === 'house') (HOUSES[style] ?? house)(land, x, y, hue, lights, chance);
+      else if (here === 'mill') (LANDMARKS[style] ?? mill)(land, x, y, hue, lights);
+      else if (here === 'clock') tower(land, x, y, now.going, TOWERS[style] ?? TOWERS.village);
     }
   const one = _plain(WHITE);
   scatter(land, new THREE.CylinderGeometry(0.09, 0.14, 0.9, 6), one, trunks, true);
@@ -612,19 +612,19 @@ const TOWERS = {
 
 const GLASS = color => new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.55, roughness: 0.2, flatShading: true });
 const lit = color => new THREE.MeshBasicMaterial({ color });
-function plant(style, { trunks, crowns, blooms, lights }, at, y, s, tone, r) {
-  const trunk = (high, tint = '#7a5a4a') => trunks.push({ ...at, y: y + 0.45 * high * s, s, sy: high * s, tint });
+function plant(style, { trunks, crowns, blooms, lights }, at, y, size, tone, chance) {
+  const trunk = (high, tint = '#7a5a4a') => trunks.push({ ...at, y: y + 0.45 * high * size, s: size, sy: high * size, tint });
   const ball = (up, wide, high, tint, side = 0) =>
-    crowns.push({ x: at.x + side, z: at.z, y: y + up * s, s: wide * s, sy: high * s, turn: r(6) * 6, tint });
+    crowns.push({ x: at.x + side, z: at.z, y: y + up * size, s: wide * size, sy: high * size, turn: chance(6) * 6, tint });
   if (style === 'terrace') {
     trunk(1.2);
     ball(1.45, 0.72, 0.66, blend(tone, '#e8f08a', 0.12));
     for (let n = 0; n < 6; n++) {
-      const a = n * 1.05 + r(n);
+      const a = n * 1.05 + chance(n);
       blooms.push({
-        x: at.x + Math.cos(a) * 0.62 * s,
-        z: at.z + Math.abs(Math.sin(a)) * 0.6 * s,
-        y: y + (1.15 + r(n + 3) * 0.6) * s,
+        x: at.x + Math.cos(a) * 0.62 * size,
+        z: at.z + Math.abs(Math.sin(a)) * 0.6 * size,
+        y: y + (1.15 + chance(n + 3) * 0.6) * size,
         s: 1.5,
         tint: '#ffe14f',
       });
@@ -643,12 +643,19 @@ function plant(style, { trunks, crowns, blooms, lights }, at, y, s, tone, r) {
   } else if (style === 'market') {
     trunk(1.8, '#2a2a4c');
     ball(1.9, 0.6, 0.5, tone);
-    if (r(8) > 0.45)
-      lights.push({ x: at.x + 0.42 * s, z: at.z + 0.35, y: y + 1.25 * s, s: 0.8, tint: r(9) > 0.4 ? '#ff6a4a' : '#ffc46a', far: 1.4 });
+    if (chance(8) > 0.45)
+      lights.push({
+        x: at.x + 0.42 * size,
+        z: at.z + 0.35,
+        y: y + 1.25 * size,
+        s: 0.8,
+        tint: chance(9) > 0.4 ? '#ff6a4a' : '#ffc46a',
+        far: 1.4,
+      });
   } else if (style === 'dial') {
     trunk(2.6, '#c9a24e');
-    ball(2.6, 0.24, 0.24, HOURS[DIAL[Math.floor(r(4) * 6) % 6]][0]);
-  } else tree(trunks, crowns, at, y, s, tone, r);
+    ball(2.6, 0.24, 0.24, HOURS[DIAL[Math.floor(chance(4) * 6) % 6]][0]);
+  } else tree(trunks, crowns, at, y, size, tone, chance);
 }
 
 // Everything that shines: the lamp itself, a halo, and a pool of light on the ground when it is dark enough.
@@ -674,21 +681,21 @@ function shine(land, lights, glow) {
   };
   const pools = light_(glow * 0.5, lights);
   const halos = light_(glow * 0.55, lights);
-  const o = new THREE.Object3D();
+  const holder = new THREE.Object3D();
   const tone = new THREE.Color();
   map.needsUpdate = true;
   lights.forEach(({ x, y, z, tint, far = 2, s = 1 }, i) => {
-    o.rotation.set(0, 0, 0);
-    o.position.set(x, 0.04 + (i % 7) * 0.004, z + 0.2);
-    o.scale.set(far * 2, 1, far * 2);
-    o.updateMatrix();
-    pools.setMatrixAt(i, o.matrix);
+    holder.rotation.set(0, 0, 0);
+    holder.position.set(x, 0.04 + (i % 7) * 0.004, z + 0.2);
+    holder.scale.set(far * 2, 1, far * 2);
+    holder.updateMatrix();
+    pools.setMatrixAt(i, holder.matrix);
     pools.setColorAt(i, tone.set(tint));
-    o.rotation.set(Math.PI / 2, 0, 0);
-    o.position.set(x, y, z + 0.1);
-    o.scale.setScalar(1.7 * s);
-    o.updateMatrix();
-    halos.setMatrixAt(i, o.matrix);
+    holder.rotation.set(Math.PI / 2, 0, 0);
+    holder.position.set(x, y, z + 0.1);
+    holder.scale.setScalar(1.7 * s);
+    holder.updateMatrix();
+    halos.setMatrixAt(i, holder.matrix);
     halos.setColorAt(i, tone);
   });
   for (const mesh of [pools, halos]) {
@@ -959,11 +966,11 @@ function figure(open_, shut_ = null, size = 1.9, idle = { kind: 'breathe', speed
 }
 
 // A faint copy of a figure, seen only where something stands in front of it.
-function seenThrough(f) {
-  const m = new THREE.Mesh(
+function seenThrough(fig) {
+  const ghost = new THREE.Mesh(
     _sheet,
     new THREE.MeshBasicMaterial({
-      map: f.paper.material.map,
+      map: fig.paper.material.map,
       alphaTest: 0.2,
       opacity: 0.55,
       transparent: true,
@@ -973,9 +980,9 @@ function seenThrough(f) {
       fog: false,
     }),
   );
-  m.renderOrder = 9;
-  f.paper.add(m);
-  return m;
+  ghost.renderOrder = 9;
+  fig.paper.add(ghost);
+  return ghost;
 }
 
 function drop(f) {
@@ -987,55 +994,55 @@ function drop(f) {
 
 const _paperTone = new THREE.Color('#e9e6ef');
 const _hitTone = new THREE.Color('#ff9a8a');
-function animate(f, t, dt, moving = false) {
+function animate(fig, time, dt, moving = false) {
   const still = calm();
-  const p = f.phase + t * (f.idle.speed ?? 1);
+  const beat = fig.phase + time * (fig.idle.speed ?? 1);
   const ease = (k, r) => (still ? 0 : THREE.MathUtils.damp(k, 0, r, dt));
   let sy = 1;
   let y = 0;
   let tilt = 0;
   let x = 0;
-  f.lunge = ease(f.lunge, 7);
-  f.hit = ease(f.hit, 6);
-  f.hop = Math.max(0, f.hop - dt * 1.6);
-  f.flash = Math.max(0, f.flash - dt * 3);
-  if (!still && !f.doze) {
+  fig.lunge = ease(fig.lunge, 7);
+  fig.hit = ease(fig.hit, 6);
+  fig.hop = Math.max(0, fig.hop - dt * 1.6);
+  fig.flash = Math.max(0, fig.flash - dt * 3);
+  if (!still && !fig.doze) {
     if (moving) {
-      y = Math.abs(Math.sin(t * 9)) * 0.09;
-      tilt = Math.sin(t * 9) * 0.05;
-    } else if (f.idle.kind === 'float') {
-      y = 0.12 + Math.sin(p * 1.8) * 0.08;
-      sy = 1 + Math.sin(p * 3.6) * 0.015;
-    } else if (f.idle.kind === 'hop') {
-      const k = Math.max(0, Math.sin(p * 2.4));
+      y = Math.abs(Math.sin(time * 9)) * 0.09;
+      tilt = Math.sin(time * 9) * 0.05;
+    } else if (fig.idle.kind === 'float') {
+      y = 0.12 + Math.sin(beat * 1.8) * 0.08;
+      sy = 1 + Math.sin(beat * 3.6) * 0.015;
+    } else if (fig.idle.kind === 'hop') {
+      const k = Math.max(0, Math.sin(beat * 2.4));
       y = k * k * 0.1;
       sy = 1 + (k - 0.4) * 0.05;
-    } else if (f.idle.kind === 'sway') {
-      tilt = Math.sin(p * 1.6) * 0.045;
-      sy = 1 + Math.sin(p * 2.2) * 0.012;
-    } else if (f.idle.kind === 'shiver') x = Math.sin(p * 30) * 0.008;
-    else sy = 1 + Math.sin(p * 2.2) * 0.025;
-    const k = Math.sin(f.hop * Math.PI);
+    } else if (fig.idle.kind === 'sway') {
+      tilt = Math.sin(beat * 1.6) * 0.045;
+      sy = 1 + Math.sin(beat * 2.2) * 0.012;
+    } else if (fig.idle.kind === 'shiver') x = Math.sin(beat * 30) * 0.008;
+    else sy = 1 + Math.sin(beat * 2.2) * 0.025;
+    const k = Math.sin(fig.hop * Math.PI);
     y += k * 0.7;
     sy *= 1 + k * 0.08;
   }
-  if (f.doze) {
+  if (fig.doze) {
     sy = 0.8;
-    tilt = 0.1 * f.face;
+    tilt = 0.1 * fig.face;
   }
-  x += f.lunge * 1.1 * f.face - f.hit * 0.35 * f.face;
-  f.faceNow = still ? f.face : THREE.MathUtils.damp(f.faceNow, f.face, 14, dt);
-  const flat = Math.abs(f.faceNow) < 0.08 ? 0.08 * (Math.sign(f.faceNow) || 1) : f.faceNow;
-  f.paper.scale.set((f.size * flat) / Math.sqrt(sy), f.size * sy, 1);
-  f.paper.position.set(x, y, 0);
-  f.paper.rotation.z = tilt;
-  f.shadow.position.x = x;
-  f.shadow.material.opacity = 1 - Math.min(0.7, y * 0.6);
-  f.blink -= dt;
-  const closed = f.doze || f.hit > 0.3 || (f.blink < 0 && !still);
-  if (f.blink < -0.13) f.blink = 2.5 + Math.random() * 4;
-  f.paper.material.map = pictureOf(closed && f.shut ? f.shut : f.open);
-  f.paper.material.color.copy(_paperTone).lerp(_hitTone, still ? 0 : f.flash * 0.6);
+  x += fig.lunge * 1.1 * fig.face - fig.hit * 0.35 * fig.face;
+  fig.faceNow = still ? fig.face : THREE.MathUtils.damp(fig.faceNow, fig.face, 14, dt);
+  const flat = Math.abs(fig.faceNow) < 0.08 ? 0.08 * (Math.sign(fig.faceNow) || 1) : fig.faceNow;
+  fig.paper.scale.set((fig.size * flat) / Math.sqrt(sy), fig.size * sy, 1);
+  fig.paper.position.set(x, y, 0);
+  fig.paper.rotation.z = tilt;
+  fig.shadow.position.x = x;
+  fig.shadow.material.opacity = 1 - Math.min(0.7, y * 0.6);
+  fig.blink -= dt;
+  const closed = fig.doze || fig.hit > 0.3 || (fig.blink < 0 && !still);
+  if (fig.blink < -0.13) fig.blink = 2.5 + Math.random() * 4;
+  fig.paper.material.map = pictureOf(closed && fig.shut ? fig.shut : fig.open);
+  fig.paper.material.color.copy(_paperTone).lerp(_hitTone, still ? 0 : fig.flash * 0.6);
 }
 
 // ---- The small round stage for matches: a dial with six marks, under the same sky.

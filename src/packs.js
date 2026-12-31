@@ -96,9 +96,9 @@ export function inRange(version, range) {
   });
 }
 
-// ---- Checkers. Each takes a value, where it is, and c: where problems go and what is known.
-const bad = (c, path, key, gaps = {}, hint = null) => {
-  c.errors.push({ path, key, gaps, hint });
+// ---- Checkers. Each takes a value, where it is, and report: where problems go and what is known.
+const bad = (report, path, key, gaps = {}, hint = null) => {
+  report.errors.push({ path, key, gaps, hint });
   return false;
 };
 
@@ -106,96 +106,97 @@ const isObject = v => typeof v === 'object' && v !== null && !Array.isArray(v);
 const shown_ = v => (typeof v === 'string' ? v.slice(0, 40) : String(JSON.stringify(v)).slice(0, 40));
 const number =
   (lo, hi, whole = true) =>
-  (v, path, c) =>
+  (v, path, report) =>
     (typeof v === 'number' && v >= lo && v <= hi && (!whole || Number.isInteger(v))) ||
-    bad(c, path, whole ? 'needWhole' : 'needNumber', { lo, hi });
-const oneOf = list => (v, path, c) =>
-  list.includes(v) || bad(c, path, 'notOne', { value: shown_(v) }, typeof v === 'string' ? nearest(v, list) : null);
-const matches = (pattern, key) => (v, path, c) => (typeof v === 'string' && pattern.test(v)) || bad(c, path, key, { value: shown_(v) });
+    bad(report, path, whole ? 'needWhole' : 'needNumber', { lo, hi });
+const oneOf = list => (v, path, report) =>
+  list.includes(v) || bad(report, path, 'notOne', { value: shown_(v) }, typeof v === 'string' ? nearest(v, list) : null);
+const matches = (pattern, key) => (v, path, report) =>
+  (typeof v === 'string' && pattern.test(v)) || bad(report, path, key, { value: shown_(v) });
 const colour = matches(/^#[0-9a-f]{6}$/i, 'needColour');
 const flag = matches(/^!?[a-z0-9_]+:[a-z0-9_]+$/, 'badId');
 const semver = matches(NUMBERS, 'needVersion');
 const yes = oneOf([true]);
 // One flag, or several that must all hold.
-const flags = (v, path, c) => (Array.isArray(v) ? list(flag, 1, 4) : flag)(v, path, c);
-const line_ = (v, path, c) => {
-  if (typeof v !== 'string' || !v.trim() || v.length > LIMITS.text) return bad(c, path, 'needText', { n: LIMITS.text });
-  return !/https?:|www\.|[<>\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/i.test(v) || bad(c, path, 'plainText');
+const flags = (v, path, report) => (Array.isArray(v) ? list(flag, 1, 4) : flag)(v, path, report);
+const line_ = (v, path, report) => {
+  if (typeof v !== 'string' || !v.trim() || v.length > LIMITS.text) return bad(report, path, 'needText', { n: LIMITS.text });
+  return !/https?:|www\.|[<>\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/i.test(v) || bad(report, path, 'plainText');
 };
 
-const texts = (v, path, c) => {
-  if (!isObject(v)) return bad(c, path, 'needWords');
-  if (!v.en) bad(c, path, 'needWords');
+const texts = (v, path, report) => {
+  if (!isObject(v)) return bad(report, path, 'needWords');
+  if (!v.en) bad(report, path, 'needWords');
   for (const [lang, text] of Object.entries(v))
-    if (/^[a-z]{2}$/.test(lang)) line_(text, `${path}.${lang}`, c);
-    else unknown(c, `${path}.${lang}`, lang, ['en', 'pt', 'es', 'fr', 'de', 'zh']);
+    if (/^[a-z]{2}$/.test(lang)) line_(text, `${path}.${lang}`, report);
+    else unknown(report, `${path}.${lang}`, lang, ['en', 'pt', 'es', 'fr', 'de', 'zh']);
 };
 
-const list = (check, lo, hi) => (v, path, c) => {
-  if (!Array.isArray(v) || v.length < lo || v.length > hi) return bad(c, path, 'needList', { lo, hi });
-  v.forEach((one, i) => check(one, `${path}[${i}]`, c));
+const list = (check, lo, hi) => (v, path, report) => {
+  if (!Array.isArray(v) || v.length < lo || v.length > hi) return bad(report, path, 'needList', { lo, hi });
+  v.forEach((one, i) => check(one, `${path}[${i}]`, report));
 };
 
-const unknown = (c, path, field, known) =>
-  c.warnings.push({ path, key: 'unknownField', gaps: { field: field.slice(0, 40) }, hint: nearest(field, known) });
+const unknown = (report, path, field, known) =>
+  report.warnings.push({ path, key: 'unknownField', gaps: { field: field.slice(0, 40) }, hint: nearest(field, known) });
 const shape =
   (must, may = {}, also = null) =>
-  (v, path, c) => {
-    if (!isObject(v)) return bad(c, path, 'needObject');
-    const before = c.errors.length;
+  (v, path, report) => {
+    if (!isObject(v)) return bad(report, path, 'needObject');
+    const before = report.errors.length;
     const at = path ? `${path}.` : '';
     const all = { ...must, ...may };
-    for (const field of Object.keys(must)) if (!Object.hasOwn(v, field)) bad(c, path, 'missing', { field });
+    for (const field of Object.keys(must)) if (!Object.hasOwn(v, field)) bad(report, path, 'missing', { field });
     for (const field of Object.keys(v))
-      if (Object.hasOwn(all, field)) all[field](v[field], at + field, c);
-      else unknown(c, at + field, field, Object.keys(all));
-    if (also && c.errors.length === before) also(v, path, c);
+      if (Object.hasOwn(all, field)) all[field](v[field], at + field, report);
+      else unknown(report, at + field, field, Object.keys(all));
+    if (also && report.errors.length === before) also(v, path, report);
   };
 // An id that belongs to this pack, and one that has to exist somewhere.
-const own = (v, path, c) =>
-  (typeof v === 'string' && /^[a-z0-9_]+:[a-z0-9_]+$/.test(v) && v.startsWith(`${c.pack}:`)) ||
-  bad(c, path, 'notOwn', { value: shown_(v), pack: c.pack });
+const own = (v, path, report) =>
+  (typeof v === 'string' && /^[a-z0-9_]+:[a-z0-9_]+$/.test(v) && v.startsWith(`${report.pack}:`)) ||
+  bad(report, path, 'notOwn', { value: shown_(v), pack: report.pack });
 const TYPE_IDS = DIAL.map(type => `base:${type}`);
 const ref =
   (...kinds) =>
-  (v, path, c) => {
-    const known = kinds.flatMap(kind => (kind === 'types' ? TYPE_IDS : [...c.content[kind].keys()]));
+  (v, path, report) => {
+    const known = kinds.flatMap(kind => (kind === 'types' ? TYPE_IDS : [...report.content[kind].keys()]));
     return (
-      known.includes(c.content.aliases.get(v) ?? v) ||
-      bad(c, path, 'notFound', { value: shown_(v) }, typeof v === 'string' ? nearest(v, known) : null)
+      known.includes(report.content.aliases.get(v) ?? v) ||
+      bad(report, path, 'notFound', { value: shown_(v) }, typeof v === 'string' ? nearest(v, known) : null)
     );
   };
-const ownFlag = (v, path, c) => flag(v, path, c) && own(v, path, c);
-const when = (field, kinds) => (v, path, c) => {
+const ownFlag = (v, path, report) => flag(v, path, report) && own(v, path, report);
+const when = (field, kinds) => (v, path, report) => {
   const one = isObject(v) && Object.hasOwn(kinds, v[field]) ? v[field] : null;
   return one
-    ? shape({ [field]: oneOf([one]), ...kinds[one][0] }, kinds[one][1])(v, path, c)
+    ? shape({ [field]: oneOf([one]), ...kinds[one][0] }, kinds[one][1])(v, path, report)
     : isObject(v)
-      ? oneOf(Object.keys(kinds))(v[field], `${path}.${field}`, c)
-      : bad(c, path, 'needObject');
+      ? oneOf(Object.keys(kinds))(v[field], `${path}.${field}`, report)
+      : bad(report, path, 'needObject');
 };
 
 // How much a move may do for its Breath, and what each thing it does counts for.
 export const BUDGET = [0, 20, 40, 50, 60, 72, 85];
-const weigh = e =>
-  e.do === 'status'
-    ? e.to === 'foe'
+const weigh = effect =>
+  effect.do === 'status'
+    ? effect.to === 'foe'
       ? 20
       : 0
-    : e.do === 'heal'
-      ? e.amount * 2
-      : e.do === 'drain'
-        ? e.amount * 0.4
-        : e.do === 'breath'
-          ? (e.to === 'foe' ? -e.amount : e.amount) * 8
-          : e.do === 'shield'
+    : effect.do === 'heal'
+      ? effect.amount * 2
+      : effect.do === 'drain'
+        ? effect.amount * 0.4
+        : effect.do === 'breath'
+          ? (effect.to === 'foe' ? -effect.amount : effect.amount) * 8
+          : effect.do === 'shield'
             ? 40
-            : e.do === 'charge'
+            : effect.do === 'charge'
               ? 35
-              : e.do === 'cleanse'
+              : effect.do === 'cleanse'
                 ? 10
-                : e.to === 'foe'
-                  ? e.amount * 2
+                : effect.to === 'foe'
+                  ? effect.amount * 2
                   : 0;
 export const weight = move =>
   (move.power ?? 0) + (move.priority ? 15 : 0) + move.effects.reduce((sum, e) => sum + Math.max(0, weigh(e)), 0);
@@ -262,11 +263,11 @@ const VERBS = {
   goal: texts,
 };
 
-const step = (v, path, c) => {
+const step = (v, path, report) => {
   const verb = isObject(v) ? Object.keys(VERBS).find(name => Object.hasOwn(v, name)) : null;
   return verb
-    ? shape({ [verb]: VERBS[verb] }, { if: flags, by: ref('people') })(v, path, c)
-    : bad(c, path, 'needStep', { list: Object.keys(VERBS).join(', ') });
+    ? shape({ [verb]: VERBS[verb] }, { if: flags, by: ref('people') })(v, path, report)
+    : bad(report, path, 'needStep', { list: Object.keys(VERBS).join(', ') });
 };
 
 const GROUND = { grass: colour, path: colour, water: colour, leaf: colour, flower: colour, hill: colour, crop: colour };
@@ -300,10 +301,10 @@ export const CHECKS = {
       types: list(ref('types'), 1, 2),
       stats,
       moves: list(
-        (v, path, c) => {
-          if (!Array.isArray(v) || v.length !== 2) return bad(c, path, 'needPair');
-          level(v[0], `${path}[0]`, c);
-          ref('moves')(v[1], `${path}[1]`, c);
+        (v, path, report) => {
+          if (!Array.isArray(v) || v.length !== 2) return bad(report, path, 'needPair');
+          level(v[0], `${path}[0]`, report);
+          ref('moves')(v[1], `${path}[1]`, report);
         },
         1,
         30,
@@ -312,30 +313,30 @@ export const CHECKS = {
       look,
     },
     { trait: ref('traits'), gift: ref('gifts'), grows: shape({ to: ref('creatures'), level: number(2, 30) }) },
-    (v, path, c) => {
+    (v, path, report) => {
       const total = Object.values(v.stats).reduce((a, b) => a + b, 0);
       const max = v.grows ? 230 : 280;
-      if (total > max) bad(c, `${path}.stats`, 'tooStrong', { n: total, max });
-      if (!v.moves.some(([at]) => at === 1)) bad(c, `${path}.moves`, 'needFirst');
-      if (v.grows?.to === v.id) bad(c, `${path}.grows.to`, 'circle', { value: v.id });
+      if (total > max) bad(report, `${path}.stats`, 'tooStrong', { n: total, max });
+      if (!v.moves.some(([at]) => at === 1)) bad(report, `${path}.moves`, 'needFirst');
+      if (v.grows?.to === v.id) bad(report, `${path}.grows.to`, 'circle', { value: v.id });
     },
   ),
   moves: shape(
     { id, num, name: texts, type: ref('types'), breath: number(1, 6), effects: list(effect, 0, 3) },
     { power: number(10, 85), priority: number(0, 1), show: shape({ kind: oneOf(SHOWS) }, { colour }) },
-    (v, path, c) => {
+    (v, path, report) => {
       const n = Math.round(weight(v));
-      if (n > BUDGET[v.breath]) bad(c, path, 'overBudget', { n, max: BUDGET[v.breath], breath: v.breath });
+      if (n > BUDGET[v.breath]) bad(report, path, 'overBudget', { n, max: BUDGET[v.breath], breath: v.breath });
     },
   ),
   traits: shape(
     { id, num, name: texts, about: texts },
     { hook: oneOf(Object.keys(HOOKS)), effects: list(effect, 1, 2), immune: list(oneOf(STATUSES), 1, 2) },
-    (v, path, c) => {
-      if (!v.hook !== !v.effects) return bad(c, path, 'missing', { field: v.hook ? 'effects' : 'hook' });
+    (v, path, report) => {
+      if (!v.hook !== !v.effects) return bad(report, path, 'missing', { field: v.hook ? 'effects' : 'hook' });
       if (v.hook) {
         const n = Math.round(weight(v));
-        if (n > HOOKS[v.hook]) bad(c, path, 'overBudget', { n, max: HOOKS[v.hook], breath: 0 });
+        if (n > HOOKS[v.hook]) bad(report, path, 'overBudget', { n, max: HOOKS[v.hook], breath: 0 });
       }
     },
   ),
@@ -356,14 +357,15 @@ export const CHECKS = {
       name: texts,
       sky,
       map: list(
-        (v, path, c) => (typeof v === 'string' && v.length > 0 && v.length <= LIMITS.side) || bad(c, path, 'mapSize', { n: LIMITS.side }),
+        (v, path, report) =>
+          (typeof v === 'string' && v.length > 0 && v.length <= LIMITS.side) || bad(report, path, 'mapSize', { n: LIMITS.side }),
         3,
         LIMITS.side,
       ),
-      legend: (v, path, c) => {
-        if (!isObject(v)) return bad(c, path, 'needObject');
+      legend: (v, path, report) => {
+        if (!isObject(v)) return bad(report, path, 'needObject');
         for (const [char, thing] of Object.entries(v))
-          (String(thing).includes(':') ? ref('creatures', 'people', 'gifts') : oneOf([...OPEN, ...SHUT]))(thing, `${path}.${char}`, c);
+          (String(thing).includes(':') ? ref('creatures', 'people', 'gifts') : oneOf([...OPEN, ...SHUT]))(thing, `${path}.${char}`, report);
       },
       level: list(level, 2, 2),
     },
@@ -376,9 +378,9 @@ export const CHECKS = {
       signs: list(texts, 0, 12),
       clock: texts,
       changes: list(shape({ if: flags }, { sky, ground: shape({}, GROUND), mist, light: sunlight, clock: texts, going: yes }), 0, 6),
-      only: (v, path, c) => {
-        if (!isObject(v)) return bad(c, path, 'needObject');
-        for (const [char, one] of Object.entries(v)) flags(one, `${path}.${char}`, c);
+      only: (v, path, report) => {
+        if (!isObject(v)) return bad(report, path, 'needObject');
+        for (const [char, one] of Object.entries(v)) flags(one, `${path}.${char}`, report);
       },
     },
     mapWorks,
@@ -389,19 +391,19 @@ export const CHECKS = {
 
 // A map must be a rectangle of known signs, with a camp from which everything in it can be reached.
 export const isOpen = thing => !SHUT.includes(thing);
-function mapWorks({ map, legend }, path, c) {
+function mapWorks({ map, legend }, path, report) {
   const wide = map[0].length;
-  const before = c.errors.length;
+  const before = report.errors.length;
   let camp = null;
   map.forEach((row, y) => {
-    if (row.length !== wide) bad(c, `${path}.map[${y}]`, 'mapSize', { n: LIMITS.side });
+    if (row.length !== wide) bad(report, `${path}.map[${y}]`, 'mapSize', { n: LIMITS.side });
     [...row].forEach((char, x) => {
-      if (!Object.hasOwn(legend, char)) bad(c, `${path}.map[${y}]`, 'mapSign', { value: char, column: x + 1 });
+      if (!Object.hasOwn(legend, char)) bad(report, `${path}.map[${y}]`, 'mapSign', { value: char, column: x + 1 });
       else if (legend[char] === 'camp') camp ??= [x, y];
     });
   });
-  if (!camp) return bad(c, `${path}.map`, 'noCamp');
-  if (c.errors.length > before) return;
+  if (!camp) return bad(report, `${path}.map`, 'noCamp');
+  if (report.errors.length > before) return;
   const seen = new Set();
   const walk = [camp];
   for (const [x, y] of walk)
@@ -418,7 +420,7 @@ function mapWorks({ map, legend }, path, c) {
   map.forEach((row, y) =>
     [...row].forEach((char, x) => {
       if (legend[char].includes(':') && !seen.has(`${x},${y}`))
-        bad(c, `${path}.map[${y}]`, 'cutOff', { value: legend[char], column: x + 1 });
+        bad(report, `${path}.map[${y}]`, 'cutOff', { value: legend[char], column: x + 1 });
     }),
   );
 }
@@ -445,23 +447,23 @@ const MANIFEST = shape(
     ...Object.fromEntries(KINDS.map(kind => [kind, list(isObjectOf, 0, kind === 'creatures' ? LIMITS.creatures : LIMITS.items)])),
   },
 );
-function isObjectOf(v, path, c) {
-  return isObject(v) || bad(c, path, 'needObject');
+function isObjectOf(v, path, report) {
+  return isObject(v) || bad(report, path, 'needObject');
 }
 
-function isRanges(v, path, c) {
-  if (isObjectOf(v, path, c))
+function isRanges(v, path, report) {
+  if (isObjectOf(v, path, report))
     for (const [name, range] of Object.entries(v))
       if (typeof range !== 'string' || !range.split(' ').every(part => RANGE.test(part)))
-        bad(c, `${path}.${name}`, 'needRange', { value: shown_(range) });
+        bad(report, `${path}.${name}`, 'needRange', { value: shown_(range) });
 }
 
 // ---- Reading one file.
 export function readPack(text) {
-  const c = { errors: [], warnings: [] };
+  const report = { errors: [], warnings: [] };
   const stop = (key, gaps, path = '') => {
-    bad(c, path, key, gaps);
-    return { ...c, pack: null, hash: 0 };
+    bad(report, path, key, gaps);
+    return { ...report, pack: null, hash: 0 };
   };
   if (text.length > LIMITS.bytes) return stop('tooBig', { n: 1 });
   let pack;
@@ -483,8 +485,8 @@ export function readPack(text) {
     }
   }
   if (Number.isInteger(pack.format) && pack.format > FORMAT) return stop('newFormat', { n: pack.format }, 'format');
-  MANIFEST(pack, '', c);
-  return { ...c, pack, hash: c.errors.length ? 0 : battleHash(pack) };
+  MANIFEST(pack, '', report);
+  return { ...report, pack, hash: report.errors.length ? 0 : battleHash(pack) };
 }
 
 // Two copies of a pack fight alike when this is the same: words and looks don't count.
@@ -545,27 +547,27 @@ export function loadPacks(sources, off = []) {
   });
   for (let moved = true; moved;) {
     moved = false;
-    for (const p of packs) {
-      if (p.state !== 'waiting') continue;
-      const needs = Object.entries(p.pack.requires ?? {});
-      const hopes = Object.keys(p.pack.optional ?? {});
+    for (const pack of packs) {
+      if (pack.state !== 'waiting') continue;
+      const needs = Object.entries(pack.pack.requires ?? {});
+      const hopes = Object.keys(pack.pack.optional ?? {});
       const lacking = needs.find(([id, range]) => {
         const q = packs.find(q => q.id === id && (q.state === 'waiting' || q.state === 'on'));
         return !q || !inRange(q.version, range);
       });
       if (lacking) {
-        broken(p, `requires.${lacking[0]}`, 'needsPack', { value: lacking[0], range: lacking[1] });
+        broken(pack, `requires.${lacking[0]}`, 'needsPack', { value: lacking[0], range: lacking[1] });
         moved = true;
         break;
       }
-      if ([...needs.map(([id]) => id), ...hopes].some(id => packs.some(q => q.id === id && q.state === 'waiting' && q !== p))) continue;
-      const made = addPack(content, p, clashes);
+      if ([...needs.map(([id]) => id), ...hopes].some(id => packs.some(q => q.id === id && q.state === 'waiting' && q !== pack))) continue;
+      const made = addPack(content, pack, clashes);
       moved = true;
       if (made) {
         content = made;
-        p.state = 'on';
-        order.push(p.id);
-      } else p.state = 'broken';
+        pack.state = 'on';
+        order.push(pack.id);
+      } else pack.state = 'broken';
       break;
     }
   }
@@ -576,30 +578,30 @@ export function loadPacks(sources, off = []) {
 function addPack(content, p, clashes) {
   const next = fork(content);
   const { pack } = p;
-  const c = { pack: pack.id, content: next, errors: p.errors, warnings: p.warnings };
+  const report = { pack: pack.id, content: next, errors: p.errors, warnings: p.warnings };
   const items = [];
   for (const kind of KINDS)
     (pack[kind] ?? []).forEach((item, i) => {
       const path = `${kind}[${i}]`;
-      if (next[kind].has(item.id)) bad(c, `${path}.id`, 'twice', { value: shown_(item.id) });
+      if (next[kind].has(item.id)) bad(report, `${path}.id`, 'twice', { value: shown_(item.id) });
       else {
         if (typeof item.id === 'string') next[kind].set(item.id, item);
         items.push([kind, item, path]);
       }
     });
   for (const [from, to] of Object.entries(pack.aliases ?? {}))
-    if (own(from, `aliases.${from}`, c) && ref(...KINDS)(to, `aliases.${from}`, c)) next.aliases.set(from, to);
+    if (own(from, `aliases.${from}`, report) && ref(...KINDS)(to, `aliases.${from}`, report)) next.aliases.set(from, to);
   const nums = new Set();
   for (const [kind, item, path] of items) {
-    CHECKS[kind](item, path, c);
+    CHECKS[kind](item, path, report);
     if (item.num !== undefined) {
-      if (nums.has(`${kind} ${item.num}`)) bad(c, `${path}.num`, 'twice', { value: String(item.num) });
+      if (nums.has(`${kind} ${item.num}`)) bad(report, `${path}.num`, 'twice', { value: String(item.num) });
       nums.add(`${kind} ${item.num}`);
     }
   }
   const met = [];
-  (pack.patches ?? []).forEach((patch, i) => change(next, patch, `patches[${i}]`, c, met));
-  if (c.errors.length) return null;
+  (pack.patches ?? []).forEach((patch, i) => change(next, patch, `patches[${i}]`, report, met));
+  if (report.errors.length) return null;
   clashes.push(...met);
   return next;
 }
@@ -631,12 +633,12 @@ const PATCHABLE = {
   phases: ['areas', 'quests'],
 };
 
-function change(next, { target, op, path: field, value }, path, c, met) {
+function change(next, { target, op, path: field, value }, path, report, met) {
   const kind = KINDS.find(name => next[name].has(next.aliases.get(target) ?? target));
   const key = next.aliases.get(target) ?? target;
   if (!kind)
     return bad(
-      c,
+      report,
       `${path}.target`,
       'notFound',
       { value: shown_(target) },
@@ -645,7 +647,7 @@ function change(next, { target, op, path: field, value }, path, c, met) {
         KINDS.flatMap(name => [...next[name].keys()]),
       ),
     );
-  if (!PATCHABLE[kind].includes(field)) return bad(c, `${path}.path`, 'badPatch', { value: shown_(field) });
+  if (!PATCHABLE[kind].includes(field)) return bad(report, `${path}.path`, 'badPatch', { value: shown_(field) });
   const item = structuredClone(next[kind].get(key));
   const names = field.split('.');
   const last = names.pop();
@@ -658,19 +660,19 @@ function change(next, { target, op, path: field, value }, path, c, met) {
   else if (op === 'multiply' && numbers) holder[last] = Math.round(now * value);
   else if (op === 'append' && (Array.isArray(now) || now === undefined)) holder[last] = [...(now ?? []), value];
   else if (op === 'remove' && at >= 0) now.splice(at, 1);
-  else return bad(c, path, 'badOp', { value: op });
+  else return bad(report, path, 'badOp', { value: op });
   const mark = `${key} ${field}`;
   const was = next.changes.get(mark);
   if (op === 'set') {
-    if (was && was !== c.pack) met.push({ target: key, path: field, first: was, last: c.pack });
-    next.changes.set(mark, c.pack);
+    if (was && was !== report.pack) met.push({ target: key, path: field, first: was, last: report.pack });
+    next.changes.set(mark, report.pack);
   }
-  if (!LOOKS.test(field)) next.touched.set(key, [...(next.touched.get(key) ?? []), c.pack]);
+  if (!LOOKS.test(field)) next.touched.set(key, [...(next.touched.get(key) ?? []), report.pack]);
   next[kind].set(key, item);
-  const tried = { ...c, pack: key.split(':')[0], errors: [], warnings: [] };
+  const tried = { ...report, pack: key.split(':')[0], errors: [], warnings: [] };
   CHECKS[kind](item, path, tried);
-  for (const e of tried.errors) bad(c, `${path}.value`, e.key, e.gaps, e.hint);
-  for (const w of tried.warnings) c.warnings.push({ ...w, path: `${path}.value` });
+  for (const e of tried.errors) bad(report, `${path}.value`, e.key, e.gaps, e.hint);
+  for (const w of tried.warnings) report.warnings.push({ ...w, path: `${path}.value` });
 }
 
 // What a pack touches, worked out here rather than believed: matches, the world, or only looks.

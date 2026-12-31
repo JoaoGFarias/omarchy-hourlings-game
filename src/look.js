@@ -3,34 +3,34 @@
 // usual creature is about 150 high.
 const TAU = Math.PI * 2;
 const mixed = (a, b, k) => blend(a, b, k);
-function smooth(c, points) {
+function smooth(pen, points) {
   // a soft closed line through the middles of the points
   const n = points.length;
   const mid = (i, j) => [(points[i][0] + points[j][0]) / 2, (points[i][1] + points[j][1]) / 2];
-  c.beginPath();
-  c.moveTo(...mid(n - 1, 0));
-  for (let i = 0; i < n; i++) c.quadraticCurveTo(...points[i], ...mid(i, (i + 1) % n));
-  c.closePath();
+  pen.beginPath();
+  pen.moveTo(...mid(n - 1, 0));
+  for (let i = 0; i < n; i++) pen.quadraticCurveTo(...points[i], ...mid(i, (i + 1) % n));
+  pen.closePath();
 }
 
-const oval = (c, x, y, w, h, turn = 0) => {
-  c.beginPath();
-  c.ellipse(x, y, Math.max(0.1, w), Math.max(0.1, h), turn, 0, TAU);
+const oval = (pen, x, y, w, h, turn = 0) => {
+  pen.beginPath();
+  pen.ellipse(x, y, Math.max(0.1, w), Math.max(0.1, h), turn, 0, TAU);
 };
 
-const poly = (c, points) => {
-  c.beginPath();
-  points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-  c.closePath();
+const poly = (pen, points) => {
+  pen.beginPath();
+  points.forEach(([x, y], i) => (i ? pen.lineTo(x, y) : pen.moveTo(x, y)));
+  pen.closePath();
 };
 
-const within = (c, x, y, turn, size, act) => {
-  c.save();
-  c.translate(x, y);
-  c.rotate(turn);
-  c.scale(size, size);
+const within = (pen, x, y, turn, size, act) => {
+  pen.save();
+  pen.translate(x, y);
+  pen.rotate(turn);
+  pen.scale(size, size);
   act();
-  c.restore();
+  pen.restore();
 };
 
 // Where each body plan keeps its parts. head: [x, y, radius]. back and tail carry what grows there.
@@ -177,161 +177,166 @@ const FRAMES = {
 
 const LIMB = { quadruped: [11, 26], biped: [13, 18], bird: [5, 16], insect: [5, 22] };
 
-function drawCreature(c, look, { shut = false } = {}) {
+function drawCreature(pen, look, { shut = false } = {}) {
   const [main, second, pale, accent = second, extra = accent] = look.palette;
   const shades = [main, second, pale, accent, extra];
   const ink = mixed(main, '#1c1230', 0.62);
-  const f = FRAMES[look.plan];
+  const frame = FRAMES[look.plan];
   const { w = 1, h = 1, round = 0.6 } = look.body ?? {};
   const pattern = look.pattern ?? { kind: 'none' };
   const at = (x, y) => [x * w, y * h];
-  const [hx, hy] = at(...f.head);
-  const r = f.head[2] * (0.86 + 0.14 * Math.max(w, h));
+  const [hx, hy] = at(...frame.head);
+  const r = frame.head[2] * (0.86 + 0.14 * Math.max(w, h));
   const parts = kind => look.parts.filter(p => p.kind === kind);
-  const dress = { c, main, second, pale, accent, ink, shades, shut };
+  const dress = { pen, main, second, pale, accent, ink, shades, shut };
   const line = (width = 5, color = ink) => {
-    c.lineWidth = width;
-    c.strokeStyle = color;
-    c.lineJoin = c.lineCap = 'round';
-    c.stroke();
+    pen.lineWidth = width;
+    pen.strokeStyle = color;
+    pen.lineJoin = pen.lineCap = 'round';
+    pen.stroke();
   };
   const fill = color => {
-    c.fillStyle = color;
-    c.fill();
+    pen.fillStyle = color;
+    pen.fill();
   };
   dress.line = line;
   dress.fill = fill;
   dress.tint = (p, usual) => (p.colour === undefined ? usual : (shades[p.colour] ?? usual));
   const each = (kind, x, y, act, usual = 1) => {
-    for (const p of parts(kind)) within(c, x, y, 0, (p.size ?? 1) * usual, () => act(p));
+    for (const p of parts(kind)) within(pen, x, y, 0, (p.size ?? 1) * usual, () => act(p));
   };
   const limb = ([x, y], color) => {
     const [wide, long] = LIMB[look.plan];
     const [lx, ly] = at(x, y);
-    c.beginPath();
-    c.roundRect(lx - wide * w, ly - 8, wide * 2 * w, Math.max(6, -ly + 8), wide * w);
+    pen.beginPath();
+    pen.roundRect(lx - wide * w, ly - 8, wide * 2 * w, Math.max(6, -ly + 8), wide * w);
     fill(color);
     line(4.5);
     if (parts('mark').some(m => m.shape === 'socks')) {
-      c.save();
-      c.beginPath();
-      c.rect(lx - 40, -long * 0.42, 80, 40);
-      c.clip();
-      c.beginPath();
-      c.roundRect(lx - wide * w, ly - 8, wide * 2 * w, Math.max(6, -ly + 8), wide * w);
+      pen.save();
+      pen.beginPath();
+      pen.rect(lx - 40, -long * 0.42, 80, 40);
+      pen.clip();
+      pen.beginPath();
+      pen.roundRect(lx - wide * w, ly - 8, wide * 2 * w, Math.max(6, -ly + 8), wide * w);
       fill(shades[parts('mark').find(m => m.shape === 'socks').colour ?? 2] ?? pale);
       line(4.5);
-      c.restore();
+      pen.restore();
     }
     if (look.plan === 'bird') {
-      c.beginPath();
-      c.moveTo(lx - 7, -1);
-      c.lineTo(lx + 11, -1);
+      pen.beginPath();
+      pen.moveTo(lx - 7, -1);
+      pen.lineTo(lx + 11, -1);
       line(6, mixed(accent, ink, 0.3));
     }
   };
-  c.save();
-  if (look.plan === 'floater') c.translate(0, -16);
-  for (const spot of f.far) limb(spot, mixed(main, ink, 0.34));
-  each('tail', ...at(...f.tail), p => TAILS[p.shape](dress, dress.tint(p, second)));
-  each('wings', ...at(-6, f.back[1] + 6), p => {
+  pen.save();
+  if (look.plan === 'floater') pen.translate(0, -16);
+  for (const spot of frame.far) limb(spot, mixed(main, ink, 0.34));
+  each('tail', ...at(...frame.tail), p => TAILS[p.shape](dress, dress.tint(p, second)));
+  each('wings', ...at(-6, frame.back[1] + 6), p => {
     if (['square', 'shawl', 'fin'].includes(p.shape)) return;
-    within(c, 26 / (p.size ?? 1), -4, 0.5, 0.86, () => WINGS[p.shape](dress, mixed(dress.tint(p, second), ink, 0.28)));
+    within(pen, 26 / (p.size ?? 1), -4, 0.5, 0.86, () => WINGS[p.shape](dress, mixed(dress.tint(p, second), ink, 0.28)));
   });
   each('wings', hx, hy + 18, p => {
     if (['square', 'shawl', 'fin'].includes(p.shape)) WINGS[p.shape](dress, dress.tint(p, second));
   });
-  each('fin', ...at(f.back[0], f.back[1] + 6), p => FINS[p.shape](dress, dress.tint(p, second)));
+  each('fin', ...at(frame.back[0], frame.back[1] + 6), p => FINS[p.shape](dress, dress.tint(p, second)));
   // The body, with its pattern kept inside it.
   const bodyPath = () =>
     smooth(
-      c,
-      f.body.map(([x, y]) => {
+      pen,
+      frame.body.map(([x, y]) => {
         const cx = x > 0 ? 1 : -1;
         return at(x + cx * round * 5, y);
       }),
     );
-  if (f.body) {
+  if (frame.body) {
     bodyPath();
     fill(main);
-    c.save();
+    pen.save();
     bodyPath();
-    c.clip();
+    pen.clip();
     const [bx, by] = at(12, -26);
     if (look.plan !== 'floater') {
-      oval(c, bx, by, 34 * w, 24 * h);
+      oval(pen, bx, by, 34 * w, 24 * h);
       fill(mixed(pale, main, 0.15));
     }
     paintPattern(dress, pattern, w, h);
-    const g = c.createLinearGradient(0, -110 * h, 0, 0);
+    const g = pen.createLinearGradient(0, -110 * h, 0, 0);
     g.addColorStop(0, 'rgba(255,255,255,.26)');
     g.addColorStop(0.45, 'rgba(255,255,255,0)');
     g.addColorStop(1, 'rgba(30,10,50,.2)');
-    c.fillStyle = g;
-    c.fillRect(-150, -220, 300, 260);
-    c.restore();
+    pen.fillStyle = g;
+    pen.fillRect(-150, -220, 300, 260);
+    pen.restore();
     bodyPath();
     line();
   } else coil(dress, w, h, pattern);
-  each('shell', ...at(f.back[0], f.back[1] + 8), p => SHELLS[p.shape](dress, dress.tint(p, second)), look.plan === 'biped' ? 1.05 : 1);
-  for (const spot of f.near) limb(spot, main);
+  each(
+    'shell',
+    ...at(frame.back[0], frame.back[1] + 8),
+    p => SHELLS[p.shape](dress, dress.tint(p, second)),
+    look.plan === 'biped' ? 1.05 : 1,
+  );
+  for (const spot of frame.near) limb(spot, main);
   if (look.plan === 'biped')
     for (const x of [-36, 38]) {
-      oval(c, x * w, -58 * h, 9, 20, x < 0 ? 0.5 : -0.5);
+      oval(pen, x * w, -58 * h, 9, 20, x < 0 ? 0.5 : -0.5);
       fill(main);
       line(4.5);
     }
-  each('wings', ...at(-10, f.back[1] + 10), p => {
+  each('wings', ...at(-10, frame.back[1] + 10), p => {
     if (!['square', 'shawl', 'fin'].includes(p.shape)) WINGS[p.shape](dress, dress.tint(p, second));
   });
   each('ears', hx, hy, p => EARS[p.shape](dress, dress.tint(p, main), r / (p.size ?? 1)));
   if (look.plan !== 'blob' && look.plan !== 'fish') {
-    oval(c, hx, hy, r * (1 + round * 0.06), r * 0.94);
+    oval(pen, hx, hy, r * (1 + round * 0.06), r * 0.94);
     fill(main);
-    c.save();
-    oval(c, hx, hy, r, r * 0.94);
-    c.clip();
-    oval(c, hx - r * 0.2, hy - r * 0.7, r * 0.9, r * 0.6);
+    pen.save();
+    oval(pen, hx, hy, r, r * 0.94);
+    pen.clip();
+    oval(pen, hx - r * 0.2, hy - r * 0.7, r * 0.9, r * 0.6);
     fill('rgba(255,255,255,.18)');
     for (const p of parts('mark'))
       if (p.shape === 'mask') {
-        oval(c, hx + r * 0.3, hy + r * 0.1, r * 0.95, r * 0.5);
+        oval(pen, hx + r * 0.3, hy + r * 0.1, r * 0.95, r * 0.5);
         fill(pale);
       }
-    c.restore();
-    oval(c, hx, hy, r * (1 + round * 0.06), r * 0.94);
+    pen.restore();
+    oval(pen, hx, hy, r * (1 + round * 0.06), r * 0.94);
     line();
   }
-  each('throat', ...at(...f.throat), p => THROATS[p.shape](dress, dress.tint(p, accent)));
+  each('throat', ...at(...frame.throat), p => THROATS[p.shape](dress, dress.tint(p, accent)));
   each('snout', hx + r * 0.62, hy + r * 0.3, p => SNOUTS[p.shape](dress, dress.tint(p, accent)));
-  for (const p of parts('mark'))
-    if (p.shape === 'cheeks')
+  for (const mark of parts('mark'))
+    if (mark.shape === 'cheeks')
       for (const k of [-0.42, 0.62]) {
-        oval(c, hx + r * k, hy + r * 0.38, r * 0.17, r * 0.11);
-        fill(dress.tint(p, accent));
+        oval(pen, hx + r * k, hy + r * 0.38, r * 0.17, r * 0.11);
+        fill(dress.tint(mark, accent));
       }
-    else if (p.shape === 'star')
-      within(c, hx + r * 0.2, hy - r * 0.55, 0, 0.5, () => {
-        star(c, 0, 0, 14);
-        fill(dress.tint(p, accent));
+    else if (mark.shape === 'star')
+      within(pen, hx + r * 0.2, hy - r * 0.55, 0, 0.5, () => {
+        star(pen, 0, 0, 14);
+        fill(dress.tint(mark, accent));
       });
-    else if (p.shape === 'drops')
+    else if (mark.shape === 'drops')
       for (const k of [-0.5, -0.2, 0.1]) {
-        oval(c, hx + r * k, hy + r * 0.5, 2.6, 4.5);
-        fill(dress.tint(p, accent));
+        oval(pen, hx + r * k, hy + r * 0.5, 2.6, 4.5);
+        fill(dress.tint(mark, accent));
       }
-    else if (p.shape === 'belly') {
-      oval(c, ...at(12, -34), 22 * w, 18 * h);
-      fill(dress.tint(p, pale));
+    else if (mark.shape === 'belly') {
+      oval(pen, ...at(12, -34), 22 * w, 18 * h);
+      fill(dress.tint(mark, pale));
     }
   for (const p of parts('eyes')) face(dress, p, hx, hy, r);
   each('top', hx, hy - r * 0.72, p => TOPS[p.shape](dress, dress.tint(p, second), r / (p.size ?? 1)));
-  c.restore();
+  pen.restore();
 }
 
-function star(c, x, y, r) {
+function star(pen, x, y, r) {
   poly(
-    c,
+    pen,
     Array.from({ length: 10 }, (_, i) => {
       const a = (i / 10) * TAU - TAU / 4;
       const k = i % 2 ? r * 0.45 : r;
@@ -340,46 +345,46 @@ function star(c, x, y, r) {
   );
 }
 
-function paintPattern({ c, shades, second, ink }, { kind, colour = 1, amount = 0.4 }, w, h) {
+function paintPattern({ pen, shades, second, ink }, { kind, colour = 1, amount = 0.4 }, w, h) {
   const color = shades[colour] ?? second;
-  const n = Math.round(4 + amount * 14);
-  c.fillStyle = c.strokeStyle = color;
-  c.lineCap = 'round';
+  const count = Math.round(4 + amount * 14);
+  pen.fillStyle = pen.strokeStyle = color;
+  pen.lineCap = 'round';
   const spot = i => {
     const a = i * 2.39996;
-    const k = Math.sqrt((i + 0.6) / n);
+    const k = Math.sqrt((i + 0.6) / count);
     return [Math.cos(a) * 52 * k * w - 6, (-56 + Math.sin(a) * 42 * k) * h];
   };
   if (kind === 'spots')
-    for (let i = 0; i < n; i++) {
-      oval(c, ...spot(i), 4 + (i % 3) * 2, 4 + (i % 3) * 1.6);
-      c.fill();
+    for (let i = 0; i < count; i++) {
+      oval(pen, ...spot(i), 4 + (i % 3) * 2, 4 + (i % 3) * 1.6);
+      pen.fill();
     }
   if (kind === 'stars')
-    for (let i = 0; i < n; i++) {
-      star(c, ...spot(i), 6 + (i % 3));
-      c.fill();
+    for (let i = 0; i < count; i++) {
+      star(pen, ...spot(i), 6 + (i % 3));
+      pen.fill();
     }
   if (kind === 'petals')
-    for (let i = 0; i < n; i++)
-      within(c, ...spot(i), i, 1, () => {
-        oval(c, 0, 0, 3.4, 8);
-        c.fill();
+    for (let i = 0; i < count; i++)
+      within(pen, ...spot(i), i, 1, () => {
+        oval(pen, 0, 0, 3.4, 8);
+        pen.fill();
       });
   if (kind === 'rings') {
-    c.lineWidth = 3 + amount * 6;
+    pen.lineWidth = 3 + amount * 6;
     for (let i = 1; i < 5; i++) {
-      oval(c, -30 * w, -60 * h, i * 17, i * 17);
-      c.stroke();
+      oval(pen, -30 * w, -60 * h, i * 17, i * 17);
+      pen.stroke();
     }
   }
   if (kind === 'stripes') {
-    c.lineWidth = 4 + amount * 8;
+    pen.lineWidth = 4 + amount * 8;
     for (let i = -3; i < 5; i++) {
-      c.beginPath();
-      c.moveTo(i * 21 - 12, -118 * h);
-      c.quadraticCurveTo(i * 21 + 6, -88 * h, i * 21 - 6, -62 * h);
-      c.stroke();
+      pen.beginPath();
+      pen.moveTo(i * 21 - 12, -118 * h);
+      pen.quadraticCurveTo(i * 21 + 6, -88 * h, i * 21 - 6, -62 * h);
+      pen.stroke();
     }
   }
   if (kind === 'checks') {
@@ -387,18 +392,18 @@ function paintPattern({ c, shades, second, ink }, { kind, colour = 1, amount = 0
     for (let i = -7; i < 7; i++)
       for (let j = -10; j < 1; j++)
         if ((i + j) & 1) {
-          c.globalAlpha = 0.3 + amount * 0.5;
-          c.fillRect(i * s, j * s, s, s);
+          pen.globalAlpha = 0.3 + amount * 0.5;
+          pen.fillRect(i * s, j * s, s, s);
         }
-    c.globalAlpha = 1;
+    pen.globalAlpha = 1;
   }
   if (kind === 'cracks')
     for (const [glow, wide] of [
       [0.4, 9],
       [1, 3.4],
     ]) {
-      c.globalAlpha = glow;
-      c.lineWidth = wide;
+      pen.globalAlpha = glow;
+      pen.lineWidth = wide;
       for (const [x, y, k] of [
         [-34, -84, 1],
         [22, -92, -1],
@@ -406,20 +411,20 @@ function paintPattern({ c, shades, second, ink }, { kind, colour = 1, amount = 0
         [34, -48, -1],
         [-38, -36, 1],
       ]) {
-        c.beginPath();
-        c.moveTo(x * w, y * h);
-        c.lineTo((x + 8 * k) * w, (y + 11) * h);
-        c.lineTo((x + 1 * k) * w, (y + 19) * h);
-        c.lineTo((x + 11 * k) * w, (y + 31) * h);
-        c.stroke();
+        pen.beginPath();
+        pen.moveTo(x * w, y * h);
+        pen.lineTo((x + 8 * k) * w, (y + 11) * h);
+        pen.lineTo((x + 1 * k) * w, (y + 19) * h);
+        pen.lineTo((x + 11 * k) * w, (y + 31) * h);
+        pen.stroke();
       }
-      c.globalAlpha = 1;
+      pen.globalAlpha = 1;
     }
-  c.strokeStyle = ink;
+  pen.strokeStyle = ink;
 }
 
 // A long body: circles strung along a curve, drawn as one thick line with an edge.
-function coil({ c, main, pale, ink, shades, second }, w, h, pattern) {
+function coil({ pen, main, pale, ink, shades, second }, w, h, pattern) {
   const way = Array.from({ length: 60 }, (_, i) => {
     const k = i / 59;
     return [
@@ -433,118 +438,118 @@ function coil({ c, main, pale, ink, shades, second }, w, h, pattern) {
     [0, main],
   ])
     for (const [x, y, r] of way) {
-      oval(c, x, y, r + grow - 1.5, r + grow - 1.5);
-      c.fillStyle = color;
-      c.fill();
+      oval(pen, x, y, r + grow - 1.5, r + grow - 1.5);
+      pen.fillStyle = color;
+      pen.fill();
     }
   way.forEach(([x, y, r], i) => {
     if (pattern.kind !== 'none' && i % 9 < 4 && i > 3) {
-      oval(c, x, y - r * 0.12, r * 0.34, r * 0.72);
-      c.globalAlpha = 0.35 + (pattern.amount ?? 0.4) * 0.6;
-      c.fillStyle = shades[pattern.colour ?? 1] ?? second;
-      c.fill();
-      c.globalAlpha = 1;
+      oval(pen, x, y - r * 0.12, r * 0.34, r * 0.72);
+      pen.globalAlpha = 0.35 + (pattern.amount ?? 0.4) * 0.6;
+      pen.fillStyle = shades[pattern.colour ?? 1] ?? second;
+      pen.fill();
+      pen.globalAlpha = 1;
     }
   });
   for (const [x, y, r] of way) {
-    oval(c, x - r * 0.2, y - r * 0.55, r * 0.5, r * 0.2);
-    c.fillStyle = 'rgba(255,255,255,.1)';
-    c.fill();
+    oval(pen, x - r * 0.2, y - r * 0.55, r * 0.5, r * 0.2);
+    pen.fillStyle = 'rgba(255,255,255,.1)';
+    pen.fill();
   }
   for (const [x, y, r] of way.slice(40)) {
-    oval(c, x + r * 0.45, y, r * 0.32, r * 0.5);
-    c.fillStyle = mixed(pale, main, 0.3);
-    c.fill();
+    oval(pen, x + r * 0.45, y, r * 0.32, r * 0.5);
+    pen.fillStyle = mixed(pale, main, 0.3);
+    pen.fill();
   }
 }
 
-function face({ c, ink, shades, accent, line, fill, shut }, p, x, y, r) {
-  const s = ((p.size ?? 1) * r) / 30;
+function face({ pen, ink, shades, accent, line, fill, shut }, p, x, y, r) {
+  const size = ((p.size ?? 1) * r) / 30;
   const glow = shades[p.colour] ?? '#ffffff';
   const dark = '#231a38';
   for (const side of [-1, 1]) {
-    const ex = x + (side < 0 ? -7 : 15) * s * 0.95;
-    const ey = y + 1 * s;
+    const ex = x + (side < 0 ? -7 : 15) * size * 0.95;
+    const ey = y + 1 * size;
     const big = side < 0 ? 0.9 : 1;
     if (shut) {
-      c.beginPath();
-      c.arc(ex, ey - 2 * s, 6.5 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+      pen.beginPath();
+      pen.arc(ex, ey - 2 * size, 6.5 * size, 0.15 * Math.PI, 0.85 * Math.PI);
       line(3.6, dark);
       continue;
     }
     if (p.shape === 'dot') {
-      oval(c, ex, ey, 4 * s, 5 * s);
+      oval(pen, ex, ey, 4 * size, 5 * size);
       fill(dark);
       continue;
     }
-    const wide = { round: 10.5, bright: 8.5, keen: 8.5, sleepy: 9, glow: 8.5 }[p.shape] * s * big;
-    const high = { round: 10.5, bright: 11, keen: 8.5, sleepy: 9, glow: 9.5 }[p.shape] * s * big;
-    oval(c, ex, ey, wide, high);
+    const wide = { round: 10.5, bright: 8.5, keen: 8.5, sleepy: 9, glow: 8.5 }[p.shape] * size * big;
+    const high = { round: 10.5, bright: 11, keen: 8.5, sleepy: 9, glow: 9.5 }[p.shape] * size * big;
+    oval(pen, ex, ey, wide, high);
     fill(['round', 'glow'].includes(p.shape) ? glow : '#ffffff');
     line(3, dark);
     oval(
-      c,
-      ex + 1.6 * s,
-      ey + 1.2 * s,
-      (p.shape === 'round' ? 4.8 : 5.2) * s,
-      (p.shape === 'glow' ? 7 : 6.6) * s * (p.shape === 'round' ? 0.82 : 1),
+      pen,
+      ex + 1.6 * size,
+      ey + 1.2 * size,
+      (p.shape === 'round' ? 4.8 : 5.2) * size,
+      (p.shape === 'glow' ? 7 : 6.6) * size * (p.shape === 'round' ? 0.82 : 1),
     );
     fill(dark);
-    oval(c, ex + 3.6 * s, ey - 2.2 * s, 2 * s, 2.3 * s);
+    oval(pen, ex + 3.6 * size, ey - 2.2 * size, 2 * size, 2.3 * size);
     fill('#ffffff');
     if (p.shape === 'sleepy' || p.shape === 'keen') {
-      c.save();
-      oval(c, ex, ey, wide + 1, high + 1);
-      c.clip();
-      c.beginPath();
-      if (p.shape === 'sleepy') c.rect(ex - 20 * s, ey - 20 * s, 40 * s, 18.5 * s);
+      pen.save();
+      oval(pen, ex, ey, wide + 1, high + 1);
+      pen.clip();
+      pen.beginPath();
+      if (p.shape === 'sleepy') pen.rect(ex - 20 * size, ey - 20 * size, 40 * size, 18.5 * size);
       else {
-        c.moveTo(ex - 14 * s, ey - 14 * s);
-        c.lineTo(ex + 14 * s, ey - 14 * s);
-        c.lineTo(ex + 14 * s, ey - (side < 0 ? 2 : 8) * s);
-        c.lineTo(ex - 14 * s, ey - (side < 0 ? 8 : 2) * s);
-        c.closePath();
+        pen.moveTo(ex - 14 * size, ey - 14 * size);
+        pen.lineTo(ex + 14 * size, ey - 14 * size);
+        pen.lineTo(ex + 14 * size, ey - (side < 0 ? 2 : 8) * size);
+        pen.lineTo(ex - 14 * size, ey - (side < 0 ? 8 : 2) * size);
+        pen.closePath();
       }
       fill(mixed(shades[0], ink, 0.22));
       line(3, dark);
-      c.restore();
+      pen.restore();
     }
   }
 }
 
 const EARS = {
-  long: ({ c, line, fill, pale, main }, color, r) => {
+  long: ({ pen, line, fill, pale, main }, color, r) => {
     for (const [x, t] of [
       [-0.45, -0.42],
       [0.15, -0.08],
     ])
-      within(c, x * r, -r * 0.7, t, 1, () => {
-        oval(c, 0, -26, 9, 31);
+      within(pen, x * r, -r * 0.7, t, 1, () => {
+        oval(pen, 0, -26, 9, 31);
         fill(x < 0 ? mixed(color, main, 0.2) : color);
         line(4.5);
-        oval(c, 1, -24, 4, 21);
+        oval(pen, 1, -24, 4, 21);
         fill(pale);
       });
   },
-  round: ({ c, line, fill, pale }, color, r) => {
+  round: ({ pen, line, fill, pale }, color, r) => {
     for (const x of [-0.72, 0.6]) {
-      oval(c, x * r, -r * 0.72, 13, 13);
+      oval(pen, x * r, -r * 0.72, 13, 13);
       fill(color);
       line(4.5);
-      oval(c, x * r, -r * 0.7, 6, 6);
+      oval(pen, x * r, -r * 0.7, 6, 6);
       fill(pale);
     }
   },
-  point: ({ c, line, fill, pale }, color, r) => {
+  point: ({ pen, line, fill, pale }, color, r) => {
     for (const x of [-0.6, 0.45]) {
-      poly(c, [
+      poly(pen, [
         [x * r - 12, -r * 0.55],
         [x * r - 5, -r * 0.6 - 34],
         [x * r + 13, -r * 0.7],
       ]);
       fill(color);
       line(4.5);
-      poly(c, [
+      poly(pen, [
         [x * r - 5, -r * 0.66],
         [x * r - 3, -r * 0.6 - 22],
         [x * r + 6, -r * 0.74],
@@ -552,30 +557,30 @@ const EARS = {
       fill(pale);
     }
   },
-  reed: ({ c, line, fill, accent }, color, r) => {
+  reed: ({ pen, line, fill, accent }, color, r) => {
     for (const [x, t, l] of [
       [-0.4, -0.45, 40],
       [-0.05, -0.12, 52],
       [0.3, 0.2, 38],
     ])
-      within(c, x * r, -r * 0.75, t, 1, () => {
-        c.beginPath();
-        c.moveTo(0, 4);
-        c.lineTo(0, -l);
+      within(pen, x * r, -r * 0.75, t, 1, () => {
+        pen.beginPath();
+        pen.moveTo(0, 4);
+        pen.lineTo(0, -l);
         line(4.5, color);
-        c.beginPath();
-        c.roundRect(-5, -l - 12, 10, 22, 5);
+        pen.beginPath();
+        pen.roundRect(-5, -l - 12, 10, 22, 5);
         fill(accent);
         line(3.5);
       });
   },
-  leaf: ({ c, line, fill }, color, r) => {
+  leaf: ({ pen, line, fill }, color, r) => {
     for (const [x, t] of [
       [-0.5, -0.7],
       [0.35, 0.45],
     ])
-      within(c, x * r, -r * 0.7, t, 1, () => {
-        smooth(c, [
+      within(pen, x * r, -r * 0.7, t, 1, () => {
+        smooth(pen, [
           [0, 4],
           [-14, -16],
           [0, -46],
@@ -583,15 +588,15 @@ const EARS = {
         ]);
         fill(color);
         line(4.5);
-        c.beginPath();
-        c.moveTo(0, 0);
-        c.lineTo(0, -28);
+        pen.beginPath();
+        pen.moveTo(0, 0);
+        pen.lineTo(0, -28);
         line(2.5);
       });
   },
-  tuft: ({ c, line, fill }, color, r) => {
+  tuft: ({ pen, line, fill }, color, r) => {
     for (const x of [-0.6, 0.5]) {
-      poly(c, [
+      poly(pen, [
         [x * r - 9, -r * 0.6],
         [x * r - 12, -r * 0.6 - 24],
         [x * r - 1, -r * 0.6 - 12],
@@ -605,21 +610,21 @@ const EARS = {
 };
 
 const SNOUTS = {
-  beak: ({ c, line, fill }, color) => {
-    poly(c, [
+  beak: ({ pen, line, fill }, color) => {
+    poly(pen, [
       [-6, -9],
       [24, 0],
       [-6, 8],
     ]);
     fill(color);
     line(4);
-    c.beginPath();
-    c.moveTo(-5, 0);
-    c.lineTo(12, 0.5);
+    pen.beginPath();
+    pen.moveTo(-5, 0);
+    pen.lineTo(12, 0.5);
     line(2.5);
   },
-  bill: ({ c, line, fill }, color) => {
-    poly(c, [
+  bill: ({ pen, line, fill }, color) => {
+    poly(pen, [
       [-6, -6],
       [44, 2],
       [-6, 7],
@@ -627,38 +632,38 @@ const SNOUTS = {
     fill(color);
     line(4);
   },
-  muzzle: ({ c, line, fill, ink, pale }, color) => {
-    oval(c, 6, 4, 17, 13);
+  muzzle: ({ pen, line, fill, ink, pale }, color) => {
+    oval(pen, 6, 4, 17, 13);
     fill(color === pale ? pale : mixed(color, pale, 0.5));
     line(4);
-    oval(c, 15, -3, 5.5, 4);
+    oval(pen, 15, -3, 5.5, 4);
     fill(ink);
-    c.beginPath();
-    c.arc(8, 6, 6, 0.1 * Math.PI, 0.75 * Math.PI);
+    pen.beginPath();
+    pen.arc(8, 6, 6, 0.1 * Math.PI, 0.75 * Math.PI);
     line(2.8);
   },
-  button: ({ c, line, fill, ink }, color) => {
-    oval(c, 6, 1, 5.5, 4.2);
+  button: ({ pen, line, fill, ink }, color) => {
+    oval(pen, 6, 1, 5.5, 4.2);
     fill(color);
     line(3);
-    c.beginPath();
-    c.arc(2, 6, 5, 0.1 * Math.PI, 0.8 * Math.PI);
+    pen.beginPath();
+    pen.arc(2, 6, 5, 0.1 * Math.PI, 0.8 * Math.PI);
     line(2.8, ink);
   },
-  long: ({ c, line, fill, ink }, color) => {
-    c.beginPath();
-    c.roundRect(-8, -9, 42, 18, 9);
+  long: ({ pen, line, fill, ink }, color) => {
+    pen.beginPath();
+    pen.roundRect(-8, -9, 42, 18, 9);
     fill(color);
     line(4);
-    oval(c, 30, -4, 4, 3);
+    oval(pen, 30, -4, 4, 3);
     fill(ink);
   },
-  fangs: ({ c, line, fill }) => {
-    c.beginPath();
-    c.arc(-3, 2, 11, 0.05 * Math.PI, 0.9 * Math.PI);
+  fangs: ({ pen, line, fill }) => {
+    pen.beginPath();
+    pen.arc(-3, 2, 11, 0.05 * Math.PI, 0.9 * Math.PI);
     line(3.4);
     for (const x of [-8, 3]) {
-      poly(c, [
+      poly(pen, [
         [x, 12],
         [x + 6, 12],
         [x + 3, 20],
@@ -670,19 +675,19 @@ const SNOUTS = {
 };
 
 const TAILS = {
-  stub: ({ c, line, fill }, color) => {
-    oval(c, -6, 0, 13, 12);
+  stub: ({ pen, line, fill }, color) => {
+    oval(pen, -6, 0, 13, 12);
     fill(color);
     line(4.5);
   },
-  puff: ({ c, line, fill }, color) => {
+  puff: ({ pen, line, fill }, color) => {
     for (const [x, y, r] of [
       [-20, -12, 13],
       [-12, -28, 11],
       [-28, -30, 9],
       [-4, -8, 12],
     ]) {
-      oval(c, x, y, r + 2, r + 2);
+      oval(pen, x, y, r + 2, r + 2);
       fill(color);
       line(4.5);
     }
@@ -692,26 +697,26 @@ const TAILS = {
       [-28, -30, 9],
       [-4, -8, 12],
     ]) {
-      oval(c, x, y, r, r);
+      oval(pen, x, y, r, r);
       fill(color);
     }
   },
-  curl: ({ c, line }, color) => {
+  curl: ({ pen, line }, color) => {
     for (const [wide, tone] of [
       [15, null],
       [7, color],
     ]) {
-      c.beginPath();
-      c.moveTo(6, 0);
-      c.bezierCurveTo(-40, 6, -44, -46, -14, -40);
-      c.bezierCurveTo(4, -36, -4, -16, -16, -22);
+      pen.beginPath();
+      pen.moveTo(6, 0);
+      pen.bezierCurveTo(-40, 6, -44, -46, -14, -40);
+      pen.bezierCurveTo(4, -36, -4, -16, -16, -22);
       tone ? line(wide, tone) : line(wide);
     }
   },
-  leaf: ({ c, line, fill }, color) => {
+  leaf: ({ pen, line, fill }, color) => {
     for (const t of [-1.1, -0.72, -0.34])
-      within(c, 6, 2, t - 0.75, 1, () => {
-        smooth(c, [
+      within(pen, 6, 2, t - 0.75, 1, () => {
+        smooth(pen, [
           [4, 0],
           [-10, -22],
           [0, -58],
@@ -721,16 +726,16 @@ const TAILS = {
         line(4.5);
       });
   },
-  fan: ({ c, line, fill, pale }, color) => {
+  fan: ({ pen, line, fill, pale }, color) => {
     for (let i = 0; i < 5; i++)
-      within(c, 8, 2, -2.35 + i * 0.32, 1, () => {
-        oval(c, 0, -30, 9, 28);
+      within(pen, 8, 2, -2.35 + i * 0.32, 1, () => {
+        oval(pen, 0, -30, 9, 28);
         fill(i % 2 ? pale : color);
         line(4);
       });
   },
-  wisp: ({ c, line, fill }, color) => {
-    smooth(c, [
+  wisp: ({ pen, line, fill }, color) => {
+    smooth(pen, [
       [8, -8],
       [-20, -22],
       [-44, -8],
@@ -743,10 +748,10 @@ const TAILS = {
     fill(color);
     line(4.5);
   },
-  arms: ({ c, line, fill, second, accent }, color) => {
+  arms: ({ pen, line, fill, second, accent }, color) => {
     for (let i = 0; i < 8; i++)
-      within(c, 26 + (i - 3.5) * 7, -4, (3.5 - i) * 0.3, 1, () => {
-        smooth(c, [
+      within(pen, 26 + (i - 3.5) * 7, -4, (3.5 - i) * 0.3, 1, () => {
+        smooth(pen, [
           [-6, 0],
           [-5, 30],
           [0, 48 + (i % 3) * 7],
@@ -755,17 +760,17 @@ const TAILS = {
         ]);
         fill(i % 2 ? color : accent);
         line(4);
-        c.beginPath();
-        c.moveTo(-6, 26);
-        c.lineTo(6, 26);
+        pen.beginPath();
+        pen.moveTo(-6, 26);
+        pen.lineTo(6, 26);
         line(3, second);
       });
   },
 };
 
 const WINGS = {
-  small: ({ c, line, fill }, color) => {
-    smooth(c, [
+  small: ({ pen, line, fill }, color) => {
+    smooth(pen, [
       [14, -10],
       [-14, -14],
       [-28, 18],
@@ -775,9 +780,9 @@ const WINGS = {
     fill(color);
     line(4.5);
   },
-  leaf: ({ c, line, fill, ink }, color) => {
-    within(c, 6, 0, -0.35, 1, () => {
-      smooth(c, [
+  leaf: ({ pen, line, fill, ink }, color) => {
+    within(pen, 6, 0, -0.35, 1, () => {
+      smooth(pen, [
         [14, -8],
         [-20, -22],
         [-62, 4],
@@ -786,20 +791,20 @@ const WINGS = {
       ]);
       fill(color);
       line(4.5);
-      c.beginPath();
-      c.moveTo(6, 2);
-      c.quadraticCurveTo(-20, -4, -42, 4);
+      pen.beginPath();
+      pen.moveTo(6, 2);
+      pen.quadraticCurveTo(-20, -4, -42, 4);
       line(2.6, mixed(color, ink, 0.5));
     });
   },
-  feather: ({ c, line, fill }, color) => {
+  feather: ({ pen, line, fill }, color) => {
     for (const [k, t] of [
       [1, -0.1],
       [0.88, -0.42],
       [0.72, -0.76],
     ])
-      within(c, 10, 2, t, k, () => {
-        smooth(c, [
+      within(pen, 10, 2, t, k, () => {
+        smooth(pen, [
           [8, -8],
           [-30, -16],
           [-64, 8],
@@ -810,11 +815,11 @@ const WINGS = {
         line(4.5);
       });
   },
-  square: ({ c, line, fill, accent, pale }, color) => cloth(c, line, fill, color, accent, pale, 60, 50, 0),
-  shawl: ({ c, line, fill, accent, pale }, color) => cloth(c, line, fill, color, accent, pale, 62, 62, 9),
-  fin: ({ c, line, fill }, color) => {
+  square: ({ pen, line, fill, accent, pale }, color) => cloth(pen, line, fill, color, accent, pale, 60, 50, 0),
+  shawl: ({ pen, line, fill, accent, pale }, color) => cloth(pen, line, fill, color, accent, pale, 62, 62, 9),
+  fin: ({ pen, line, fill }, color) => {
     for (const s of [-1, 1]) {
-      poly(c, [
+      poly(pen, [
         [s * 20, -8],
         [s * 62, -30],
         [s * 56, 10],
@@ -827,7 +832,7 @@ const WINGS = {
 };
 
 // Two square wings, like a folded cloth: checks, a hem, and a fringe if it has one.
-function cloth(c, line, fill, color, hem, pale, wide, high, fringe) {
+function cloth(pen, line, fill, color, hem, pale, wide, high, fringe) {
   for (const s of [-1, 1]) {
     const shape = [
       [s * 8, -20],
@@ -839,50 +844,50 @@ function cloth(c, line, fill, color, hem, pale, wide, high, fringe) {
       for (let i = 0; i < 7; i++) {
         const x = s * (14 + (i * (wide - 18)) / 6);
         const y = high * (0.56 - i * 0.033);
-        c.beginPath();
-        c.moveTo(x, y);
-        c.lineTo(x + s * 2, y + fringe + 6);
+        pen.beginPath();
+        pen.moveTo(x, y);
+        pen.lineTo(x + s * 2, y + fringe + 6);
         line(4, hem);
       }
-    poly(c, shape);
+    poly(pen, shape);
     fill(color);
-    c.save();
-    c.clip();
-    c.fillStyle = pale;
-    c.globalAlpha = 0.55;
+    pen.save();
+    pen.clip();
+    pen.fillStyle = pale;
+    pen.globalAlpha = 0.55;
     for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 8; j++) if ((i + j) % 2) c.fillRect(s > 0 ? 8 + i * 11 : -19 - i * 11, -46 + j * 11, 11, 11);
-    c.globalAlpha = 1;
-    poly(c, shape);
+      for (let j = 0; j < 8; j++) if ((i + j) % 2) pen.fillRect(s > 0 ? 8 + i * 11 : -19 - i * 11, -46 + j * 11, 11, 11);
+    pen.globalAlpha = 1;
+    poly(pen, shape);
     line(15, hem);
-    c.restore();
-    poly(c, shape);
+    pen.restore();
+    poly(pen, shape);
     line(4.5);
-    c.beginPath();
-    c.moveTo(s * 10, -14);
-    c.lineTo(s * wide * 0.94, high * 0.3);
+    pen.beginPath();
+    pen.moveTo(s * 10, -14);
+    pen.lineTo(s * wide * 0.94, high * 0.3);
     line(2.4);
   }
 }
 
-const pillar = ({ c, line, fill, ink }, color) => {
-  poly(c, [
+const pillar = ({ pen, line, fill, ink }, color) => {
+  poly(pen, [
     [-22, 8],
     [-17, -74],
     [17, -74],
     [22, 8],
   ]);
   fill(color);
-  c.save();
-  c.clip();
+  pen.save();
+  pen.clip();
   for (const x of [-9, 4]) {
-    c.fillStyle = 'rgba(40,20,60,.14)';
-    c.fillRect(x, -90, 5, 100);
+    pen.fillStyle = 'rgba(40,20,60,.14)';
+    pen.fillRect(x, -90, 5, 100);
   }
-  c.fillStyle = 'rgba(255,255,255,.3)';
-  c.fillRect(-22, -90, 9, 100);
-  c.restore();
-  poly(c, [
+  pen.fillStyle = 'rgba(255,255,255,.3)';
+  pen.fillRect(-22, -90, 9, 100);
+  pen.restore();
+  poly(pen, [
     [-22, 8],
     [-17, -74],
     [17, -74],
@@ -890,45 +895,45 @@ const pillar = ({ c, line, fill, ink }, color) => {
   ]);
   line();
   for (const y of [-78, 6]) {
-    c.beginPath();
-    c.roundRect(-26, y - 6, 52, 13, 4);
+    pen.beginPath();
+    pen.roundRect(-26, y - 6, 52, 13, 4);
     fill(mixed(color, '#ffffff', 0.2));
     line(4.5);
   }
-  c.beginPath();
-  c.moveTo(-6, -52);
-  c.lineTo(2, -40);
-  c.lineTo(-3, -28);
+  pen.beginPath();
+  pen.moveTo(-6, -52);
+  pen.lineTo(2, -40);
+  pen.lineTo(-3, -28);
   line(3, mixed(color, ink, 0.5));
 };
 
-const bowl = ({ c, line, fill, pale }, color, water = '#bff4f6') => {
-  c.beginPath();
-  c.moveTo(-42, -16);
-  c.bezierCurveTo(-38, 26, 34, 26, 40, -16);
-  c.closePath();
+const bowl = ({ pen, line, fill, pale }, color, water = '#bff4f6') => {
+  pen.beginPath();
+  pen.moveTo(-42, -16);
+  pen.bezierCurveTo(-38, 26, 34, 26, 40, -16);
+  pen.closePath();
   fill(color);
-  c.save();
-  c.clip();
-  c.strokeStyle = mixed(color, '#ffffff', 0.4);
-  c.lineWidth = 4;
+  pen.save();
+  pen.clip();
+  pen.strokeStyle = mixed(color, '#ffffff', 0.4);
+  pen.lineWidth = 4;
   for (const y of [-2, 9]) {
-    c.beginPath();
-    c.moveTo(-50, y);
-    c.quadraticCurveTo(0, y + 12, 50, y);
-    c.stroke();
+    pen.beginPath();
+    pen.moveTo(-50, y);
+    pen.quadraticCurveTo(0, y + 12, 50, y);
+    pen.stroke();
   }
-  c.restore();
-  c.beginPath();
-  c.moveTo(-42, -16);
-  c.bezierCurveTo(-38, 26, 34, 26, 40, -16);
+  pen.restore();
+  pen.beginPath();
+  pen.moveTo(-42, -16);
+  pen.bezierCurveTo(-38, 26, 34, 26, 40, -16);
   line();
-  oval(c, -1, -16, 42, 11);
+  oval(pen, -1, -16, 42, 11);
   fill(mixed(color, pale, 0.4));
   line(4.5);
-  oval(c, -1, -15, 34, 7.4);
+  oval(pen, -1, -15, 34, 7.4);
   fill(water);
-  oval(c, -12, -17, 11, 2.4);
+  oval(pen, -12, -17, 11, 2.4);
   fill('#ffffff');
 };
 
@@ -939,7 +944,7 @@ const SHELLS = {
       [8, -34],
       [-14, -42],
     ]) {
-      smooth(bowl_.c, [
+      smooth(bowl_.pen, [
         [x, y - 11],
         [x + 5, y],
         [x, y + 6],
@@ -949,9 +954,9 @@ const SHELLS = {
       bowl_.line(3);
     }
   },
-  fountain: d => {
-    const { c, line } = d;
-    bowl(d, d.second);
+  fountain: dress => {
+    const { pen, line } = dress;
+    bowl(dress, dress.second);
     for (const [x, k] of [
       [-30, 1],
       [-15, 1.25],
@@ -962,23 +967,23 @@ const SHELLS = {
         [8, null],
         [4.4, '#d8fbfb'],
       ]) {
-        c.beginPath();
-        c.moveTo(0, -20);
-        c.bezierCurveTo(x * 0.1, -66 * k, x, -62 * k, x, -18);
+        pen.beginPath();
+        pen.moveTo(0, -20);
+        pen.bezierCurveTo(x * 0.1, -66 * k, x, -62 * k, x, -18);
         tone ? line(wide, tone) : line(wide);
       }
-    within(c, 0, -52, 0, 0.42, () => bowl(d, mixed(d.second, '#ffffff', 0.25)));
+    within(pen, 0, -52, 0, 0.42, () => bowl(dress, mixed(dress.second, '#ffffff', 0.25)));
   },
   pillar: d => pillar(d, d.second),
-  orchard: d => {
-    const { c, line, fill, accent, main } = d;
-    pillar(d, d.second);
+  orchard: dress => {
+    const { pen, line, fill, accent, main } = dress;
+    pillar(dress, dress.second);
     for (const [x, y, r] of [
       [-22, -92, 20],
       [22, -92, 20],
       [0, -108, 25],
     ]) {
-      oval(c, x, y, r, r * 0.9);
+      oval(pen, x, y, r, r * 0.9);
       fill(main);
       line();
     }
@@ -987,7 +992,7 @@ const SHELLS = {
       [20, -92, 17],
       [0, -106, 22],
     ]) {
-      oval(c, x, y, r, r * 0.85);
+      oval(pen, x, y, r, r * 0.85);
       fill(mixed(main, '#ffffff', 0.08));
     }
     for (const [x, y] of [
@@ -997,12 +1002,12 @@ const SHELLS = {
       [24, -90],
       [4, -84],
     ]) {
-      oval(c, x, y, 5.6, 5.6);
+      oval(pen, x, y, 5.6, 5.6);
       fill(accent);
       line(2.6);
     }
   },
-  pot: ({ c, line, fill, accent, ink }, color) => {
+  pot: ({ pen, line, fill, accent, ink }, color) => {
     const s = [
       [-31, 4],
       [-29, -28],
@@ -1013,39 +1018,39 @@ const SHELLS = {
       [22, 44],
       [-20, 44],
     ];
-    within(c, 14, 14, 0, 0.92, () => {
-      smooth(c, s);
+    within(pen, 14, 14, 0, 0.92, () => {
+      smooth(pen, s);
       fill(color);
-      c.save();
-      c.clip();
-      const g = c.createRadialGradient(2, 14, 4, 2, 14, 40);
+      pen.save();
+      pen.clip();
+      const g = pen.createRadialGradient(2, 14, 4, 2, 14, 40);
       g.addColorStop(0, accent);
       g.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = g;
-      c.globalAlpha = 0.75;
-      c.fillRect(-60, -60, 120, 120);
-      c.restore();
-      smooth(c, s);
+      pen.fillStyle = g;
+      pen.globalAlpha = 0.75;
+      pen.fillRect(-60, -60, 120, 120);
+      pen.restore();
+      smooth(pen, s);
       line();
-      c.beginPath();
-      c.roundRect(-24, -40, 48, 12, 5);
+      pen.beginPath();
+      pen.roundRect(-24, -40, 48, 12, 5);
       fill(mixed(color, '#ffffff', 0.18));
       line(4.5);
       for (const w of [6, 2.6]) {
-        c.beginPath();
-        c.moveTo(-8, -16);
-        c.lineTo(2, 0);
-        c.lineTo(-5, 10);
-        c.lineTo(7, 28);
+        pen.beginPath();
+        pen.moveTo(-8, -16);
+        pen.lineTo(2, 0);
+        pen.lineTo(-5, 10);
+        pen.lineTo(7, 28);
         line(w, w > 5 ? accent : '#fff3c4');
       }
     });
-    oval(c, 0, 0, 0.1, 0.1);
+    oval(pen, 0, 0, 0.1, 0.1);
     fill(ink);
   },
-  kiln: ({ c, line, fill, accent, ink }, color) => {
-    within(c, 14, 14, 0, 1, () => {
-      smooth(c, [
+  kiln: ({ pen, line, fill, accent, ink }, color) => {
+    within(pen, 14, 14, 0, 1, () => {
+      smooth(pen, [
         [-44, 40],
         [-42, -14],
         [-24, -44],
@@ -1054,22 +1059,22 @@ const SHELLS = {
         [46, 40],
       ]);
       fill(color);
-      c.save();
-      c.clip();
-      c.strokeStyle = mixed(color, '#ffffff', 0.24);
-      c.lineWidth = 2.6;
+      pen.save();
+      pen.clip();
+      pen.strokeStyle = mixed(color, '#ffffff', 0.24);
+      pen.lineWidth = 2.6;
       for (let j = 0; j < 7; j++) {
-        c.beginPath();
-        c.moveTo(-50, -38 + j * 12);
-        c.lineTo(50, -38 + j * 12);
+        pen.beginPath();
+        pen.moveTo(-50, -38 + j * 12);
+        pen.lineTo(50, -38 + j * 12);
         for (let i = -4; i < 5; i++) {
-          c.moveTo(i * 15 + (j % 2) * 7, -38 + j * 12);
-          c.lineTo(i * 15 + (j % 2) * 7, -26 + j * 12);
+          pen.moveTo(i * 15 + (j % 2) * 7, -38 + j * 12);
+          pen.lineTo(i * 15 + (j % 2) * 7, -26 + j * 12);
         }
-        c.stroke();
+        pen.stroke();
       }
-      c.restore();
-      smooth(c, [
+      pen.restore();
+      smooth(pen, [
         [-44, 40],
         [-42, -14],
         [-24, -44],
@@ -1078,15 +1083,15 @@ const SHELLS = {
         [46, 40],
       ]);
       line();
-      c.beginPath();
-      c.moveTo(-17, 32);
-      c.lineTo(-17, 6);
-      c.arc(0, 6, 17, Math.PI, 0);
-      c.lineTo(17, 32);
-      c.closePath();
+      pen.beginPath();
+      pen.moveTo(-17, 32);
+      pen.lineTo(-17, 6);
+      pen.arc(0, 6, 17, Math.PI, 0);
+      pen.lineTo(17, 32);
+      pen.closePath();
       fill(accent);
       line();
-      smooth(c, [
+      smooth(pen, [
         [-9, 30],
         [-8, 12],
         [0, -4],
@@ -1095,36 +1100,36 @@ const SHELLS = {
       ]);
       fill('#fff0b0');
     });
-    oval(c, 0, 0, 0.1, 0.1);
+    oval(pen, 0, 0, 0.1, 0.1);
     fill(ink);
   },
 };
 
 const FINS = {
-  dial: ({ c, line, fill, ink, pale }, color) => {
-    c.beginPath();
-    c.arc(0, 2, 37, Math.PI, 0);
-    c.closePath();
+  dial: ({ pen, line, fill, ink, pale }, color) => {
+    pen.beginPath();
+    pen.arc(0, 2, 37, Math.PI, 0);
+    pen.closePath();
     fill(color);
     line();
     for (let i = 1; i < 6; i++) {
       const a = Math.PI + (i / 6) * Math.PI;
-      c.beginPath();
-      c.moveTo(Math.cos(a) * 27, 2 + Math.sin(a) * 27);
-      c.lineTo(Math.cos(a) * 33, 2 + Math.sin(a) * 33);
+      pen.beginPath();
+      pen.moveTo(Math.cos(a) * 27, 2 + Math.sin(a) * 27);
+      pen.lineTo(Math.cos(a) * 33, 2 + Math.sin(a) * 33);
       line(3.6, pale);
     }
-    poly(c, [
+    poly(pen, [
       [-3, 0],
       [16, -24],
       [6, 0],
     ]);
     fill(ink);
   },
-  grand: ({ c, line, fill, ink, pale, accent }, color) => {
+  grand: ({ pen, line, fill, ink, pale, accent }, color) => {
     for (let i = 0; i < 7; i++) {
       const a = Math.PI + ((i + 0.5) / 7) * Math.PI;
-      poly(c, [
+      poly(pen, [
         [Math.cos(a - 0.17) * 34, Math.sin(a - 0.17) * 34],
         [Math.cos(a) * 58, Math.sin(a) * 58],
         [Math.cos(a + 0.17) * 34, Math.sin(a + 0.17) * 34],
@@ -1132,19 +1137,19 @@ const FINS = {
       fill(pale);
       line(4);
     }
-    c.beginPath();
-    c.arc(0, 2, 40, Math.PI, 0);
-    c.closePath();
+    pen.beginPath();
+    pen.arc(0, 2, 40, Math.PI, 0);
+    pen.closePath();
     fill(color);
     line();
     for (let i = 1; i < 12; i++) {
       const a = Math.PI + (i / 12) * Math.PI;
-      c.beginPath();
-      c.moveTo(Math.cos(a) * (i % 2 ? 32 : 26), 2 + Math.sin(a) * (i % 2 ? 32 : 26));
-      c.lineTo(Math.cos(a) * 36, 2 + Math.sin(a) * 36);
+      pen.beginPath();
+      pen.moveTo(Math.cos(a) * (i % 2 ? 32 : 26), 2 + Math.sin(a) * (i % 2 ? 32 : 26));
+      pen.lineTo(Math.cos(a) * 36, 2 + Math.sin(a) * 36);
       line(3.4, pale);
     }
-    poly(c, [
+    poly(pen, [
       [-4, 0],
       [0, -32],
       [5, 0],
@@ -1152,8 +1157,8 @@ const FINS = {
     fill(accent);
     line(3, ink);
   },
-  sail: ({ c, line, fill }, color) => {
-    smooth(c, [
+  sail: ({ pen, line, fill }, color) => {
+    smooth(pen, [
       [-34, 4],
       [-22, -44],
       [6, -58],
@@ -1162,9 +1167,9 @@ const FINS = {
     fill(color);
     line();
   },
-  spikes: ({ c, line, fill }, color) => {
+  spikes: ({ pen, line, fill }, color) => {
     for (const x of [-30, -10, 10]) {
-      poly(c, [
+      poly(pen, [
         [x, 4],
         [x + 8, -30],
         [x + 18, 4],
@@ -1173,8 +1178,8 @@ const FINS = {
       line(4.5);
     }
   },
-  mane: ({ c, line, fill }, color) => {
-    smooth(c, [
+  mane: ({ pen, line, fill }, color) => {
+    smooth(pen, [
       [-20, 4],
       [-10, -34],
       [22, -56],
@@ -1185,63 +1190,63 @@ const FINS = {
     fill(color);
     line(4.5);
   },
-  reeds: ({ c, line, fill, accent }, color) => {
+  reeds: ({ pen, line, fill, accent }, color) => {
     for (const [x, l] of [
       [-20, 36],
       [-4, 50],
       [12, 40],
     ]) {
-      c.beginPath();
-      c.moveTo(x, 4);
-      c.lineTo(x - 4, -l);
+      pen.beginPath();
+      pen.moveTo(x, 4);
+      pen.lineTo(x - 4, -l);
       line(4.5, color);
-      c.beginPath();
-      c.roundRect(x - 9, -l - 12, 10, 20, 5);
+      pen.beginPath();
+      pen.roundRect(x - 9, -l - 12, 10, 20, 5);
       fill(accent);
       line(3);
     }
   },
 };
 
-const bellShape = ({ c, line, fill, pale }, color, y = 0) => {
-  c.beginPath();
-  c.moveTo(-6, y - 14);
-  c.bezierCurveTo(-10, y + 6, -16, y + 12, -21, y + 20);
-  c.quadraticCurveTo(-10, y + 14, -7, y + 22);
-  c.quadraticCurveTo(0, y + 14, 7, y + 22);
-  c.quadraticCurveTo(10, y + 14, 21, y + 20);
-  c.bezierCurveTo(16, y + 12, 10, y + 6, 6, y - 14);
-  c.closePath();
+const bellShape = ({ pen, line, fill, pale }, color, y = 0) => {
+  pen.beginPath();
+  pen.moveTo(-6, y - 14);
+  pen.bezierCurveTo(-10, y + 6, -16, y + 12, -21, y + 20);
+  pen.quadraticCurveTo(-10, y + 14, -7, y + 22);
+  pen.quadraticCurveTo(0, y + 14, 7, y + 22);
+  pen.quadraticCurveTo(10, y + 14, 21, y + 20);
+  pen.bezierCurveTo(16, y + 12, 10, y + 6, 6, y - 14);
+  pen.closePath();
   fill(color);
   line(4.5);
-  oval(c, 0, y + 24, 4.5, 5.5);
+  oval(pen, 0, y + 24, 4.5, 5.5);
   fill(pale);
   line(3);
 };
 
 const THROATS = {
-  bell: d => within(d.c, 6, 2, -0.35, 1, () => bellShape(d, d.accent)),
+  bell: d => within(d.pen, 6, 2, -0.35, 1, () => bellShape(d, d.accent)),
   peal: d => {
     for (const [x, y, k, t] of [
       [-20, 2, 0.62, 0.35],
       [26, 0, 0.62, -0.5],
       [4, 6, 0.95, -0.1],
     ])
-      within(d.c, x, y, t, k, () => bellShape(d, k > 0.8 ? d.accent : mixed(d.accent, '#ffffff', 0.35)));
+      within(d.pen, x, y, t, k, () => bellShape(d, k > 0.8 ? d.accent : mixed(d.accent, '#ffffff', 0.35)));
   },
-  ruff: ({ c, line, fill, pale }) => {
+  ruff: ({ pen, line, fill, pale }) => {
     for (let i = 0; i < 6; i++) {
-      oval(c, -24 + i * 9, Math.sin(i) * 3, 9, 12);
+      oval(pen, -24 + i * 9, Math.sin(i) * 3, 9, 12);
       fill(pale);
       line(3.6);
     }
   },
-  scarf: ({ c, line, fill }, color) => {
-    c.beginPath();
-    c.roundRect(-28, -8, 52, 15, 7);
+  scarf: ({ pen, line, fill }, color) => {
+    pen.beginPath();
+    pen.roundRect(-28, -8, 52, 15, 7);
     fill(color);
     line(4.5);
-    poly(c, [
+    poly(pen, [
       [-22, 4],
       [-32, 36],
       [-16, 34],
@@ -1250,23 +1255,23 @@ const THROATS = {
     fill(color);
     line(4.5);
   },
-  lantern: ({ c, line, fill, ink }, color) => {
-    c.beginPath();
-    c.moveTo(-14, -14);
-    c.lineTo(4, 4);
+  lantern: ({ pen, line, fill, ink }, color) => {
+    pen.beginPath();
+    pen.moveTo(-14, -14);
+    pen.lineTo(4, 4);
     line(3.4);
-    c.beginPath();
-    c.roundRect(-9, 4, 26, 30, 7);
+    pen.beginPath();
+    pen.roundRect(-9, 4, 26, 30, 7);
     fill(color);
     line(4.5);
-    oval(c, 4, 20, 6, 9);
+    oval(pen, 4, 20, 6, 9);
     fill('#fffbe0');
-    c.beginPath();
-    c.roundRect(-11, 0, 30, 8, 3);
+    pen.beginPath();
+    pen.roundRect(-11, 0, 30, 8, 3);
     fill(ink);
   },
-  gem: ({ c, line, fill }, color) => {
-    poly(c, [
+  gem: ({ pen, line, fill }, color) => {
+    poly(pen, [
       [0, -12],
       [11, 0],
       [0, 15],
@@ -1278,20 +1283,20 @@ const THROATS = {
 };
 
 const TOPS = {
-  crest: ({ c, line, fill }, color) => {
+  crest: ({ pen, line, fill }, color) => {
     for (const [x, t, l] of [
       [-8, -0.7, 26],
       [0, -0.25, 34],
       [8, 0.2, 27],
     ])
-      within(c, x, 4, t, 1, () => {
-        oval(c, 0, -l / 2 - 4, 6, l / 2 + 4);
+      within(pen, x, 4, t, 1, () => {
+        oval(pen, 0, -l / 2 - 4, 6, l / 2 + 4);
         fill(color);
         line(4);
       });
   },
-  hood: ({ c, line, fill, accent }, color, r) => {
-    smooth(c, [
+  hood: ({ pen, line, fill, accent }, color, r) => {
+    smooth(pen, [
       [-r * 1.15, 26],
       [-r * 0.95, -8],
       [-12, -48],
@@ -1303,16 +1308,16 @@ const TOPS = {
     ]);
     fill(color);
     line();
-    c.beginPath();
-    c.moveTo(-r * 0.86, 10);
-    c.quadraticCurveTo(0, -14, r * 0.84, 8);
+    pen.beginPath();
+    pen.moveTo(-r * 0.86, 10);
+    pen.quadraticCurveTo(0, -14, r * 0.84, 8);
     line(5, accent);
-    oval(c, 6, -58, 7, 7);
+    oval(pen, 6, -58, 7, 7);
     fill(accent);
     line(3.4);
   },
-  cone: ({ c, line, fill, accent }, color, r) => {
-    smooth(c, [
+  cone: ({ pen, line, fill, accent }, color, r) => {
+    smooth(pen, [
       [-r * 1.2, 26],
       [-r, -6],
       [-16, -62],
@@ -1326,28 +1331,28 @@ const TOPS = {
     line();
     for (const y of [-2, -26, -46]) {
       const k = r * 0.86 * (1 + y / 90);
-      c.beginPath();
-      c.moveTo(-k, y + 8);
-      c.quadraticCurveTo(0, y - 12, k, y + 8);
+      pen.beginPath();
+      pen.moveTo(-k, y + 8);
+      pen.quadraticCurveTo(0, y - 12, k, y + 8);
       line(4.6, accent);
     }
-    within(c, 0, -80, 0, 1, () => {
-      star(c, 0, -6, 13);
+    within(pen, 0, -80, 0, 1, () => {
+      star(pen, 0, -6, 13);
       fill(accent);
       line(3.4);
     });
   },
-  chimney: ({ c, line, fill, pale }, color) => {
+  chimney: ({ pen, line, fill, pale }, color) => {
     for (const [x, y, s] of [
       [2, -66, 11],
       [14, -82, 14],
       [-2, -98, 10],
     ]) {
-      oval(c, x, y, s, s * 0.86);
+      oval(pen, x, y, s, s * 0.86);
       fill(pale);
       line(3.6);
     }
-    poly(c, [
+    poly(pen, [
       [-17, 6],
       [-13, -44],
       [13, -44],
@@ -1355,44 +1360,44 @@ const TOPS = {
     ]);
     fill(color);
     line();
-    c.beginPath();
-    c.roundRect(-19, -53, 38, 13, 4);
+    pen.beginPath();
+    pen.roundRect(-19, -53, 38, 13, 4);
     fill(mixed(color, '#ffffff', 0.2));
     line(4.5);
-    c.beginPath();
-    c.roundRect(-21, 0, 42, 11, 4);
+    pen.beginPath();
+    pen.roundRect(-21, 0, 42, 11, 4);
     fill(mixed(color, '#ffffff', 0.12));
     line(4.5);
   },
-  roofs: ({ c, line, fill, accent, ink }, color) => {
+  roofs: ({ pen, line, fill, accent, ink }, color) => {
     for (const [x, wide, high] of [
       [-26, 26, 26],
       [24, 28, 30],
       [0, 30, 44],
     ]) {
-      c.beginPath();
-      c.rect(x - wide / 2 + 3, -high + 8, wide - 6, high);
+      pen.beginPath();
+      pen.rect(x - wide / 2 + 3, -high + 8, wide - 6, high);
       fill('#f3e3cf');
       line(4);
-      poly(c, [
+      poly(pen, [
         [x - wide / 2 - 3, -high + 10],
         [x, -high - 14],
         [x + wide / 2 + 3, -high + 10],
       ]);
       fill(color);
       line(4);
-      c.beginPath();
-      c.roundRect(x - 4, -high + 15, 8, 10, 2);
+      pen.beginPath();
+      pen.roundRect(x - 4, -high + 15, 8, 10, 2);
       fill(accent);
       line(2.4, ink);
     }
-    c.beginPath();
-    c.rect(5, -76, 9, 20);
+    pen.beginPath();
+    pen.rect(5, -76, 9, 20);
     fill(color);
     line(3.6);
   },
-  flame: ({ c, line, fill }) => {
-    smooth(c, [
+  flame: ({ pen, line, fill }) => {
+    smooth(pen, [
       [-14, 6],
       [-20, -18],
       [-4, -50],
@@ -1403,7 +1408,7 @@ const TOPS = {
     ]);
     fill('#ff9a2e');
     line(4.5);
-    smooth(c, [
+    smooth(pen, [
       [-6, 4],
       [-8, -10],
       [2, -28],
@@ -1412,22 +1417,22 @@ const TOPS = {
     ]);
     fill('#ffe28a');
   },
-  parasol: ({ c, line, fill, pale }, color, r) => {
-    c.beginPath();
-    c.moveTo(0, 10);
-    c.lineTo(0, -44);
+  parasol: ({ pen, line, fill, pale }, color, r) => {
+    pen.beginPath();
+    pen.moveTo(0, 10);
+    pen.lineTo(0, -44);
     line(6);
     const wide = r * 1.75;
-    c.beginPath();
-    c.moveTo(-wide, -30);
-    c.quadraticCurveTo(0, -112, wide, -30);
-    for (let i = 0; i < 4; i++) c.quadraticCurveTo(wide - ((i + 0.5) * wide) / 2, -42, wide - ((i + 1) * wide) / 2, -30);
-    c.closePath();
+    pen.beginPath();
+    pen.moveTo(-wide, -30);
+    pen.quadraticCurveTo(0, -112, wide, -30);
+    for (let i = 0; i < 4; i++) pen.quadraticCurveTo(wide - ((i + 0.5) * wide) / 2, -42, wide - ((i + 1) * wide) / 2, -30);
+    pen.closePath();
     fill(color);
-    c.save();
-    c.clip();
+    pen.save();
+    pen.clip();
     for (const k of [-1, 1]) {
-      smooth(c, [
+      smooth(pen, [
         [k * wide * 0.5, -24],
         [k * wide * 0.12, -76],
         [0, -80],
@@ -1435,17 +1440,17 @@ const TOPS = {
       ]);
       fill(pale);
     }
-    c.restore();
-    c.beginPath();
-    c.moveTo(-wide, -30);
-    c.quadraticCurveTo(0, -112, wide, -30);
-    for (let i = 0; i < 4; i++) c.quadraticCurveTo(wide - ((i + 0.5) * wide) / 2, -42, wide - ((i + 1) * wide) / 2, -30);
-    c.closePath();
+    pen.restore();
+    pen.beginPath();
+    pen.moveTo(-wide, -30);
+    pen.quadraticCurveTo(0, -112, wide, -30);
+    for (let i = 0; i < 4; i++) pen.quadraticCurveTo(wide - ((i + 0.5) * wide) / 2, -42, wide - ((i + 1) * wide) / 2, -30);
+    pen.closePath();
     line(4.5);
   },
-  horns: ({ c, line, fill }, color, r) => {
+  horns: ({ pen, line, fill }, color, r) => {
     for (const k of [-1, 1]) {
-      smooth(c, [
+      smooth(pen, [
         [k * r * 0.35, 6],
         [k * r * 0.95, -10],
         [k * r * 0.9, -44],
@@ -1456,14 +1461,14 @@ const TOPS = {
       line(4);
     }
   },
-  leaves: ({ c, line, fill, ink }, color) => {
+  leaves: ({ pen, line, fill, ink }, color) => {
     for (const [t, k] of [
       [-0.75, 0.85],
       [0.75, 0.85],
       [0, 1.1],
     ])
-      within(c, 0, 6, t, k, () => {
-        smooth(c, [
+      within(pen, 0, 6, t, k, () => {
+        smooth(pen, [
           [0, 0],
           [-15, -26],
           [-6, -58],
@@ -1473,9 +1478,9 @@ const TOPS = {
         ]);
         fill(color);
         line(4.5);
-        c.beginPath();
-        c.moveTo(0, -6);
-        c.lineTo(0, -46);
+        pen.beginPath();
+        pen.moveTo(0, -6);
+        pen.lineTo(0, -46);
         line(2.6, ink);
       });
   },
@@ -1483,38 +1488,38 @@ const TOPS = {
 
 // Grown-ups: a long body under a head that is a fifth of the height.
 const TALL = 1.32;
-const onBody = (c, act) => {
-  c.save();
-  c.scale(1, TALL);
+const onBody = (pen, act) => {
+  pen.save();
+  pen.scale(1, TALL);
   act();
-  c.restore();
+  pen.restore();
 };
 
-const onNeck = (c, act) => {
-  c.save();
-  c.translate(0, -96 * TALL);
-  c.scale(0.76, 0.76);
-  c.translate(0, 98);
+const onNeck = (pen, act) => {
+  pen.save();
+  pen.translate(0, -96 * TALL);
+  pen.scale(0.76, 0.76);
+  pen.translate(0, 98);
   act();
-  c.restore();
+  pen.restore();
 };
 
-function drawPerson(c, look) {
+function drawPerson(pen, look) {
   const { skin, hair, style, coat, legs, extra = 'none' } = look;
   const ink = mixed(coat, '#1c1230', 0.68);
   const line = (w = 4.5, color = ink) => {
-    c.lineWidth = w;
-    c.strokeStyle = color;
-    c.lineJoin = c.lineCap = 'round';
-    c.stroke();
+    pen.lineWidth = w;
+    pen.strokeStyle = color;
+    pen.lineJoin = pen.lineCap = 'round';
+    pen.stroke();
   };
   const fill = color => {
-    c.fillStyle = color;
-    c.fill();
+    pen.fillStyle = color;
+    pen.fill();
   };
   if (style === 'long')
-    onNeck(c, () => {
-      smooth(c, [
+    onNeck(pen, () => {
+      smooth(pen, [
         [-30, -140],
         [-34, -84],
         [-18, -70],
@@ -1525,42 +1530,42 @@ function drawPerson(c, look) {
       fill(hair);
       line();
     });
-  onBody(c, () => {
+  onBody(pen, () => {
     if (extra === 'net') {
-      c.beginPath();
-      c.moveTo(-34, -2);
-      c.lineTo(-46, -150);
+      pen.beginPath();
+      pen.moveTo(-34, -2);
+      pen.lineTo(-46, -150);
       line(8);
-      c.beginPath();
-      c.moveTo(-34, -2);
-      c.lineTo(-46, -150);
+      pen.beginPath();
+      pen.moveTo(-34, -2);
+      pen.lineTo(-46, -150);
       line(4, '#c9a36b');
-      oval(c, -50, -160, 17, 20);
+      oval(pen, -50, -160, 17, 20);
       line(5);
-      c.save();
-      c.clip();
-      c.fillStyle = 'rgba(255,255,255,.55)';
-      c.fillRect(-80, -190, 60, 60);
+      pen.save();
+      pen.clip();
+      pen.fillStyle = 'rgba(255,255,255,.55)';
+      pen.fillRect(-80, -190, 60, 60);
       for (let i = -5; i < 6; i++) {
-        c.beginPath();
-        c.moveTo(-70 + i * 7, -184);
-        c.lineTo(-34 + i * 7, -136);
-        c.moveTo(-34 + i * 7, -184);
-        c.lineTo(-70 + i * 7, -136);
+        pen.beginPath();
+        pen.moveTo(-70 + i * 7, -184);
+        pen.lineTo(-34 + i * 7, -136);
+        pen.moveTo(-34 + i * 7, -184);
+        pen.lineTo(-70 + i * 7, -136);
         line(1.6);
       }
-      c.restore();
+      pen.restore();
     }
     for (const x of [-12, 11]) {
-      c.beginPath();
-      c.roundRect(x - 8, -42, 16, 40, 7);
+      pen.beginPath();
+      pen.roundRect(x - 8, -42, 16, 40, 7);
       fill(legs);
       line();
-      c.beginPath();
-      c.roundRect(x - 8, -9, 21, 10, 5);
+      pen.beginPath();
+      pen.roundRect(x - 8, -9, 21, 10, 5);
       fill(ink);
     }
-    smooth(c, [
+    smooth(pen, [
       [-28, -30],
       [-27, -74],
       [-14, -98],
@@ -1574,17 +1579,17 @@ function drawPerson(c, look) {
       [-26, 0.24],
       [27, -0.24],
     ])
-      within(c, x, -80, t, 1, () => {
-        c.beginPath();
-        c.roundRect(-7, -6, 14, 44, 7);
+      within(pen, x, -80, t, 1, () => {
+        pen.beginPath();
+        pen.roundRect(-7, -6, 14, 44, 7);
         fill(mixed(coat, '#ffffff', 0.1));
         line();
-        oval(c, 0, 40, 6.5, 6.5);
+        oval(pen, 0, 40, 6.5, 6.5);
         fill(skin);
         line(3.4);
       });
     if (extra === 'apron') {
-      smooth(c, [
+      smooth(pen, [
         [-16, -34],
         [-13, -84],
         [15, -84],
@@ -1594,12 +1599,12 @@ function drawPerson(c, look) {
       line(3.6);
     }
     if (extra === 'satchel') {
-      c.beginPath();
-      c.moveTo(-18, -92);
-      c.lineTo(24, -46);
+      pen.beginPath();
+      pen.moveTo(-18, -92);
+      pen.lineTo(24, -46);
       line(8, '#7a4b2c');
-      c.beginPath();
-      c.roundRect(12, -52, 28, 23, 6);
+      pen.beginPath();
+      pen.roundRect(12, -52, 28, 23, 6);
       fill('#a86a3c');
       line();
     }
@@ -1609,44 +1614,44 @@ function drawPerson(c, look) {
         [1, 18],
         [10, 11],
       ]) {
-        c.beginPath();
-        c.roundRect(x - 3, -64 - h, 6, h + 6, 3);
+        pen.beginPath();
+        pen.roundRect(x - 3, -64 - h, 6, h + 6, 3);
         fill('#d9dde6');
         line(3);
       }
     if (extra === 'tools') {
-      c.beginPath();
-      c.roundRect(-18, -64, 38, 15, 4);
+      pen.beginPath();
+      pen.roundRect(-18, -64, 38, 15, 4);
       fill('#8a5a34');
       line(3.6);
     }
   });
-  onNeck(c, () => {
-    oval(c, 2, -122, 27, 28);
+  onNeck(pen, () => {
+    oval(pen, 2, -122, 27, 28);
     fill(skin);
     line();
     for (const x of [-4, 16]) {
-      oval(c, x, -121, 3.4, 4.6);
+      oval(pen, x, -121, 3.4, 4.6);
       fill('#231a38');
     }
-    c.beginPath();
-    c.arc(7, -113, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+    pen.beginPath();
+    pen.arc(7, -113, 7, 0.15 * Math.PI, 0.85 * Math.PI);
     line(3, '#5b2f3a');
     for (const x of [-12, 21]) {
-      oval(c, x, -112, 5, 3.2);
+      oval(pen, x, -112, 5, 3.2);
       fill('rgba(240,90,90,.35)');
     }
     if (style === 'cap') {
-      c.beginPath();
-      c.arc(0, -128, 28, Math.PI, 0);
-      c.lineTo(46, -127);
-      c.lineTo(44, -121);
-      c.lineTo(-28, -121);
-      c.closePath();
+      pen.beginPath();
+      pen.arc(0, -128, 28, Math.PI, 0);
+      pen.lineTo(46, -127);
+      pen.lineTo(44, -121);
+      pen.lineTo(-28, -121);
+      pen.closePath();
       fill(mixed(coat, '#1c1230', 0.25));
       line();
     } else if (style === 'scarf') {
-      smooth(c, [
+      smooth(pen, [
         [-32, -108],
         [-30, -148],
         [4, -160],
@@ -1659,7 +1664,7 @@ function drawPerson(c, look) {
       line();
     } else {
       if (style === 'bun') {
-        oval(c, -14, -158, 13, 12);
+        oval(pen, -14, -158, 13, 12);
         fill(hair);
         line();
       }
@@ -1672,11 +1677,11 @@ function drawPerson(c, look) {
           [14, -150],
           [25, -140],
         ]) {
-          oval(c, x, y, 12, 12);
+          oval(pen, x, y, 12, 12);
           fill(hair);
           line();
         }
-      smooth(c, [
+      smooth(pen, [
         [-30, -110],
         [-30, -144],
         [0, -158],
@@ -1690,10 +1695,10 @@ function drawPerson(c, look) {
       line();
     }
     if (extra === 'hat') {
-      oval(c, 1, -141, 42, 9);
+      oval(pen, 1, -141, 42, 9);
       fill(mixed(coat, '#1c1230', 0.3));
       line();
-      smooth(c, [
+      smooth(pen, [
         [-22, -142],
         [-20, -172],
         [4, -178],
@@ -1702,9 +1707,9 @@ function drawPerson(c, look) {
       ]);
       fill(mixed(coat, '#1c1230', 0.3));
       line();
-      c.beginPath();
-      c.moveTo(-20, -147);
-      c.lineTo(23, -147);
+      pen.beginPath();
+      pen.moveTo(-20, -147);
+      pen.lineTo(23, -147);
       line(6, '#f0b8d8');
     }
   });
@@ -1712,42 +1717,42 @@ function drawPerson(c, look) {
 
 // The player: a mender with a long coat, a satchel and a key on the back. Seen from behind when walking away.
 const MENDER = { skin: '#d9a07a', hair: '#4a3140', style: 'scarf', coat: '#3f63b8', legs: '#39405c', extra: 'satchel' };
-function drawMenderBack(c) {
+function drawMenderBack(pen) {
   const ink = '#1d1c3f';
   const line = (w = 4.5, color = ink) => {
-    c.lineWidth = w;
-    c.strokeStyle = color;
-    c.lineJoin = c.lineCap = 'round';
-    c.stroke();
+    pen.lineWidth = w;
+    pen.strokeStyle = color;
+    pen.lineJoin = pen.lineCap = 'round';
+    pen.stroke();
   };
   const fill = color => {
-    c.fillStyle = color;
-    c.fill();
+    pen.fillStyle = color;
+    pen.fill();
   };
-  onBody(c, () => {
+  onBody(pen, () => {
     for (const x of [-12, 11]) {
-      c.beginPath();
-      c.roundRect(x - 8, -42, 16, 40, 7);
+      pen.beginPath();
+      pen.roundRect(x - 8, -42, 16, 40, 7);
       fill(MENDER.legs);
       line();
-      c.beginPath();
-      c.roundRect(x - 9, -9, 18, 10, 5);
+      pen.beginPath();
+      pen.roundRect(x - 9, -9, 18, 10, 5);
       fill(ink);
     }
     for (const [x, t] of [
       [-26, 0.24],
       [27, -0.24],
     ])
-      within(c, x, -80, t, 1, () => {
-        c.beginPath();
-        c.roundRect(-7, -6, 14, 44, 7);
+      within(pen, x, -80, t, 1, () => {
+        pen.beginPath();
+        pen.roundRect(-7, -6, 14, 44, 7);
         fill('#5273c4');
         line();
-        oval(c, 0, 40, 6.5, 6.5);
+        oval(pen, 0, 40, 6.5, 6.5);
         fill(MENDER.skin);
         line(3.4);
       });
-    smooth(c, [
+    smooth(pen, [
       [-28, -28],
       [-27, -74],
       [-14, -98],
@@ -1761,21 +1766,21 @@ function drawMenderBack(c) {
       [10, ink],
       [5, '#ffd36e'],
     ]) {
-      c.beginPath();
-      c.moveTo(1, -78);
-      c.lineTo(1, -50);
+      pen.beginPath();
+      pen.moveTo(1, -78);
+      pen.lineTo(1, -50);
       line(w, color);
       for (const s of [-1, 1]) {
-        oval(c, 1 + s * 11, -78, 9, 6.5);
+        oval(pen, 1 + s * 11, -78, 9, 6.5);
         line(w, color);
       }
     }
   });
-  onNeck(c, () => {
-    oval(c, 0, -122, 28, 28);
+  onNeck(pen, () => {
+    oval(pen, 0, -122, 28, 28);
     fill(MENDER.hair);
     line();
-    smooth(c, [
+    smooth(pen, [
       [-32, -112],
       [-30, -148],
       [0, -158],
@@ -1793,9 +1798,9 @@ const _pictures = new Map();
 function paper(key, act, size = 512) {
   if (_pictures.has(key)) return _pictures.get(key);
   const fresh = () => {
-    const c = document.createElement('canvas').getContext('2d');
-    c.canvas.width = c.canvas.height = size;
-    return c;
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.canvas.width = pen.canvas.height = size;
+    return pen;
   };
   const flat = fresh();
   const edge = fresh();
@@ -1830,11 +1835,11 @@ function paper(key, act, size = 512) {
 
 const portrait = (content, id, shut = false) => {
   const { look } = find(content, 'creatures', id);
-  return paper(`${id} ${shut} ${JSON.stringify(look)}`, c => drawCreature(c, look, { shut }));
+  return paper(`${id} ${shut} ${JSON.stringify(look)}`, pen => drawCreature(pen, look, { shut }));
 };
 
-const personPicture = (content, id) => paper(id, c => drawPerson(c, find(content, 'people', id).look));
-const menderPicture = back => paper(`mender ${back}`, c => (back ? drawMenderBack(c) : drawPerson(c, MENDER)));
+const personPicture = (content, id) => paper(id, pen => drawPerson(pen, find(content, 'people', id).look));
+const menderPicture = back => paper(`mender ${back}`, pen => (back ? drawMenderBack(pen) : drawPerson(pen, MENDER)));
 
 // The six hours: a shape for each as well as a colour, for the page and for signs in the world.
 const HOURS = {

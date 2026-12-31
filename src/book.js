@@ -60,11 +60,11 @@ const note_ = (text, bad = false) => {
 // ---- Journal: the task, and every creature met. More is written down the better you know it.
 function journalPage() {
   const all = [...world.content.creatures.values()];
-  const known = all.filter(({ id }) => g.journal[id]);
+  const known = all.filter(({ id }) => game.journal[id]);
   const out = [];
   if (book.page) {
     const one = find(world.content, 'creatures', book.page);
-    const seen = g.journal[book.page];
+    const seen = game.journal[book.page];
     const trait = one.trait && find(world.content, 'traits', one.trait);
     const gift_ = one.gift && find(world.content, 'gifts', one.gift);
     const likes = one.likes.map(like => say(`like_${like.when}`, { type: like.type ? typeWord(like.type.split(':')[1]) : '' }));
@@ -95,7 +95,7 @@ function journalPage() {
       ),
     ];
   }
-  for (const one of goals(world.content, g))
+  for (const one of goals(world.content, game))
     out.push(
       make('div', { class: 'task' }, make('h3', { textContent: inWords(one.name) }), para(one.done ? say('taskDone') : inWords(one.text))),
     );
@@ -115,7 +115,7 @@ function journalPage() {
           make('b', { textContent: inWords(one.name) }),
           make('span', {}, ...typesOf(one.id).map(type => icon(type, 20, true))),
           make('small', {
-            textContent: g.journal[one.id].joined || [...g.team, ...g.store].some(o => o.id === one.id) ? say('withYou') : '',
+            textContent: game.journal[one.id].joined || [...game.team, ...game.store].some(o => o.id === one.id) ? say('withYou') : '',
           }),
         );
         return b;
@@ -132,23 +132,23 @@ function journalPage() {
 
 // ---- Team
 function teamPage() {
-  const one = [...g.team, ...g.store].find(o => o.uid === book.uid);
+  const one = [...game.team, ...game.store].find(o => o.uid === book.uid);
   if (one) return creaturePage(one);
-  const card = (o, more) =>
+  const card = (owned, more) =>
     make(
       'div',
       { class: 'member' },
-      picture(portrait(world.content, o.id), 80),
+      picture(portrait(world.content, owned.id), 80),
       make(
         'div',
         {},
-        make('b', { textContent: called(o) }),
-        make('span', { textContent: ` ${say('level', { n: o.level })} ` }),
-        ...typesOf(o.id).map(type => icon(type, 20, true)),
+        make('b', { textContent: called(owned) }),
+        make('span', { textContent: ` ${say('level', { n: owned.level })} ` }),
+        ...typesOf(owned.id).map(type => icon(type, 20, true)),
         make('br'),
         make('small', {
           class: 'dim',
-          textContent: o.level < LEVEL_CAP ? say('xpOf', { n: o.xp, max: needed(o.level) }) : say('fullLevel'),
+          textContent: owned.level < LEVEL_CAP ? say('xpOf', { n: owned.xp, max: needed(owned.level) }) : say('fullLevel'),
         }),
       ),
       make(
@@ -157,11 +157,11 @@ function teamPage() {
         act_(
           say('look'),
           () => {
-            book.uid = o.uid;
+            book.uid = owned.uid;
             drawBook();
             aimLayer();
           },
-          { label: `${say('look')}: ${called(o)}` },
+          { label: `${say('look')}: ${called(owned)}` },
         ),
         ...more,
       ),
@@ -170,7 +170,7 @@ function teamPage() {
     act_(
       text,
       () => {
-        place(g, o.uid, to);
+        place(game, o.uid, to);
         keep();
         drawBook();
       },
@@ -178,19 +178,19 @@ function teamPage() {
     );
   return [
     para(say('teamSays'), 'dim'),
-    ...g.team.map((o, i) =>
-      card(o, [i ? move_(o, i - 1, say('earlier')) : null, g.team.length > 1 ? move_(o, null, say('toStore')) : null]),
+    ...game.team.map((o, i) =>
+      card(o, [i ? move_(o, i - 1, say('earlier')) : null, game.team.length > 1 ? move_(o, null, say('toStore')) : null]),
     ),
-    g.store.length ? head_(say('store')) : null,
-    ...g.store.map(o =>
-      card(o, [move_(o, g.team.length < TEAM ? g.team.length : TEAM - 1, g.team.length < TEAM ? say('toTeam') : say('swapLast'))]),
+    game.store.length ? head_(say('store')) : null,
+    ...game.store.map(o =>
+      card(o, [move_(o, game.team.length < TEAM ? game.team.length : TEAM - 1, game.team.length < TEAM ? say('toTeam') : say('swapLast'))]),
     ),
-    g.asleep.length
-      ? para(say('asleepOf', { n: g.asleep.length, what: listed([...new Set(g.asleep.map(o => o.id.split(':')[0]))], LANG) }), 'dim')
+    game.asleep.length
+      ? para(say('asleepOf', { n: game.asleep.length, what: listed([...new Set(game.asleep.map(o => o.id.split(':')[0]))], LANG) }), 'dim')
       : null,
     head_(say('giftsWord')),
     para(
-      Object.entries(g.gifts)
+      Object.entries(game.gifts)
         .filter(([id, n]) => n > 0 && find(world.content, 'gifts', id))
         .map(([id, n]) => `${nameOf('gifts', id)} × ${n}`)
         .join(' · ') || say('noGifts'),
@@ -204,7 +204,7 @@ function creaturePage(one) {
   const id = match ? last.id : one.id;
   const level = match ? MATCH_LEVEL : one.level;
   const list_ = match ? last.moves : one.moves;
-  const f = fighterOf(world.content, match ? last : one);
+  const fighter = fighterOf(world.content, match ? last : one);
   const open_ = TRAINS_AT.filter(at => one.level >= at).length;
   const name_ = make('input', { value: one.nick, maxLength: 12, label: say('nickname'), placeholder: nameOf('creatures', one.id) });
   const known = learnable(world.content, id, level);
@@ -231,7 +231,7 @@ function creaturePage(one) {
         {},
         make('h2', { textContent: called(one) }),
         make('p', {}, ...typesOf(id).map(typeTag)),
-        para(say('statsAre', { hp: f.max, might: f.might, guard: f.guard, speed: f.speed })),
+        para(say('statsAre', { hp: fighter.max, might: fighter.might, guard: fighter.guard, speed: fighter.speed })),
         make('label', {}, `${say('nickname')} `, name_),
       ),
     ),
@@ -263,7 +263,7 @@ function creaturePage(one) {
         const move = find(world.content, 'moves', id_);
         const type = move.type.split(':')[1];
         const on = list_.includes(id_);
-        const b = act_(
+        const button = act_(
           '',
           () => {
             if (match) one.match = [...list_];
@@ -275,14 +275,14 @@ function creaturePage(one) {
           },
           { pressed: on },
         );
-        b.append(
+        button.append(
           make('span', { class: 'name' }, icon(type), inWords(move.name)),
           make('span', {
             class: 'small',
             textContent: sentences([say('costs', { n: move.breath }), moveText({ ...move, power: move.power ?? 0 })], LANG),
           }),
         );
-        return b;
+        return button;
       }),
     ),
     head_(say('training')),
@@ -373,14 +373,14 @@ function packsPage() {
   paste.oninput = () => {
     book.draft = paste.value;
   };
-  const row = (p, i) => {
-    const off = world.off.includes(p.id);
-    const mine = i > 0 && p.id;
-    const asleep = sleepers(g, p.id);
-    const needs = world.packs.filter(q => q !== p && q.pack?.requires?.[p.id] && i > 0 && q.state === 'on').map(q => packName(q.id));
+  const row = (pack, i) => {
+    const off = world.off.includes(pack.id);
+    const mine = i > 0 && pack.id;
+    const asleep = sleepers(game, pack.id);
+    const needs = world.packs.filter(q => q !== pack && q.pack?.requires?.[pack.id] && i > 0 && q.state === 'on').map(q => packName(q.id));
     const sure = (kind, act) => () => {
-      if (book.dropping !== `${kind} ${p.id}` && (asleep || needs.length || kind === 'drop')) {
-        book.dropping = `${kind} ${p.id}`;
+      if (book.dropping !== `${kind} ${pack.id}` && (asleep || needs.length || kind === 'drop')) {
+        book.dropping = `${kind} ${pack.id}`;
         note_(
           sentences(
             [
@@ -409,11 +409,14 @@ function packsPage() {
       make(
         'div',
         {},
-        make('b', { textContent: Object.keys(p.name).length ? inWords(p.name) : p.id || say('packFile') }),
-        make('span', { class: 'dim', textContent: ` ${p.id} ${p.version} · ${say(`pack_${p.state}`)} · ${say(`affects_${p.affects}`)}` }),
-        p.pack?.about ? para(inWords(p.pack.about)) : null,
-        ...p.errors.slice(0, 5).map(e => para(problem(e), 'bad')),
-        ...p.warnings.slice(0, 3).map(e => para(problem(e), 'dim')),
+        make('b', { textContent: Object.keys(pack.name).length ? inWords(pack.name) : pack.id || say('packFile') }),
+        make('span', {
+          class: 'dim',
+          textContent: ` ${pack.id} ${pack.version} · ${say(`pack_${pack.state}`)} · ${say(`affects_${pack.affects}`)}`,
+        }),
+        pack.pack?.about ? para(inWords(pack.pack.about)) : null,
+        ...pack.errors.slice(0, 5).map(e => para(problem(e), 'bad')),
+        ...pack.warnings.slice(0, 3).map(e => para(problem(e), 'dim')),
       ),
       i === 0
         ? null
@@ -427,16 +430,16 @@ function packsPage() {
                     ? () =>
                         changePacks(
                           world.files,
-                          world.off.filter(id => id !== p.id),
-                          say('packOn', { name: packName(p.id) }),
+                          world.off.filter(id => id !== pack.id),
+                          say('packOn', { name: packName(pack.id) }),
                         )
-                    : sure('off', () => changePacks(world.files, [...world.off, p.id], say('packOff', { name: packName(p.id) }))),
-                  { label: `${say(off ? 'switchOn' : 'switchOff')}: ${packName(p.id)}` },
+                    : sure('off', () => changePacks(world.files, [...world.off, pack.id], say('packOff', { name: packName(pack.id) }))),
+                  { label: `${say(off ? 'switchOn' : 'switchOff')}: ${packName(pack.id)}` },
                 )
               : null,
             i > 1
               ? act_(say('earlier'), () => changePacks(swap(), world.off, say('packMoved')), {
-                  label: `${say('earlier')}: ${packName(p.id)}`,
+                  label: `${say('earlier')}: ${packName(pack.id)}`,
                 })
               : null,
             act_(
@@ -444,11 +447,11 @@ function packsPage() {
               sure('drop', () =>
                 changePacks(
                   world.files.filter((_, n) => n !== at),
-                  world.off.filter(id => id !== p.id),
-                  say('packGone', { name: packName(p.id) }),
+                  world.off.filter(id => id !== pack.id),
+                  say('packGone', { name: packName(pack.id) }),
                 ),
               ),
-              { label: `${say('remove')}: ${packName(p.id)}` },
+              { label: `${say('remove')}: ${packName(pack.id)}` },
             ),
           ),
     );
@@ -482,7 +485,7 @@ function packsPage() {
 
 // ---- Team codes, shadow matches and two at one computer
 function codesPage() {
-  const code = encodeTeam(world.content, world.packs, g.team);
+  const code = encodeTeam(world.content, world.packs, game.team);
   const mine = make('textarea', { value: code, readOnly: true, rows: 2, label: say('yourCode'), spellcheck: false });
   const theirs = make('textarea', { value: book.code, rows: 2, label: say('theirCode'), placeholder: say('theirCode'), spellcheck: false });
   mine.onfocus = () => mine.select();
@@ -549,7 +552,7 @@ function codesPage() {
       'div',
       { class: 'row' },
       act_(say('hotseatOwn'), () => {
-        book.other = g.team.map(one => forMatch(world.content, one));
+        book.other = game.team.map(one => forMatch(world.content, one));
         friendly('hotseat');
       }),
     ),
@@ -558,7 +561,7 @@ function codesPage() {
 }
 
 function friendly(kind) {
-  const mine = g.team.map(one => forMatch(world.content, one));
+  const mine = game.team.map(one => forMatch(world.content, one));
   const other = book.other;
   const fight = (a, b) => {
     const made = beginMatch({ teams: [a, b].map(team => team.map(one => fighterOf(world.content, one))), seed: roll(2 ** 32) });
@@ -592,6 +595,6 @@ function friendly(kind) {
 }
 
 const placesPage = () => {
-  const near = nearby(world.content, g);
+  const near = nearby(world.content, game);
   return [para(say('placesSay'), 'dim'), make('div', { class: 'list' }, ...near.map(t => act_(whereIs(t), () => goTo(t))))];
 };
