@@ -64,3 +64,36 @@ test('a forged code gets no further than the rules allow', () => {
   assert.equal(reading(b => b.slice(0, at + 4)), 'codeIllegal'); assert.equal(read(forged(() => {})).team.length, 3);
 });
 test('nothing a stranger types breaks it', () => { let seed = 3; const next = n => (seed = Math.imul(seed ^ 0x9e3779b9, 1664525) + 1013904223 >>> 0) % n; for (let i = 0; i < 3000; i++) { const r = read(forged(b => { for (let k = 0; k < 3; k++) b[next(b.length)] = next(256); })); assert.ok(r.team || r.error.key); } });
+
+// ---- To the letter
+test('moves are listed by level, whoever could learn them, each once', () => {
+  const c = { ...content, creatures: new Map([['a:big', { moves: [[9, 'h'], [1, 'a'], [4, 'd']] }], ['a:small', { grows: { to: 'a:big', level: 6 }, moves: [[6, 'f'], [2, 'b'], [1, 'a']] }]]) }; assert.deepEqual(learnable(c, 'a:big', 8), ['a', 'b', 'd', 'f']); assert.deepEqual(latest(c, 'a:big', 9), ['b', 'd', 'f', 'h']);
+  const one = { id: 'a:small', level: 5, xp: 0, moves: ['a'] }; assert.deepEqual(gain(c, one, 200), { levels: 1, learned: ['f', 'd'], grew: 'a:big' }); assert.deepEqual(one, { id: 'a:big', level: 6, xp: 0, moves: ['a', 'f', 'd'] });
+});
+test('a fighter, field by field', () => {
+  const f = fighterOf(content, { id: 'base:hushwick', level: 20, moves: ['base:hush_now', 'base:lullaby', 'base:soft_snore'], training: ['might', 'guard', 'guard'] }), from = id => content.moves.get(`base:${id}`), { stats, trait } = content.creatures.get('base:hushwick');
+  assert.deepEqual(f.moves, ['hush_now', 'lullaby', 'soft_snore'].map(id => ({ id: `base:${id}`, type: from(id).type.slice(5), power: from(id).power ?? 0, breath: from(id).breath, priority: from(id).priority ?? 0, effects: from(id).effects }))); assert.ok(f.moves.some(m => m.power) && f.moves.some(m => !m.power));
+  assert.deepEqual([f.might, f.guard, f.speed, f.types, f.trait.id, f.trait.effects], [stats.might + 4, stats.guard + 8, stats.speed, ['hush'], trait, content.traits.get(trait).effects]);
+  const quick = [...content.moves].find(([, m]) => m.priority)[0]; assert.equal(fighterOf(content, { id: 'base:hushwick', level: 5, moves: [quick], training: [] }).moves[0].priority, 1);
+});
+test('a match team, field by field', () => {
+  const all = learnable(content, 'base:brockiln', 20), m = forMatch(content, { ...own('kilnip'), training: ['hp', 'hp', 'hp', 'speed'], nick: 'Pip' }); assert.deepEqual(m, { id: 'base:brockiln', level: 20, moves: ['base:pot_knock', 'base:glaze_over', 'base:drip_tap', 'base:brick_toss'], training: ['hp', 'hp', 'hp'], nick: 'Pip' });
+  assert.deepEqual(forMatch(content, { ...own('kilnip'), moves: ['base:pot_knock'] }).moves, ['base:pot_knock', ...all.slice(-4).reverse().slice(0, 3)]); assert.deepEqual(forMatch(content, { ...own('kilnip'), match: ['base:pot_knock', 'base:nothing'] }).moves, ['base:pot_knock']);
+});
+test('codes stay readable: these were made earlier', () => {
+  const both = loadPacks([baseText, marsh]), bird = { ...newOwned(both.content, 2, 'moonmarsh:bitternight', 5), nick: 'Ö?>' }, list = [bird, ...team()], code = coded(list, both.content, both.packs); assert.deepEqual(code.slice(0, 4), 'HL1.'); assert.deepEqual(read(code, both.content, both.packs).team.map(o => o.id), ['moonmarsh:bitternight', 'base:brockiln', 'base:fontlever', 'base:vigilowl']);
+  const small = { format: 1, id: 'zed', version: '3.12.0', name: { en: 'Z' }, authors: ['A'], license: 'CC0-1.0', requires: { base: '>=1.0.0' }, creatures: [{ ...content.creatures.get('base:vigilowl'), id: 'zed:owl', num: 127, moves: [[1, 'base:hush_now'], [1, 'zed:hum']] }], moves: [{ ...content.moves.get('base:hush_now'), id: 'zed:hum', num: 300 }] }, z = loadPacks([baseText, JSON.stringify(small)]); assert.deepEqual(z.packs[1].errors, []);
+  const zed = coded([{ ...newOwned(z.content, 1, 'zed:owl', 20), training: ['speed'], nick: 'Zo' }], z.content, z.packs), bytes = [...atob(zed.slice(4).replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)), text = word => [word.length, ...new TextEncoder().encode(word)], four = n => [24, 16, 8, 0].map(by => n >>> by & 255), hash = i => four(z.packs[i].hash), hush = content.moves.get('base:hush_now').num;
+  assert.deepEqual(bytes.slice(0, -4), [1, 1, 20, 2, ...text('base'), 1, 0, ...hash(0), ...text('zed'), 3, 12, ...hash(1), 1, 1, 127, 0, 2, 0, hush, 1, 172, 2, 1, 3, ...text('Zo')]); assert.deepEqual(bytes.slice(-4), four(crc32(bytes.slice(0, -4)))); assert.deepEqual(read(zed, z.content, z.packs).team, [{ id: 'zed:owl', level: 20, moves: ['base:hush_now', 'zed:hum'], training: ['speed'], nick: 'Zo' }]);
+  assert.deepEqual(read(zed).error.gaps, { id: 'zed', version: '3.12' });
+});
+test('every code can be pasted anywhere, and only a whole one is taken', () => {
+  for (let n = 0; n < 120; n++) { const list = team(); list[0].nick = String.fromCodePoint(0x4e00 + n * 37, 0xff + n, 63 + n % 60).slice(n % 3); const code = coded(list); assert.match(code, /^HL1\.[\w-]+$/); assert.equal(read(code).team?.[0].nick, forMatch(content, list[0]).nick === cleanNick(list[0].nick) ? cleanNick(list[0].nick) : ''); }
+  const code = coded(); for (const text of [`x${code}`, `XX1.${code.slice(4)}`, code.replace('.', '!'), `${code}!`, code.replace('HL1.', 'HL1.!')]) assert.equal(read(text).error.key, 'codeCut', text.slice(0, 9)); assert.deepEqual(read('hello').error, { key: 'codeCut', gaps: {} }); assert.equal(read('xHL2.abc').error.key, 'codeCut');
+});
+
+test('a forged code: which creature is wrong, and how many moves are right', () => {
+  const at = HEAD + 1, which = change => read(forged(change)).error; assert.deepEqual(which(b => { b[at + 1] = 99; }), { key: 'codeIllegal', gaps: { n: 1 } }); const one = b => at + 4 + 2 * b[at + 3] + 2; assert.deepEqual(which(b => { b[one(b) + 1] = 99; }), { key: 'codeIllegal', gaps: { n: 2 } });
+  assert.equal(reading(b => { b.splice(at + 4, 2 * b[at + 3]); b[at + 3] = 0; }), 'codeIllegal', 'no moves at all'); assert.equal(reading(b => { b.splice(at + 4, 6); b[at + 3] = 1; }), undefined, 'one is enough');
+  const five = learnable(content, 'base:brockiln', 20).slice(0, 5).map(m => content.moves.get(m).num); assert.equal(reading(b => { b.splice(at + 4, 8, ...five.flatMap(n => [0, n])); b[at + 3] = 5; }), 'codeIllegal', 'five are too many'); assert.equal(reading(b => { b.splice(at + 4, 8, ...five.slice(1).flatMap(n => [0, n])); }), undefined);
+});

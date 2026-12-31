@@ -4,6 +4,7 @@ import { FIRST, HOME, REST_TIME, advance, answer, arrive, campOf, challenge, goa
 import { play } from '../src/battle.js';
 import { loadPacks } from '../src/packs.js';
 import { decide, view } from '../src/minds.js';
+import { latest } from '../src/team.js';
 import { dice } from '../testlib/balance.js';
 import { base, baseText, marshText } from '../testlib/base.js';
 
@@ -121,4 +122,82 @@ test('junk is not a saved game, and damage is repaired', () => {
   const g = newGame(content), worse = { ...structuredClone(g), team: [{ ...g.team[0], xp: 1e9, training: ['magic', 'hp'], nick: 7, match: 7, moves: 7 }, g.team[0]], store: Array.from({ length: 2 }, (_, i) => ({ ...g.team[0], uid: 5 + i })), gifts: { a: -1, b: 2 }, journal: { a: null, b: { met: 'x' }, c: { met: 1, trust: 90, joined: 0 } }, quests: { a: null, b: { at: 3 }, 'base:one_notch': { at: 999 } }, flags: ['ok', 7], taken: 'x', time: -4, resting: { a: 1e9, b: 'x', c: 3 }, x: 0, y: 0 }, m = mend(content, worse);
   assert.deepEqual([m.team.length, m.team[0].xp, m.team[0].training, m.team[0].nick, m.team[0].match], [1, 0, ['hp'], '', null]); assert.ok(m.team[0].moves.length); assert.deepEqual([m.gifts, m.flags, m.taken, m.time, m.resting, m.uid], [{ b: 2 }, ['ok'], [], 0, { c: 3 }, 6]); assert.equal(m.journal.c.trust, 50); assert.equal(m.journal.b, undefined); assert.deepEqual(Object.keys(m.quests), ['b']); assert.deepEqual({ x: m.x, y: m.y }, campOf(valley));
   assert.deepEqual(mend(content, { ...g, gifts: [1], journal: null, quests: 7 }).gifts, {}); assert.deepEqual({ ...mend(content, { ...g, x: 'a' }) }.x, campOf(valley).x); assert.equal(mend(content, { ...g, quests: { 'base:one_notch': { at: 5, goal: 0, seen: 5 } } }).quests['base:one_notch'].goal, null); const many = mend(content, { ...g, team: Array.from({ length: 6 }, (_, i) => ({ ...g.team[0], uid: i + 1 })) }); assert.deepEqual([many.team.length, many.store.length], [4, 2]);
+});
+
+// ---- To the letter, on a small map
+const YARD = { id: 'my:yard', name: en('Yard'), sky: ['#112233', '#445566'], level: [2, 4], ground: { grass: '#00ff00', path: '#111111' }, legend: { '.': 'grass', '#': 'trees', C: 'camp', s: 'sign', k: 'clock', j: 'base:juno', b: 'base:brindew', g: 'base:honey_crumb' }, map: ['..#..', '.C.sk', '.#...', 'jbg..'], signs: [en('S')], link: { from: HOME, side: 'north' }, changes: [{ if: 'my:x', mist: 0.5, ground: { grass: '#ffffff' } }, { if: '!my:y', sky: ['#000000', '#000000'] }] };
+const EAST = { ...YARD, id: 'my:east', link: { from: HOME, side: 'east' } }, yards = (steps = [{ rest: true }], more = {}) => own(steps, { areas: [YARD, EAST], ...more }), inYard = (c, x, y) => Object.assign(newGame(c), { area: 'my:yard', x, y });
+test('a new game, field by field', () => {
+  const g = newGame(content), camp = campOf(valley); assert.deepEqual({ ...g, team: g.team.map(o => [o.uid, o.id, o.level]) }, { v: 1, area: HOME, x: camp.x, y: camp.y + 1, team: [[1, FIRST, 5]], store: [], asleep: [], gifts: {}, journal: { [FIRST]: { met: 2, trust: 0, joined: 0 } }, flags: [], quests: {}, taken: [], resting: {}, won: [], uid: 1, time: 0 });
+});
+test('walking: a little room on every side, and the edge of the map', () => {
+  const c = yards(), go = (x, y, dx, dy) => { const g = inYard(c, x, y), out = walk(c, g, dx, dy); return [Number(g.x.toFixed(2)), Number(g.y.toFixed(2)), out]; };
+  assert.deepEqual(go(1, 0, 0.2, 0), [1.2, 0, null]); assert.deepEqual(go(1, 0, 0.3, 0), [1, 0, null], 'trees to the right'); assert.deepEqual(go(3, 0, -0.3, 0), [3, 0, null], 'trees to the left'); assert.deepEqual(go(3, 0, -0.2, 0), [2.8, 0, null]);
+  assert.deepEqual(go(1, 1, 0, 0.3), [1, 1, null], 'trees below'); assert.deepEqual(go(1, 1, 0, 0.2), [1, 1.2, null]); assert.deepEqual(go(1, 3, 0, -0.3), [1, 3, null], 'trees above'); assert.deepEqual(go(2, 1, 0, -0.3), [2, 1, null], 'trees above'); assert.deepEqual(go(2, 1, 0, -0.2), [2, 0.8, null]);
+  assert.deepEqual(go(0, 0, -0.1, 0), [0, 0, 'west']); assert.deepEqual(go(0, 0, 0, -0.1), [0, 0, 'north']); assert.deepEqual(go(4, 3, 0.1, 0), [4, 3, 'east']); assert.deepEqual(go(4, 3, 0, 0.1), [4, 3, 'south']); assert.deepEqual(go(0, 0, 0, 0), [0, 0, null]); assert.deepEqual(go(4, 3, 0, 0), [4, 3, null]);
+  assert.deepEqual(go(0, 1, 0, 0.1), [0, 1.1, null], 'along an edge is not off it'); assert.deepEqual(go(3, 3, 0.1, 0), [3.1, 3, null]); assert.deepEqual(go(0.05, 0, -0.04, 0)[2], null);
+});
+test('the way there, step by step', () => {
+  const area = yards().areas.get('my:yard'), way = (x, y, a, b) => route(area, { x, y }, { x: a, y: b })?.map(p => [p.x, p.y]); assert.deepEqual(way(1, 1, 3, 2), [[2, 1], [2, 2], [3, 2]]); assert.deepEqual(way(3.2, 1.6, 4, 3), [[3, 3], [4, 3]]); assert.deepEqual(way(1, 1, 2, 0), [[1, 0]], 'beside the trees'); assert.deepEqual(way(0, 0, 0, 0), []);
+  const cut = { ...area, map: ['.#.'] }; assert.equal(route(cut, { x: 0, y: 0 }, { x: 2, y: 0 }), null);
+});
+test('what is about, and when it is not', () => {
+  const c = yards(), g = inYard(c, 1, 1), all = things(c, g); assert.deepEqual(all.map(t => [t.kind, t.id, t.x, t.y, t.key]), [['camp', 'camp', 1, 1, 'my:yard 1,1'], ['sign', 'sign', 3, 1, 'my:yard 3,1'], ['clock', 'clock', 4, 1, 'my:yard 4,1'], ['people', 'base:juno', 0, 3, 'my:yard 0,3'], ['creatures', 'base:brindew', 1, 3, 'my:yard 1,3'], ['gifts', 'base:honey_crumb', 2, 3, 'my:yard 2,3']]);
+  g.taken.push('my:yard 2,3'); g.resting['my:yard 1,3'] = 5; assert.equal(things(c, g).length, 4); g.time = 5; assert.equal(things(c, g).length, 5);
+  assert.equal(inReach(c, Object.assign(g, { x: 3, y: 2.5 })).kind, 'sign', 'just within reach'); assert.equal(inReach(c, Object.assign(g, { x: 3, y: 2.51 })), null); assert.equal(nearby(c, g)[0].far, 1.5099999999999998);
+});
+test('ways out, and where you come in', () => {
+  const c = yards(); assert.deepEqual(['north', 'east', 'south', 'west'].map(side => ways(c, HOME, side)), [['my:yard'], ['my:east'], [], []]); assert.deepEqual(['north', 'east', 'south', 'west'].map(side => ways(c, 'my:east', side)), [[], [], [], [HOME]]);
+  const by = side => { const g = newGame(c); arrive(c, g, 'my:yard', side); return [g.area, g.x, g.y]; }; assert.deepEqual([null, 'north', 'south', 'east', 'west'].map(by), [['my:yard', 1, 1], ['my:yard', 2, 3], ['my:yard', 3, 0], ['my:yard', 0, 2], ['my:yard', 4, 2]]);
+});
+test('how an area looks, before and after', () => {
+  const c = yards(), g = inYard(c, 1, 1); assert.deepEqual(mood(c, g), { sky: ['#000000', '#000000'], mist: 0, ground: { grass: '#00ff00', path: '#111111' } }); g.flags.push('my:x', 'my:y'); assert.deepEqual(mood(c, g), { sky: ['#112233', '#445566'], mist: 0.5, ground: { grass: '#ffffff', path: '#111111' } });
+});
+test('a quest told step by step', () => {
+  const steps = [{ until: { when: 'enter_area', area: 'my:yard' } }, { goal: en('g1') }, { say: en('one') }, { say: en('two'), by: 'base:juno' }, { give: { gift: 'base:honey_crumb', count: 3 } }, { until: { when: 'talked', person: 'base:juno' } }, { ask: { text: en('?'), options: [{ text: en('a'), set: 'my:a' }, { text: en('b'), set: 'my:b' }] } }, { goal: en('g2') }, { fight: 'base:corin_dawn' }, { say: en('end') }], c = yards(steps), g = newGame(c), mine_ = show => show.filter(s => s.quest === 'my:q' || (s.quest === undefined && !['base:x'].includes(s.by)));
+  advance(c, g); assert.equal(g.quests['my:q'], undefined); assert.ok(goals(c, g).every(one => one.quest !== 'my:q')); g.flags.push('my:go'); assert.deepEqual(advance(c, g), [{ do: 'quest', quest: 'my:q' }]); assert.deepEqual(g.quests['my:q'], { at: 0, goal: null, seen: null }); assert.ok(goals(c, g).every(one => one.quest !== 'my:q')); g.area = 'my:yard';
+  assert.deepEqual(advance(c, g), [{ do: 'say', by: null, text: en('one') }, { do: 'say', by: 'base:juno', text: en('two') }, { do: 'give', gift: 'base:honey_crumb', count: 3 }]); assert.deepEqual(goals(c, g).find(one => one.quest === 'my:q'), { quest: 'my:q', name: en('Q'), text: en('g1'), done: false }); assert.equal(g.gifts['base:honey_crumb'], 3);
+  assert.deepEqual(mine_(talk(c, g, 'base:juno')), [{ do: 'ask', quest: 'my:q', by: null, text: en('?'), options: [en('a'), en('b')] }]); assert.equal(g.quests['my:q'].seen, 6); assert.deepEqual(answer(c, g, 'my:q', 0), [{ do: 'fight', rival: 'base:corin_dawn' }]); assert.deepEqual([g.flags.includes('my:a'), g.flags.includes('my:b'), g.quests['my:q'].at], [true, false, 8]);
+  assert.deepEqual(advance(c, g), []); g.won.push('base:corin_dawn'); assert.deepEqual(advance(c, g), [{ do: 'say', by: null, text: en('end') }, { do: 'done', quest: 'my:q' }]); assert.deepEqual(advance(c, g), []); assert.equal(goals(c, g).find(one => one.quest === 'my:q').done, true);
+});
+test('waits: by the best of the team, and by how many have joined', () => {
+  const c = yards([{ until: { when: 'level', level: 9 } }, { until: { when: 'recruited_any', count: 3 } }, { say: en('yes') }]), g = started(c), yes = () => advance(c, g).some(s => s.text?.en === 'yes'); g.team.push({ ...g.team[0], uid: 2, level: 8 }); assert.ok(!yes()); assert.equal(g.quests['my:q'].at, 0); g.team[1].level = 9; assert.ok(!yes()); assert.equal(g.quests['my:q'].at, 1);
+  g.journal.a = { joined: 1 }; g.journal.b = { joined: 1 }; assert.ok(!yes()); g.journal.b.joined = 2; assert.ok(yes());
+});
+
+test('who takes the field, and what a match begins with', () => {
+  const g = newGame(content), rival = content.rivals.get('base:marisol_dawn'); for (const uid of [2, 3, 4]) g.team.push({ ...structuredClone(g.team[0]), uid }); const asked = [], c = challenge(content, g, rival.id, n => { asked.push(n); return 77; }); assert.deepEqual(asked, [2 ** 32]); assert.equal(c.state.seed, 77);
+  assert.equal(c.state.sides[0].team.length, 3); assert.deepEqual(c.foes, rival.team.map(({ creature, level }) => ({ id: creature, level, training: [], moves: latest(content, creature, level) }))); assert.deepEqual(c.state.sides[1].team.map(f => [f.creature, f.level]), rival.team.map(o => [o.creature, o.level])); assert.equal(c.state.wild, null); for (const { creature } of rival.team) assert.deepEqual(g.journal[creature], creature === FIRST ? { met: 2, trust: 0, joined: 0 } : { met: 0, trust: 0, joined: 0 });
+  const m = meet(content, g, { id: 'base:gnomule', key: 'k' }, zero), kind = content.creatures.get('base:gnomule'); assert.deepEqual(m.foes, [{ id: 'base:gnomule', level: 3, training: [], moves: latest(content, 'base:gnomule', 3) }]); assert.equal(m.state.sides[0].team.length, 3); assert.deepEqual(m.state.wild.likes, kind.likes.map(l => l.type ? { ...l, type: l.type.slice(5) } : l)); assert.deepEqual([m.state.wild.gift, m.state.wild.trust, g.journal['base:gnomule']], [kind.gift, 0, { met: 1, trust: 0, joined: 0 }]);
+});
+test('after a match, field by field', () => {
+  const g = newGame(content), thing = at(g, 'creatures', 'brindew'), end = (...args) => settleMatch(content, g, ...args); Object.assign(g, { x: 3, y: 4, time: 7 }); g.store.push({ ...structuredClone(g.team[0]), uid: 9 });
+  assert.deepEqual(end(ended({ winner: null, how: 'left' }, 30), [{ level: 5 }], { thing, rival: null }), { won: false, joined: null, news: [], show: [{ do: 'quest', quest: 'base:one_notch' }, ...advance(content, newGame(content)).slice(1)] }); assert.deepEqual([g.team[0].xp, g.store[0].xp, g.x, g.y, g.resting, g.journal[thing.id]], [0, 0, 3, 4, { [thing.key]: 52 }, { met: 0, trust: 30, joined: 0 }]);
+  const won = end(ended({ winner: 0, how: 'dozed' }), [{ level: 5 }, { level: 7 }], { rival: 'base:corin_dawn' }); assert.deepEqual([won.won, won.joined, won.show], [true, null, []]); assert.deepEqual([g.team[0].level, g.team[0].xp, g.store[0].level, g.store[0].xp], [6, 153, 6, 64]); assert.deepEqual(won.news.map(n => [n.uid, n.id, n.level, n.levels, n.grew]), [[1, FIRST, 6, 1, null], [9, FIRST, 6, 1, null]]); assert.deepEqual([g.x, g.y, g.won], [3, 4, ['base:corin_dawn']]);
+  end(ended({ winner: 1, how: 'dozed' }), [{ level: 5 }], { rival: 'base:marisol_dawn' }); assert.deepEqual([{ x: g.x, y: g.y }, g.won, g.team[0].xp], [campOf(valley), ['base:corin_dawn'], 153]);
+  g.journal[thing.id].met = 5; const joins = end(ended({ winner: 0, how: 'joined' }, 100), [{ level: 3 }], { thing }); assert.deepEqual(joins.joined, g.team[1]); assert.deepEqual([g.team[1].uid, g.team[1].id, g.team[1].level, g.uid, g.journal[thing.id]], [2, thing.id, 3, 2, { met: 5, trust: 0, joined: 1 }]);
+});
+test('places in the team, one by one', () => {
+  const g = newGame(content), add = (list, uid) => list.push({ ...g.team[0], uid }), ids = () => [g.team.map(o => o.uid), g.store.map(o => o.uid)]; add(g.team, 2); add(g.team, 3); add(g.store, 4); add(g.store, 5); assert.equal(place(g, 3, 0), true); assert.deepEqual(ids(), [[3, 2, 1], [4, 5]]);
+  assert.equal(place(g, 5, 1), true); assert.deepEqual(ids(), [[3, 5, 1], [4, 2]]); assert.equal(place(g, 5, null), true); assert.deepEqual(ids(), [[3, 1], [4, 2, 5]]); assert.equal(place(g, 2, 3), true); assert.deepEqual(ids(), [[3, 1, 2], [4, 5]]); assert.equal(place(g, 4, null), false); assert.equal(place(g, 1, 3), false); assert.deepEqual(ids(), [[3, 1, 2], [4, 5]]);
+});
+test('moves up and down, one by one', () => {
+  const one = { ...newGame(content).team[0], level: 12, moves: ['base:pot_knock', 'base:drip_tap'] }; assert.equal(toggleMove(content, one, 'base:pot_knock'), true); assert.deepEqual(one.moves, ['base:drip_tap']); assert.equal(toggleMove(content, one, 'base:brick_toss'), true); assert.deepEqual(one.moves, ['base:drip_tap', 'base:brick_toss']); assert.equal(toggleMove(content, one, 'base:firing_day'), false); assert.equal(toggleMove(content, { ...one, level: 15 }, 'base:firing_day'), true);
+});
+test('what is kept of a saved game, value by value', () => {
+  const g = newGame(content), first = g.team[0], back = more => mend(content, { ...structuredClone(g), ...more }), kin = more => back({ team: [{ ...first, ...more }] })?.team[0], full = 40 * first.level;
+  assert.equal(kin({ xp: full }).xp, full); assert.equal(kin({ xp: full + 1 }).xp, 0); assert.equal(kin({ xp: -1 }).xp, 0); assert.equal(kin({ xp: 1.5 }).xp, 0); assert.equal(kin({ nick: '<Pip>' }).nick, 'Pip'); assert.deepEqual(kin({ training: ['hp', 'might', 'guard', 'speed'] }).training, ['hp', 'might', 'guard']); assert.deepEqual(kin({ training: ['speed', 'x'] }).training, ['speed']);
+  for (const bad of [{ level: 0 }, { level: 31 }, { level: '5' }, { uid: 0 }, { uid: 1e9 + 1 }, { id: 7 }]) assert.equal(kin(bad), undefined, JSON.stringify(bad)); assert.equal(kin({ level: 30 }).level, 30); assert.equal(kin({ level: 1, moves: [] }).level, 1); assert.equal(kin({ uid: 1e9 }).uid, 1e9);
+  const known = ['pot_knock', 'glaze_over', 'drip_tap', 'brick_toss', 'hot_crumbs'].map(n => `base:${n}`); assert.deepEqual(kin({ level: 20, moves: known }).moves, known.slice(0, 4)); assert.deepEqual(kin({ level: 20, moves: ['base:downpour', known[0]] }).moves, [known[0]]); assert.deepEqual(kin({ level: 20, moves: ['x'] }).moves, latest(content, FIRST, 20)); assert.deepEqual(kin({ match: known }).match, known.slice(0, 4)); assert.deepEqual(kin({ match: [known[0], 7, 'x'.repeat(80), 'y'.repeat(79)] }).match, [known[0], 'y'.repeat(79)]);
+  const herd = back({ team: [first, { ...first, uid: 4 }], store: [{ ...first, uid: 4 }, { ...first, uid: 3 }], asleep: [{ ...first, uid: 8, id: 'gone:x' }] }); assert.deepEqual([herd.team.map(o => o.uid), herd.store.map(o => o.uid), herd.asleep.map(o => o.uid), herd.uid], [[1, 4], [3], [8], 8]);
+  const lone = back({ team: [], store: [], asleep: [{ ...first, uid: 8, id: 'gone:x' }] }); assert.deepEqual([lone.team.map(o => [o.uid, o.id, o.level]), lone.uid], [[[9, FIRST, 5]], 9]);
+});
+test('what is kept of where you were and what you did, value by value', () => {
+  const g = newGame(content), back = more => mend(content, { ...structuredClone(g), ...more }), steps = content.quests.get('base:one_notch').steps, goal = steps.findIndex(s => s.goal), other = steps.findIndex(s => !s.goal), quest = q => back({ quests: { 'base:one_notch': q } }).quests['base:one_notch'];
+  assert.deepEqual(back({ gifts: { a: 0, b: 1, c: 999, d: 1000, e: 1.5 } }).gifts, { b: 1, c: 999 }); assert.deepEqual(back({ journal: { a: { met: 1, trust: 50, joined: 0 }, b: { met: 0, trust: 51, joined: 1e6 }, c: { met: -1, trust: 0, joined: 0 }, d: { met: 1, trust: 0 }, e: { met: 1, joined: 0, trust: 1e6 + 1 } } }).journal, { ...g.journal, a: { met: 1, trust: 50, joined: 0 }, b: { met: 0, trust: 50, joined: 1e6 } });
+  assert.deepEqual(quest({ at: steps.length, goal, seen: 0 }), { at: steps.length, goal, seen: 0 }); assert.equal(quest({ at: steps.length + 1 }), undefined); assert.equal(quest({ at: -1 }), undefined); assert.deepEqual(quest({ at: 0, goal: other, seen: steps.length + 1 }), { at: 0, goal: null, seen: null }); assert.deepEqual(quest({ at: 0, goal: steps.length, seen: 'x' }), { at: 0, goal: null, seen: null });
+  assert.deepEqual(back({ quests: { 'gone:q': { at: 1000, goal: 1000, seen: 1000 }, 'gone:r': { at: 1001 }, 'gone:s': { at: 3, goal: 1001, seen: 1001 } } }).quests, { 'gone:q': { at: 1000, goal: 1000, seen: 1000 }, 'gone:s': { at: 3, goal: null, seen: null } });
+  const lists = back({ flags: ['a'], taken: ['b', 7], won: ['c'], time: 10, resting: { x: 54.9, y: 55, z: NaN } }); assert.deepEqual([lists.flags, lists.taken, lists.won, lists.time, lists.resting], [['a'], ['b'], ['c'], 10, { x: 54.9 }]); assert.deepEqual([back({ time: Infinity }).time, back({ time: '5' }).time, back({ time: 0.5 }).time, back({ resting: [1, 2] }).resting], [0, 0, 0.5, {}]);
+  const spot = more => { const m = back(more); return [m.area, m.x, m.y]; }, camp = campOf(valley); assert.deepEqual(spot({ x: g.x + 0.2, y: g.y }), [HOME, g.x + 0.2, g.y]); for (const wrong of [{ x: 0, y: 0 }, { x: 'a' }, { y: null }, { x: NaN }, { x: 999 }]) assert.deepEqual(spot(wrong), [HOME, camp.x, camp.y], JSON.stringify(wrong)); assert.deepEqual(spot({ area: 'gone:x', x: 3, y: 4 }), [HOME, camp.x, camp.y + 1]);
+  assert.equal(back({ v: 2 }), null); assert.equal(sleepers({ team: [{ id: 'my:a' }, { id: 'mya:b' }], store: [{ id: 'my:c' }] }, 'my'), 2);
 });

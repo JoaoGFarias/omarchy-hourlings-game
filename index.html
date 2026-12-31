@@ -2955,7 +2955,7 @@ const cleanNick = text => [...text.replace(/[\p{C}<>]/gu, '').trim()].slice(0, 1
 
 // ---- Team codes: HL1.<bytes as base64url>, with a checksum. A code only says which creatures and moves; what
 // they are worth always comes from this computer's own packs.
-const PREFIX = 'HL1.', RULES = 1;
+const RULES = 1;
 function encodeTeam(content, packs, team) {
   const all = team.map(one => forMatch(content, one)), ids = uniq(all.flatMap(({ id, moves }) => [id, ...moves, find(content, 'creatures', id).trait ?? 'base:']).flatMap(id => [id.split(':')[0], ...content.touched.get(id) ?? []])).sort(), out = [];
   const number = n => { while (n > 127) { out.push(n & 127 | 128); n >>>= 7; } out.push(n); }, four = n => { for (const by of [24, 16, 8, 0]) out.push(n >>> by & 255); }, words = text => { const bytes = new TextEncoder().encode(text); number(bytes.length); out.push(...bytes); };
@@ -2965,17 +2965,17 @@ function encodeTeam(content, packs, team) {
   number(all.length);
   for (const { id, moves, training, nick } of all) { item('creatures', id); number(0); number(moves.length); for (const move of moves) item('moves', move); number(training.length); for (const t of training) number(TRAINED.indexOf(t)); words(nick); }
   four(crc32(out));
-  return PREFIX + btoa(String.fromCharCode(...out)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return 'HL1.' + btoa(String.fromCharCode(...out)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 // Answers { team } or { error: { key, gaps } }. Checked in this order: whole, version, packs, then each creature.
 function decodeTeam(content, packs, text) {
-  const no = (key, gaps = {}) => ({ error: { key, gaps } }), code = text.replace(/\s/g, '');
+  const no = (key, gaps = {}) => ({ error: { key, gaps } }), code = text.replace(/\s/g, ''), inner = /^HL1\.([\w-]+)$/.exec(code)?.[1];
   if (/^HL([2-9]|\d\d)\./.test(code)) return no('codeNewer');
-  if (!code.startsWith(PREFIX) || code.length > 2000 || !/^[\w-]+$/.test(code.slice(4))) return no('codeCut');
+  if (!inner) return no('codeCut');
   let bytes;
-  try { bytes = [...atob(code.slice(4).replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)); } catch { return no('codeCut'); }
+  try { bytes = [...atob(inner.replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)); } catch { return no('codeCut'); }
   const body = bytes.slice(0, -4), sum = bytes.slice(-4).reduce((all, b) => all * 256 + b, 0);
-  if (bytes.length < 9 || crc32(body) !== sum) return no('codeCut');
+  if (!body.length || crc32(body) !== sum) return no('codeCut');
   let at = 0;
   const number = () => { let n = 0, by = 1, b; do { b = body[at++] ?? 0; n += (b & 127) * by; by *= 128; } while (b > 127); return n; }, four = () => (at += 4, body.slice(at - 4, at).reduce((all, b) => all * 256 + b, 0)), words = () => { const n = number(); at += n; return new TextDecoder().decode(Uint8Array.from(body.slice(at - n, at))); };
   if (number() !== 1 || number() !== RULES) return no('codeNewer');
@@ -2994,7 +2994,7 @@ function decodeTeam(content, packs, text) {
   for (let i = 0; i < size; i++) {
     const id = item('creatures'); number();
     const moves = Array.from({ length: Math.min(5, number()) }, () => item('moves')), training = Array.from({ length: Math.min(4, number()) }, () => TRAINED[number()]), nick = cleanNick(words());
-    const can = id ? learnable(content, id, MATCH_LEVEL) : [], legal = id && grown(content, id, MATCH_LEVEL) === id && moves.length >= 1 && moves.length <= 4 && uniq(moves).length === moves.length && moves.every(m => can.includes(m)) && training.length <= 3 && !training.includes(undefined);
+    const legal = id && grown(content, id, MATCH_LEVEL) === id && moves.length >= 1 && moves.length <= 4 && uniq(moves).length === moves.length && moves.every(m => learnable(content, id, MATCH_LEVEL).includes(m)) && training.length <= 3 && !training.includes(undefined);
     if (!legal) return no('codeIllegal', { n: i + 1 });
     team.push({ id, level: MATCH_LEVEL, moves, training, nick });
   }
@@ -3002,7 +3002,7 @@ function decodeTeam(content, packs, text) {
 }
 // The story and the walking, with no page: where you are, who is near, what a quest does next, who joins, what is
 // saved. g is the whole saved game and is plain data. Whatever has to be shown comes back as a list.
-const TEAM = 4, IN_MATCH = 3, REACH = 1.5, REST_TIME = 45, HOME = 'base:dawn_valley', FIRST = 'base:kilnip', SIDES = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
+const TEAM = 4, IN_MATCH = 3, REACH = 1.5, REST_TIME = 45, HOME = 'base:dawn_valley', FIRST = 'base:kilnip';
 
 const spots = (area, thing) => area.map.flatMap((row, y) => [...row].flatMap((char, x) => area.legend[char] === thing ? [{ x, y }] : []));
 const campOf = area => spots(area, 'camp')[0];
@@ -3015,21 +3015,23 @@ function newGame(content) {
 // ---- Walking
 const tile = (area, x, y) => area.legend[area.map[Math.round(y)]?.[Math.round(x)]] ?? null;
 const free = (area, x, y) => { const thing = tile(area, x, y); return thing !== null && isOpen(thing); };
+const edges = (area, { x, y }) => ({ north: y === 0, south: y === area.map.length - 1, west: x === 0, east: x === area.map[0].length - 1 });
 // Moves by a small step, sliding along what is in the way. Says which side you walked out of, if any.
+const HALF = 0.28;                                     // of how wide you are
 function walk(content, g, dx, dy) {
-  const area = content.areas.get(g.area), clear = (x, y) => [[0.28, 0], [-0.28, 0], [0, 0.28], [0, -0.28]].every(([i, j]) => free(area, Math.min(area.map[0].length - 1, Math.max(0, x + i)), Math.min(area.map.length - 1, Math.max(0, y + j))));
-  const inside = (v, most) => Math.min(most, Math.max(0, v)), x = inside(g.x + dx, area.map[0].length - 1), y = inside(g.y + dy, area.map.length - 1);
+  const area = content.areas.get(g.area), clear = (x, y) => [x - HALF, x + HALF].every(one => free(area, one, y)) && [y - HALF, y + HALF].every(one => free(area, x, one)), inside = (v, most) => Math.min(most, Math.max(0, v));
+  const x = inside(g.x + dx, area.map[0].length - 1), y = inside(g.y + dy, area.map.length - 1);
   if (clear(x, g.y)) g.x = x;
   if (clear(g.x, y)) g.y = y;
-  const out = Object.keys(SIDES).find(side => { const [i, j] = SIDES[side]; return dx * i + dy * j > 0 && (i ? g.x === (i < 0 ? 0 : area.map[0].length - 1) : g.y === (j < 0 ? 0 : area.map.length - 1)); });
-  return out ?? null;
+  const edge = edges(area, g), toward = { north: dy < 0, south: dy > 0, west: dx < 0, east: dx > 0 };
+  return Object.keys(toward).find(side => toward[side] && edge[side]) ?? null;
 }
 // The way from here to a spot, tile by tile; to beside it, if the spot itself can't be stood on. null: no way.
 function route(area, from, to) {
-  const start = { x: Math.round(from.x), y: Math.round(from.y), back: null }, seen = new Set([`${start.x},${start.y}`]), line = [start], stand = free(area, to.x, to.y);
+  const start = { x: Math.round(from.x), y: Math.round(from.y), back: null }, seen = new Set(), line = [start], stand = free(area, to.x, to.y);
   for (const at of line) {
     if (stand ? at.x === to.x && at.y === to.y : Math.abs(at.x - to.x) + Math.abs(at.y - to.y) === 1) { const way = []; for (let step = at; step.back; step = step.back) way.unshift({ x: step.x, y: step.y }); return way; }
-    for (const [i, j] of Object.values(SIDES)) { const x = at.x + i, y = at.y + j, mark = `${x},${y}`; if (!seen.has(mark) && free(area, x, y)) { seen.add(mark); line.push({ x, y, back: at }); } }
+    for (const [x, y] of [[at.x, at.y - 1], [at.x, at.y + 1], [at.x - 1, at.y], [at.x + 1, at.y]]) { const mark = `${x},${y}`; if (!seen.has(mark) && free(area, x, y)) { seen.add(mark); line.push({ x, y, back: at }); } }
   }
   return null;
 }
@@ -3038,7 +3040,7 @@ function things(content, g) {
   const area = content.areas.get(g.area), all = [];
   area.map.forEach((row, y) => [...row].forEach((char, x) => {
     const what = area.legend[char], key = `${g.area} ${x},${y}`, kind = what === 'camp' || what === 'sign' || what === 'clock' ? what : ['creatures', 'people', 'gifts'].find(name => find(content, name, what));
-    if (!kind || (kind === 'gifts' && g.taken.includes(key)) || (kind === 'creatures' && g.resting[key] > g.time)) return;
+    if (!kind || g.taken.includes(key) || g.resting[key] > g.time) return;
     all.push({ kind, id: what, x, y, key });
   }));
   return all;
@@ -3054,8 +3056,7 @@ function ways(content, id, side) {
   return link && FACING[link.side] === side ? [link.from, ...on] : on;
 }
 function arrive(content, g, id, side = null) {
-  const area = content.areas.get(id), wide = area.map[0].length - 1, high = area.map.length - 1, [i, j] = SIDES[FACING[side]] ?? [0, 0], doors = [];
-  if (side) for (let n = 0; n <= (i ? high : wide); n++) { const x = i ? (i < 0 ? 0 : wide) : n, y = j ? (j < 0 ? 0 : high) : n; if (free(area, x, y)) doors.push({ x, y }); }
+  const area = content.areas.get(id), doors = side ? area.map.flatMap((row, y) => [...row].map((_, x) => ({ x, y }))).filter(at => edges(area, at)[FACING[side]] && free(area, at.x, at.y)) : [];
   g.area = id; Object.assign(g, doors[Math.floor(doors.length / 2)] ?? campOf(area));
 }
 // The look of an area now, with the changes your choices made.
@@ -3164,11 +3165,11 @@ function toggleMove(content, owned, move, list = owned.moves, level = owned.leve
 
 // ---- Saving. What is read back is checked field by field, as it may be old, damaged, or from other packs.
 // Creatures whose pack is gone sleep on a shelf with everything they know, and wake when it returns.
-const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, names = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length < 80) : [], table = v => typeof v === 'object' && v !== null && !Array.isArray(v) ? Object.entries(v) : [];
+const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, names = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length < 80) : [], table = v => Object.entries(Array.isArray(v) ? {} : v ?? {});
 function mend(content, was) {
-  if (typeof was !== 'object' || was === null || was.v !== 1) return null;
+  if (was?.v !== 1) return null;
   const g = newGame(content), used = new Set(), all = [];
-  for (const [shelf, list] of [['team', was.team], ['store', was.store], ['asleep', was.asleep]]) for (const one of Array.isArray(list) ? list : []) {
+  for (const [shelf, list] of [['team', was.team], ['store', was.store], ['asleep', was.asleep]]) if (Array.isArray(list)) for (const one of list) {
     if (typeof one?.id !== 'string' || !whole(one.uid, 1, 1e9) || !whole(one.level, 1, 30) || used.has(one.uid)) continue;
     used.add(one.uid); all.push([shelf, { uid: one.uid, id: one.id, level: one.level, xp: whole(one.xp, 0, 40 * one.level) ? one.xp : 0, moves: names(one.moves).slice(0, 4), match: Array.isArray(one.match) ? names(one.match).slice(0, 4) : null, training: names(one.training).filter(t => ['hp', 'might', 'guard', 'speed'].includes(t)).slice(0, 3), nick: typeof one.nick === 'string' ? cleanNick(one.nick) : '' }]);
   }

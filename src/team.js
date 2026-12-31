@@ -52,7 +52,7 @@ export const cleanNick = text => [...text.replace(/[\p{C}<>]/gu, '').trim()].sli
 
 // ---- Team codes: HL1.<bytes as base64url>, with a checksum. A code only says which creatures and moves; what
 // they are worth always comes from this computer's own packs.
-const PREFIX = 'HL1.', RULES = 1;
+const RULES = 1;
 export function encodeTeam(content, packs, team) {
   const all = team.map(one => forMatch(content, one)), ids = uniq(all.flatMap(({ id, moves }) => [id, ...moves, find(content, 'creatures', id).trait ?? 'base:']).flatMap(id => [id.split(':')[0], ...content.touched.get(id) ?? []])).sort(), out = [];
   const number = n => { while (n > 127) { out.push(n & 127 | 128); n >>>= 7; } out.push(n); }, four = n => { for (const by of [24, 16, 8, 0]) out.push(n >>> by & 255); }, words = text => { const bytes = new TextEncoder().encode(text); number(bytes.length); out.push(...bytes); };
@@ -62,17 +62,17 @@ export function encodeTeam(content, packs, team) {
   number(all.length);
   for (const { id, moves, training, nick } of all) { item('creatures', id); number(0); number(moves.length); for (const move of moves) item('moves', move); number(training.length); for (const t of training) number(TRAINED.indexOf(t)); words(nick); }
   four(crc32(out));
-  return PREFIX + btoa(String.fromCharCode(...out)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return 'HL1.' + btoa(String.fromCharCode(...out)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 // Answers { team } or { error: { key, gaps } }. Checked in this order: whole, version, packs, then each creature.
 export function decodeTeam(content, packs, text) {
-  const no = (key, gaps = {}) => ({ error: { key, gaps } }), code = text.replace(/\s/g, '');
+  const no = (key, gaps = {}) => ({ error: { key, gaps } }), code = text.replace(/\s/g, ''), inner = /^HL1\.([\w-]+)$/.exec(code)?.[1];
   if (/^HL([2-9]|\d\d)\./.test(code)) return no('codeNewer');
-  if (!code.startsWith(PREFIX) || code.length > 2000 || !/^[\w-]+$/.test(code.slice(4))) return no('codeCut');
+  if (!inner) return no('codeCut');
   let bytes;
-  try { bytes = [...atob(code.slice(4).replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)); } catch { return no('codeCut'); }
+  try { bytes = [...atob(inner.replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)); } catch { return no('codeCut'); }
   const body = bytes.slice(0, -4), sum = bytes.slice(-4).reduce((all, b) => all * 256 + b, 0);
-  if (bytes.length < 9 || crc32(body) !== sum) return no('codeCut');
+  if (!body.length || crc32(body) !== sum) return no('codeCut');
   let at = 0;
   const number = () => { let n = 0, by = 1, b; do { b = body[at++] ?? 0; n += (b & 127) * by; by *= 128; } while (b > 127); return n; }, four = () => (at += 4, body.slice(at - 4, at).reduce((all, b) => all * 256 + b, 0)), words = () => { const n = number(); at += n; return new TextDecoder().decode(Uint8Array.from(body.slice(at - n, at))); };
   if (number() !== 1 || number() !== RULES) return no('codeNewer');
@@ -91,7 +91,7 @@ export function decodeTeam(content, packs, text) {
   for (let i = 0; i < size; i++) {
     const id = item('creatures'); number();
     const moves = Array.from({ length: Math.min(5, number()) }, () => item('moves')), training = Array.from({ length: Math.min(4, number()) }, () => TRAINED[number()]), nick = cleanNick(words());
-    const can = id ? learnable(content, id, MATCH_LEVEL) : [], legal = id && grown(content, id, MATCH_LEVEL) === id && moves.length >= 1 && moves.length <= 4 && uniq(moves).length === moves.length && moves.every(m => can.includes(m)) && training.length <= 3 && !training.includes(undefined);
+    const legal = id && grown(content, id, MATCH_LEVEL) === id && moves.length >= 1 && moves.length <= 4 && uniq(moves).length === moves.length && moves.every(m => learnable(content, id, MATCH_LEVEL).includes(m)) && training.length <= 3 && !training.includes(undefined);
     if (!legal) return no('codeIllegal', { n: i + 1 });
     team.push({ id, level: MATCH_LEVEL, moves, training, nick });
   }
