@@ -195,7 +195,7 @@ test('people, rivals, places and chapters', () => {
   const wide = n => ['#'.repeat(n), `C${'.'.repeat(n - 1)}`, '#'.repeat(n)]; assert.deepEqual(area({ map: wide(64) }), []); assert.deepEqual(area({ map: wide(65) }), [0, 1, 2].map(i => [`map[${i}]`, 'mapSize', { n: 64 }])); assert.deepEqual(area({ map: ['', 'C', '#'] }), [['map[0]', 'mapSize', { n: 64 }]]); assert.deepEqual(area({ map: ['####', '#C.m', ['#', '#', '#', '#']] }), [['map[2]', 'mapSize', { n: 64 }]]);
   assert.deepEqual(area({ map: ['####', '#C.m', '###'] }), [['map[2]', 'mapSize', { n: 64 }]]); assert.deepEqual(area({ map: ['####', '#C?m', '####'] }), [['map[1]', 'mapSign', { value: '?', column: 3 }]]); assert.deepEqual(area({ map: ['####', 'C.#m', '####'] }), [['map[1]', 'cutOff', { value: 'moss:mossling', column: 4 }]]);
   for (const map of [['#m##', '#.##', '#C##'], ['#C##', '#.##', '#m##'], ['m..C', '####', '####'], ['C..m', '####', '####']]) assert.deepEqual(area({ map }), [], map.join());
-  assert.deepEqual(said(pack({ areas: [AREA], phases: [{ id: 'moss:p', name: en('P'), areas: ['moss:glade'], quests: [], after: 'base:dawn' }] })).map(e => [e.path, e.key]), []);
+  const phase = after => said(pack({ areas: [AREA], phases: [{ id: 'moss:p', name: en('P'), areas: ['moss:glade'], quests: [], after }] })).map(e => [e.path, e.key, e.hint]); assert.deepEqual(phase('base:dawn'), []); assert.deepEqual(phase('base:dwn'), [['phases[0].after', 'notFound', 'base:dawn']]);
 });
 
 test('a file too large, too deep or too new: where and by how much', () => {

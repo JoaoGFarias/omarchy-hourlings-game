@@ -34,11 +34,11 @@ export function nearest(word, known) {
   return best;
 }
 const NUMBERS = /^(\d+)\.(\d+)\.(\d+)$/, versionOf = text => text.split('.').map(Number);
-const RANGE = /^(>=|<=|>|<|=)\d+\.\d+\.\d+$/;
+const RANGE = /^(>=|<=|>|<|=)(\d+\.\d+\.\d+)$/;
 export function inRange(version, range) {
   const have = versionOf(version);
   return range.split(' ').every(part => {
-    const [, sign, text] = /^(\D+)(.*)$/.exec(part), want = versionOf(text), gap = have.map((n, i) => n - want[i]).find(d => d) ?? 0;
+    const [, sign, text] = RANGE.exec(part), want = versionOf(text), gap = have.map((n, i) => n - want[i]).find(d => d) ?? 0;
     return { '>=': gap >= 0, '<=': gap <= 0, '>': gap > 0, '<': gap < 0, '=': gap === 0 }[sign];
   });
 }
