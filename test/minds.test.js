@@ -76,6 +76,7 @@ test('who is sent in: best hours, then health, then the first', () => {
   const sent = (...team) => { const s = match([one(['dew'], [{}]), ...team], [one(['dew', 'hush'], [{}])]); s.need = [true, false]; return decide(s, 0, 'normal', zero).to; }, by = (types, moves, hp = 70) => Object.assign(one(types, moves.map(m => ({ type: types[0], ...m }))), { hp });
   assert.equal(sent(by(['kiln'], [{}]), by(['kiln'], [{}])), 1, 'the first of two alike'); assert.equal(sent(by(['kiln'], [{}], 30), by(['kiln'], [{}], 40)), 2);
   assert.equal(sent(by(['kiln'], [{ type: 'bloom' }, { type: 'blaze' }]), by(['kiln'], [{ type: 'gloam' }, { type: 'blaze' }])), 2, 'its best move counts'); assert.equal(sent(by(['kiln'], [{}], 70), by(['bloom'], [{ type: 'kiln' }], 70)), 1, 'and the best against it');
+  assert.equal(sent(by(['kiln'], [{ type: 'blaze' }]), by(['kiln'], [{ type: 'gloam' }, { type: 'bloom' }])), 2, 'its worst does not'); assert.equal(sent(by(['kiln', 'blaze'], [{ type: 'kiln' }]), by(['kiln'], [{ type: 'kiln' }])), 2, 'nor what is weak against it');
   assert.equal(sent(by(['kiln'], [{ type: 'gloam', power: 0 }]), by(['kiln'], [{ type: 'bloom' }])), 2, 'a quiet move is no hour');
 });
 test('normal: what each choice is worth', () => {

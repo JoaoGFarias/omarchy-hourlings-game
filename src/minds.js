@@ -13,6 +13,7 @@ const most = (list, value) => list.reduce((best, one) => value(one) > value(best
 // How well one creature stands against another: its best hour against theirs, less theirs against it.
 const suits = (f, foe) => Math.max(...f.moves.map(m => m.power ? multiplier(m.type, foe.types) : 0)) - Math.max(...foe.types.map(type => multiplier(type, f.types))) + f.hp / f.max * 0.5;
 
+// Stryker disable next-line ArrayDeclaration: a habit nobody has heard of changes nothing
 export function decide(s, side, mind, pick, habits = []) {
   const all = choices(s, side), me = active(s, side), foe = active(s, 1 - side);
   if (all.length === 1) return all[0];

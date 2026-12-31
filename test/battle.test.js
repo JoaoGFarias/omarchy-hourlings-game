@@ -148,7 +148,7 @@ test('a creature you met: gifts, leaving and inviting are only yours, and only t
   assert.equal(allowed(s, 0, { do: 'invite' }), false); assert.equal(allowed(match(one(), one()), 0, { do: 'invite' }), false); assert.equal(allowed(s, 0, { do: 'sing' }), false); assert.equal(allowed(s, 0, use(9)), false); assert.equal(allowed(s, 0, undefined), false);
   assert.deepEqual(play(s, { do: 'leave' }, use(0)).state.over, { winner: null, how: 'left' });
 });
-test('at 100 it always joins', () => { const r = play(wild([], undefined, undefined, 100), { do: 'invite' }, use(0)); assert.deepEqual(r.state.over, { winner: 0, how: 'joined' }); assert.equal(has(r.events, 'move').length, 0); });
+test('at 100 it always joins', () => { assert.equal(allowed(wild([], undefined, undefined, 100), 1, { do: 'invite' }), false, 'but it can’t invite you'); const r = play(wild([], undefined, undefined, 100), { do: 'invite' }, use(0)); assert.deepEqual(r.state.over, { winner: 0, how: 'joined' }); assert.equal(has(r.events, 'move').length, 0); });
 test('trust: calm turns, the right gift once, the same move twice', () => {
   const s = wild([]); assert.deepEqual(trust(play(s, rest, rest)), [['calm', 10]]);
   const given = play(s, { do: 'gift', gift: 'cake' }, rest); assert.deepEqual(trust(given), [['gift', 30], ['calm', 10]]); assert.deepEqual(trust(play(given.state, { do: 'gift', gift: 'cake' }, rest)), [['calm', 10]]); assert.deepEqual(trust(play(s, { do: 'gift', gift: 'stone' }, rest)), [['calm', 10]]);

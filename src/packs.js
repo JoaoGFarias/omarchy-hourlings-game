@@ -33,7 +33,7 @@ export function nearest(word, known) {
   }
   return best;
 }
-const NUMBERS = /^(\d+)\.(\d+)\.(\d+)$/, versionOf = text => NUMBERS.exec(text).slice(1).map(Number);
+const NUMBERS = /^(\d+)\.(\d+)\.(\d+)$/, versionOf = text => text.split('.').map(Number);
 const RANGE = /^(>=|<=|>|<|=)\d+\.\d+\.\d+$/;
 export function inRange(version, range) {
   const have = versionOf(version);
