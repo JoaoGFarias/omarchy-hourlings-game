@@ -86,6 +86,8 @@ Steps: 1 engine and opponents. 2 packs. 3 team codes. 4 Dawn Valley, playable. *
 ## Where it stands (31 December 2026)
 **Done:** steps 1 to 4, and phase 2: Morning Terraces and Noon Town with their quests (`falling`, `vote`), side quests (`soup`, `borrowed`, `nine_names`) and choices. All 14 single creatures are in the pack and balanced; those of later regions have no home yet. The pack format has light, style, clock, people who come and go, and roads that open after a quest. `src/stage.js` already draws the shapes of all seven styles, `brick`, `city`, `market` and `dial` too, but nobody has looked at those four. Old saves go on.
 
+**Not yet checked:** the browser was not free, so nobody has seen the two new regions or the 14 new creatures drawn, and the browser checks have not run since. Do that first: `scripts/browser.sh`, then look at both regions before and after their choices, in dark and light.
+
 **Next, in this order:**
 1. Phase 3, Kiln Quarter (east of Noon Town, `after` `base:vote`) and Dusk City; then the Night Market and Inside the Dial. Wild levels about 12-15, 15-18, 18-21, 21-25.
 2. The ending. Each region answers from its flags: `dawn_wound`/`dawn_still`, `terrace_wound`/`terrace_still`, `noon_back`/`noon_dusk`. Where the side quest is done (`valley_friend`, `terrace_friend`, `noon_friend`) you may ask for a shared hour. `corin_stays`/`corin_comes` decides whether Corin walks with you. The Night Market is undecided and hears you.
