@@ -188,7 +188,7 @@ function addPack(content, p, clashes) {
   const next = fork(content), { pack } = p, c = { pack: pack.id, content: next, errors: p.errors, warnings: p.warnings }, items = [];
   for (const kind of KINDS) (pack[kind] ?? []).forEach((item, i) => {
     const path = `${kind}[${i}]`;
-    if (next[kind].has(item.id)) bad(c, `${path}.id`, 'twice', { value: shown_(item.id) }); else { next[kind].set(item.id, item); items.push([kind, item, path]); }
+    if (next[kind].has(item.id)) bad(c, `${path}.id`, 'twice', { value: shown_(item.id) }); else { if (typeof item.id === 'string') next[kind].set(item.id, item); items.push([kind, item, path]); }
   });
   for (const [from, to] of Object.entries(pack.aliases ?? {})) if (own(from, `aliases.${from}`, c) && ref(...KINDS)(to, `aliases.${from}`, c)) next.aliases.set(from, to);
   const nums = new Set();
