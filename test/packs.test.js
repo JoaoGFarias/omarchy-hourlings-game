@@ -14,7 +14,7 @@ const wrong = (path, value) => problems(pack({ creatures: [change(CREATURE, path
 
 test('the base game is a pack, and goes through the same door without a word', () => {
   const { packs, content, order, clashes } = base(); assert.deepEqual([packs[0].state, packs[0].errors, packs[0].warnings, packs[0].affects], ['on', [], [], 'battle']); assert.deepEqual(order, ['base']); assert.deepEqual(clashes, []);
-  assert.equal(content.creatures.size, 16); assert.equal(content.moves.size, BASE.moves.length); assert.equal(find(content, 'gifts', 'base:honey_crumb').name.en, 'Honey crumb');
+  assert.equal(content.creatures.size, BASE.creatures.length); assert.equal(content.moves.size, BASE.moves.length); assert.equal(find(content, 'gifts', 'base:honey_crumb').name.en, 'Honey crumb');
 });
 test('the example pack in the repository works', () => { const r = base(marshText); assert.deepEqual(r.packs[1].errors, []); assert.deepEqual(r.packs[1].warnings, []); assert.equal(r.packs[1].state, 'on'); });
 test('a good pack adds its things', () => { const r = base(pack({ areas: [AREA] })); assert.deepEqual(r.packs[1].errors, []); assert.equal(r.packs[1].state, 'on'); assert.ok(r.content.creatures.has('moss:mossling')); assert.deepEqual(r.order, ['base', 'moss']); });
@@ -41,7 +41,7 @@ test('hostile files are turned away before anything is used', () => {
   for (const more of [{ id: '../x' }, { id: 7 }, { name: 7 }, { requires: [] }, { requires: { base: 'latest' } }, { requires: { base: 7 } }, { creatures: 'all' }, { creatures: [7] }, { patches: [7] }, { version: '1' }, { aliases: 3 }, { authors: [] }, { creatures: Array(201).fill(CREATURE) }]) { const r = base(pack(more)); assert.equal(r.packs[1].state, 'broken', JSON.stringify(more).slice(0, 60)); assert.equal(r.packs[0].state, 'on'); }
 });
 test('all or nothing: a pack with one mistake adds nothing, and the game goes on', () => {
-  const r = base(pack({ creatures: [CREATURE, change(change(CREATURE, 'id', 'moss:two'), 'num', 1)] })); assert.equal(r.packs[1].state, 'broken'); assert.deepEqual(r.packs[1].errors.map(e => e.path), ['creatures[1].num']); assert.equal(r.content.creatures.has('moss:mossling'), false); assert.equal(r.content.creatures.size, 16);
+  const r = base(pack({ creatures: [CREATURE, change(change(CREATURE, 'id', 'moss:two'), 'num', 1)] })); assert.equal(r.packs[1].state, 'broken'); assert.deepEqual(r.packs[1].errors.map(e => e.path), ['creatures[1].num']); assert.equal(r.content.creatures.has('moss:mossling'), false); assert.equal(r.content.creatures.size, BASE.creatures.length);
 });
 
 test('messages name the exact place, and the word that was probably meant', () => {
@@ -99,7 +99,7 @@ test('packs wait for what they need, whatever order they come in', () => {
   assert.equal(base(other('me', { requires: { me: '=1.0.0' } })).packs[1].state, 'on');
 });
 test('packs can be switched off, and what needs them stops too', () => {
-  const late = JSON.stringify(other('late', { requires: { moss: '>=1.0.0' } })), r = loadPacks([baseText, JSON.stringify(pack({})), late], ['moss']); assert.deepEqual(r.packs.map(p => p.state), ['on', 'off', 'broken']); assert.equal(r.content.creatures.size, 16);
+  const late = JSON.stringify(other('late', { requires: { moss: '>=1.0.0' } })), r = loadPacks([baseText, JSON.stringify(pack({})), late], ['moss']); assert.deepEqual(r.packs.map(p => p.state), ['on', 'off', 'broken']); assert.equal(r.content.creatures.size, BASE.creatures.length);
 });
 test('the same pack twice counts once', () => { const r = base(pack({}), pack({})); assert.deepEqual(r.packs.map(p => p.state), ['on', 'on', 'broken']); assert.equal(r.packs[2].errors[0].key, 'twice'); });
 test('two things with one id is a mistake', () => assert.deepEqual(problems(pack({ moves: [MOVE, { ...MOVE, num: 2 }] })), ['moves[1].id twice']));
@@ -143,10 +143,10 @@ const PERSON = { id: 'moss:ann', name: en('Ann'), look: { skin: '#aabbcc', hair:
 test('the words a pack may use', () => {
   assert.deepEqual([PLANS, PATTERNS, IDLES, SHOWS, HAIR, EXTRAS, OPEN, SHUT], [
     ['blob', 'quadruped', 'biped', 'bird', 'serpent', 'fish', 'insect', 'floater'], ['none', 'rings', 'spots', 'cracks', 'stripes', 'checks', 'petals', 'stars'], ['breathe', 'sway', 'hop', 'float', 'shiver'], ['drops', 'petals', 'rays', 'embers', 'rings', 'stars'],
-    ['short', 'long', 'bun', 'curls', 'cap', 'scarf'], ['none', 'satchel', 'net', 'apron', 'tools', 'hat'], ['grass', 'path', 'flowers', 'reeds', 'bridge', 'sand', 'camp'], ['water', 'trees', 'rock', 'fence', 'house', 'mill', 'barley', 'sign', 'clock', 'lamp', 'hill'],
+    ['short', 'long', 'bun', 'curls', 'cap', 'scarf'], ['none', 'satchel', 'net', 'apron', 'tools', 'hat'], ['grass', 'path', 'flowers', 'reeds', 'bridge', 'sand', 'camp'], ['water', 'trees', 'rock', 'fence', 'house', 'mill', 'barley', 'sign', 'clock', 'lamp', 'hill', 'wall', 'kiln', 'pot', 'stall', 'well'],
   ]); assert.deepEqual(PARTS, {
-    ears: ['long', 'round', 'point', 'reed', 'leaf', 'tuft'], eyes: ['bright', 'sleepy', 'keen', 'round', 'glow', 'dot'], snout: ['beak', 'muzzle', 'button', 'long', 'bill', 'fangs'], tail: ['fan', 'curl', 'puff', 'leaf', 'wisp', 'stub'],
-    wings: ['feather', 'square', 'leaf', 'shawl', 'fin', 'small'], shell: ['bowl', 'fountain', 'pillar', 'orchard', 'pot', 'kiln'], top: ['hood', 'cone', 'chimney', 'roofs', 'flame', 'crest'], fin: ['dial', 'grand', 'sail', 'spikes', 'mane', 'reeds'],
+    ears: ['long', 'round', 'point', 'reed', 'leaf', 'tuft'], eyes: ['bright', 'sleepy', 'keen', 'round', 'glow', 'dot'], snout: ['beak', 'muzzle', 'button', 'long', 'bill', 'fangs'], tail: ['fan', 'curl', 'puff', 'leaf', 'wisp', 'stub', 'arms'],
+    wings: ['feather', 'square', 'leaf', 'shawl', 'fin', 'small'], shell: ['bowl', 'fountain', 'pillar', 'orchard', 'pot', 'kiln'], top: ['hood', 'cone', 'chimney', 'roofs', 'flame', 'crest', 'parasol', 'horns', 'leaves'], fin: ['dial', 'grand', 'sail', 'spikes', 'mane', 'reeds'],
     throat: ['bell', 'peal', 'ruff', 'scarf', 'lantern', 'gem'], mark: ['cheeks', 'belly', 'socks', 'mask', 'star', 'drops'],
   });
   for (const thing of OPEN) assert.ok(isOpen(thing)); for (const thing of SHUT) assert.ok(!isOpen(thing)); assert.ok(isOpen('base:juno'));

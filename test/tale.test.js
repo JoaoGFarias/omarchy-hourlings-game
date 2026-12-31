@@ -6,6 +6,7 @@ import { loadPacks } from '../src/packs.js';
 import { decide, view } from '../src/minds.js';
 import { latest } from '../src/team.js';
 import { dice } from '../testlib/balance.js';
+import { journey } from '../testlib/journey.js';
 import { base, baseText, marshText } from '../testlib/base.js';
 
 const marsh = marshText, { content } = base(), both = base(marsh).content, valley = content.areas.get(HOME), zero = () => 0, en = text => ({ en: text });
@@ -25,7 +26,7 @@ test('walking off the edge says which way', () => {
 });
 test('walking out to the west', () => { const c = own([{ rest: true }], { areas: [{ id: 'my:a', name: en('A'), sky: ['#112233', '#112233'], level: [1, 2], legend: { C: 'camp', '#': 'trees' }, map: ['###', 'CCC', '###'], link: { from: HOME, side: 'east' } }] }), g = newGame(c); arrive(c, g, 'my:a', 'east'); assert.deepEqual([g.x, g.y], [0, 1]); assert.equal(walk(c, g, -0.1, 0), 'west'); arrive(c, g, HOME, 'west'); assert.equal(g.x, 35); });
 test('areas hang together, there and back, and a new one starts at its camp', () => {
-  assert.deepEqual(ways(both, HOME, 'north'), ['moonmarsh:marsh']); assert.deepEqual(ways(both, 'moonmarsh:marsh', 'south'), [HOME]); assert.deepEqual(ways(both, 'moonmarsh:marsh', 'north'), []); assert.deepEqual(ways(content, HOME, 'north'), []);
+  assert.deepEqual(ways(both, HOME, 'north', newGame(both)), ['moonmarsh:marsh']); assert.deepEqual(ways(both, 'moonmarsh:marsh', 'south', newGame(both)), [HOME]); assert.deepEqual(ways(both, 'moonmarsh:marsh', 'north', newGame(both)), []); assert.deepEqual(ways(content, HOME, 'north', newGame(content)), []);
   const g = newGame(both); arrive(both, g, 'moonmarsh:marsh'); assert.deepEqual({ x: g.x, y: g.y }, campOf(both.areas.get('moonmarsh:marsh'))); arrive(both, g, 'moonmarsh:marsh', 'south'); assert.deepEqual({ x: g.x, y: g.y }, campOf(both.areas.get('moonmarsh:marsh')), 'no door on that side');
 });
 test('the way to anything in the valley can be found and walked', () => {
@@ -48,14 +49,28 @@ function story(choice) {
   assert.deepEqual(kinds(talk(content, g, 'base:corin')), ['say', 'fight']); assert.deepEqual(advance(content, g), []); const lost = settleMatch(content, g, ended({ winner: 1, how: 'dozed' }), [{ level: 5 }], { rival: 'base:corin_dawn' }); assert.deepEqual([lost.won, lost.news, lost.show], [false, [], []]); assert.deepEqual({ x: g.x, y: g.y }, campOf(valley));
   assert.deepEqual(kinds(talk(content, g, 'base:corin')), ['fight'], 'he can be asked again'); assert.deepEqual(kinds(winRival(g, 'base:corin_dawn').show), ['say']);
   const asked = talk(content, g, 'base:wenna'); assert.deepEqual(kinds(asked), ['ask']); assert.deepEqual(kinds(advance(content, g)), []); assert.deepEqual(kinds(advance(content, g, { asked: true })), ['ask']); assert.deepEqual(kinds(talk(content, g, 'base:juno')), ['ask']); assert.equal(asked[0].options.length, 2);
-  assert.deepEqual(kinds(answer(content, g, 'base:one_notch', choice)), ['say', 'say', 'give']); const met = talk(content, g, 'base:marisol'); assert.deepEqual(kinds(met), ['say', 'fight']); assert.deepEqual(kinds(winRival(g, 'base:marisol_dawn').show), ['say', 'done']);
+  assert.deepEqual(kinds(answer(content, g, 'base:one_notch', choice)), ['say', 'say', 'give']); const met = talk(content, g, 'base:marisol'); assert.deepEqual(kinds(met), ['say', 'fight']); assert.deepEqual(kinds(winRival(g, 'base:marisol_dawn').show), ['say', 'done', 'quest']);
   assert.ok(isDone(content, g, 'base:one_notch')); assert.equal(goals(content, g)[0].done, true); return { g, met: met[0].text.en };
 }
 test('the story of the valley can be finished, and what you chose is seen and heard', () => {
   const wound = story(0), still = story(1); assert.notEqual(wound.met, still.met); assert.ok(mood(content, wound.g).mist < mood(content, still.g).mist); assert.equal(mood(content, wound.g).ground.crop, '#f2c04a'); assert.deepEqual(mood(content, still.g).sky, valley.sky);
   assert.notEqual(talk(content, wound.g, 'base:idris')[0].text.en, talk(content, still.g, 'base:idris')[0].text.en); assert.ok(wound.g.gifts['base:sun_toffee']); assert.ok(!still.g.gifts['base:sun_toffee']); assert.equal(valley.sky[0], '#6d7fc4', 'the pack itself doesn’t change');
 });
-test('an area may say nothing of mist or change', () => { const c = own([{ rest: true }], { areas: [{ id: 'my:a', name: en('A'), sky: ['#112233', '#112233'], level: [1, 2], legend: { C: 'camp' }, map: ['C', 'C', 'C'] }] }), g = newGame(c); arrive(c, g, 'my:a'); assert.deepEqual(mood(c, g), { sky: ['#112233', '#112233'], mist: 0, ground: {} }); });
+test('the whole story can be played to its end without a hand being held, whatever you choose', () => {
+  for (const [choose, seed] of [[() => 0, 1], [(_, all) => all.length - 1, 2], [quest => quest.length % 2, 3]]) {
+    const { g, log } = journey(content, { seed, choose, real: false });
+    for (const { id } of content.quests.values()) assert.ok(isDone(content, g, id), `${id} is not done`); for (const { id } of content.rivals.values()) assert.ok(g.won.includes(id), id); assert.deepEqual([...new Set([HOME, ...log.path])].sort(), [...content.areas.keys()].sort());
+  }
+});
+test('the story asks for no grinding: a plain player gets through it, and loses now and then', () => {
+  const runs = [1, 2, 3, 4].map(seed => journey(content, { seed, choose: quest => (seed >> quest.length % 2) & 1 }).log), mean = runs.reduce((sum, log) => sum + log.matches, 0) / runs.length, rivals = content.rivals.size;
+  assert.ok(mean < rivals * 9, `${mean} matches for ${rivals} rivals`); if (process.env.SHOW) console.log(runs.map(({ matches, lost }) => [matches, lost]));
+});
+test('people come and go, and roads open, as the story says', () => {
+  const g = newGame(content), who = () => things(content, g).some(t => t.id === 'base:idris'); assert.ok(who()); assert.deepEqual(ways(content, HOME, 'east', g), []); g.flags.push('base:dawn_still'); assert.ok(!who()); g.quests['base:one_notch'] = { at: 99, goal: null, seen: null }; assert.deepEqual(ways(content, HOME, 'east', g), ['base:terraces']);
+  const c = own([{ if: ['my:a', '!my:b'], set: 'my:c' }]), run = flags => { const one = started(c); one.flags.push(...flags); advance(c, one); return one.flags.includes('my:c'); }; assert.deepEqual([[], ['my:a'], ['my:a', 'my:b']].map(run), [false, true, false]);
+});
+test('an area may say nothing of mist or change', () => { const c = own([{ rest: true }], { areas: [{ id: 'my:a', name: en('A'), sky: ['#112233', '#112233'], level: [1, 2], legend: { C: 'camp' }, map: ['C', 'C', 'C'] }] }), g = newGame(c); arrive(c, g, 'my:a'); assert.deepEqual(mood(c, g), { sky: ['#112233', '#112233'], mist: 0, light: {}, clock: null, going: false, ground: {} }); });
 test('quests: what can start or end a wait', () => {
   const until = (cond, act) => { const c = own([{ until: cond }, { say: en('yes') }]), g = started(c); const yes = () => advance(c, g).some(s => s.text?.en === 'yes'); assert.ok(!yes(), JSON.stringify(cond)); act(g, c); assert.ok(yes(), JSON.stringify(cond)); };
   until({ when: 'recruited', creature: 'base:gnomule' }, g => { g.journal['base:gnomule'] = { met: 1, trust: 0, joined: 1 }; }); until({ when: 'won', rival: 'base:corin_dawn' }, g => g.won.push('base:corin_dawn')); until({ when: 'level', level: 9 }, g => { g.team[0].level = 9; }); until({ when: 'flag', flag: 'my:x' }, g => g.flags.push('my:x'));
@@ -147,11 +162,11 @@ test('what is about, and when it is not', () => {
   assert.equal(inReach(c, Object.assign(g, { x: 3, y: 2.5 })).kind, 'sign', 'just within reach'); assert.equal(inReach(c, Object.assign(g, { x: 3, y: 2.51 })), null); assert.equal(nearby(c, g)[0].far, 1.5099999999999998);
 });
 test('ways out, and where you come in', () => {
-  const c = yards(); assert.deepEqual(['north', 'east', 'south', 'west'].map(side => ways(c, HOME, side)), [['my:yard'], ['my:east'], [], []]); assert.deepEqual(['north', 'east', 'south', 'west'].map(side => ways(c, 'my:east', side)), [[], [], [], [HOME]]);
+  const c = yards(); assert.deepEqual(['north', 'east', 'south', 'west'].map(side => ways(c, HOME, side, newGame(c))), [['my:yard'], ['my:east'], [], []]); assert.deepEqual(['north', 'east', 'south', 'west'].map(side => ways(c, 'my:east', side, newGame(c))), [[], [], [], [HOME]]);
   const by = side => { const g = newGame(c); arrive(c, g, 'my:yard', side); return [g.area, g.x, g.y]; }; assert.deepEqual([null, 'north', 'south', 'east', 'west'].map(by), [['my:yard', 1, 1], ['my:yard', 2, 3], ['my:yard', 3, 0], ['my:yard', 0, 2], ['my:yard', 4, 2]]);
 });
 test('how an area looks, before and after', () => {
-  const c = yards(), g = inYard(c, 1, 1); assert.deepEqual(mood(c, g), { sky: ['#000000', '#000000'], mist: 0, ground: { grass: '#00ff00', path: '#111111' } }); g.flags.push('my:x', 'my:y'); assert.deepEqual(mood(c, g), { sky: ['#112233', '#445566'], mist: 0.5, ground: { grass: '#ffffff', path: '#111111' } });
+  const c = yards(), g = inYard(c, 1, 1); assert.deepEqual(mood(c, g), { sky: ['#000000', '#000000'], mist: 0, light: {}, clock: null, going: false, ground: { grass: '#00ff00', path: '#111111' } }); g.flags.push('my:x', 'my:y'); assert.deepEqual(mood(c, g), { sky: ['#112233', '#445566'], mist: 0.5, light: {}, clock: null, going: false, ground: { grass: '#ffffff', path: '#111111' } });
 });
 test('a quest told step by step', () => {
   const steps = [{ until: { when: 'enter_area', area: 'my:yard' } }, { goal: en('g1') }, { say: en('one') }, { say: en('two'), by: 'base:juno' }, { give: { gift: 'base:honey_crumb', count: 3 } }, { until: { when: 'talked', person: 'base:juno' } }, { ask: { text: en('?'), options: [{ text: en('a'), set: 'my:a' }, { text: en('b'), set: 'my:b' }] } }, { goal: en('g2') }, { fight: 'base:corin_dawn' }, { say: en('end') }], c = yards(steps), g = newGame(c), mine_ = show => show.filter(s => s.quest === 'my:q' || (s.quest === undefined && !['base:x'].includes(s.by)));

@@ -84,7 +84,7 @@ test('codes stay readable: these were made earlier', () => {
   const both = loadPacks([baseText, marsh]), bird = { ...newOwned(both.content, 2, 'moonmarsh:bitternight', 5), nick: 'Ö?>' }, list = [bird, ...team()], code = coded(list, both.content, both.packs); assert.deepEqual(code.slice(0, 4), 'HL1.'); assert.deepEqual(read(code, both.content, both.packs).team.map(o => o.id), ['moonmarsh:bitternight', 'base:brockiln', 'base:fontlever', 'base:vigilowl']);
   const small = { format: 1, id: 'zed', version: '3.12.0', name: { en: 'Z' }, authors: ['A'], license: 'CC0-1.0', requires: { base: '>=1.0.0' }, creatures: [{ ...content.creatures.get('base:vigilowl'), id: 'zed:owl', num: 127, moves: [[1, 'base:hush_now'], [1, 'zed:hum']] }], moves: [{ ...content.moves.get('base:hush_now'), id: 'zed:hum', num: 300 }] }, z = loadPacks([baseText, JSON.stringify(small)]); assert.deepEqual(z.packs[1].errors, []);
   const zed = coded([{ ...newOwned(z.content, 1, 'zed:owl', 20), training: ['speed'], nick: 'Zo' }], z.content, z.packs), bytes = [...atob(zed.slice(4).replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)), text = word => [word.length, ...new TextEncoder().encode(word)], four = n => [24, 16, 8, 0].map(by => n >>> by & 255), hash = i => four(z.packs[i].hash), hush = content.moves.get('base:hush_now').num;
-  assert.deepEqual(bytes.slice(0, -4), [1, 1, 20, 2, ...text('base'), 1, 0, ...hash(0), ...text('zed'), 3, 12, ...hash(1), 1, 1, 127, 0, 2, 0, hush, 1, 172, 2, 1, 3, ...text('Zo')]); assert.deepEqual(bytes.slice(-4), four(crc32(bytes.slice(0, -4)))); assert.deepEqual(read(zed, z.content, z.packs).team, [{ id: 'zed:owl', level: 20, moves: ['base:hush_now', 'zed:hum'], training: ['speed'], nick: 'Zo' }]);
+  assert.deepEqual(bytes.slice(0, -4), [1, 1, 20, 2, ...text('base'), 1, 1, ...hash(0), ...text('zed'), 3, 12, ...hash(1), 1, 1, 127, 0, 2, 0, hush, 1, 172, 2, 1, 3, ...text('Zo')]); assert.deepEqual(bytes.slice(-4), four(crc32(bytes.slice(0, -4)))); assert.deepEqual(read(zed, z.content, z.packs).team, [{ id: 'zed:owl', level: 20, moves: ['base:hush_now', 'zed:hum'], training: ['speed'], nick: 'Zo' }]);
   assert.deepEqual(read(zed).error.gaps, { id: 'zed', version: '3.12' });
 });
 test('every code can be pasted anywhere, and only a whole one is taken', () => {
@@ -100,5 +100,5 @@ test('a forged code: which creature is wrong, and how many moves are right', () 
 
 test('a forged code: how many packs and creatures, and what they are called', () => {
   assert.equal(reading(b => { b[3] = 33; }), 'codeBroken'); assert.equal(reading(b => { b[3] = 32; }), 'codeNeedsPack'); assert.equal(reading(b => [...b.slice(0, HEAD), 0]), 'codeBroken', 'nobody at all');
-  assert.deepEqual(read(forged(b => { b.splice(4, 5, 30, ...Array(30).fill(120)); })).error, { key: 'codeNeedsPack', gaps: { id: 'x'.repeat(24), version: '1.0' } });
+  assert.deepEqual(read(forged(b => { b.splice(4, 5, 30, ...Array(30).fill(120)); })).error, { key: 'codeNeedsPack', gaps: { id: 'x'.repeat(24), version: '1.1' } });
 });

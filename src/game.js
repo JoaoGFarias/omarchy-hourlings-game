@@ -68,7 +68,9 @@ function meetFolk() {
   }
 }
 const giftPicture = id => paper(`gift ${id}`, c => { const tone = ['#7fe0e0', '#ffcf5a', '#c9a36b', '#ffb347', '#fff0c4', '#e88a5a', '#b46ad0'][[...find(world.content, 'gifts', id).id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 7], line = w => { c.lineWidth = w; c.strokeStyle = '#4a3140'; c.lineJoin = 'round'; c.stroke(); }; oval(c, 0, -78, 46, 40); c.fillStyle = tone; c.fill(); line(7); oval(c, -14, -92, 13, 9); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); smooth(c, [[-66, -66], [66, -66], [50, -6], [-50, -6]]); c.fillStyle = '#d99a5c'; c.fill(); line(7); for (const x of [-26, 0, 26]) { c.beginPath(); c.moveTo(x, -58); c.lineTo(x * 0.8, -12); line(4); } });
-function fillHud() { put_('area', inWords(world.content.areas.get(g.area).name)); const now = goals(world.content, g).at(-1); put_('task', now ? inWords(now.text) : ''); }
+// The newest task that isn't done; the last one done, if there is nothing to do.
+const goalNow = () => { const all = goals(world.content, g); return all.findLast(one => !one.done) ?? all.at(-1); };
+function fillHud() { put_('area', inWords(world.content.areas.get(g.area).name)); const now = goalNow(); put_('task', now ? inWords(now.text) : ''); }
 function herald(text, seconds = 2.2) { $('herald').textContent = text; $('herald').className = 'show'; clearTimeout(herald.timer); herald.timer = setTimeout(() => { $('herald').className = ''; }, seconds * 1000); }
 
 // ---- Layers over the world: talking, matches, choosing three, handing over, and the book
@@ -91,7 +93,8 @@ function nextShow() {
   const one = queue.shift();
   if (!one) { if (layer === 'talk') closeLayer(); meetFolk(); keep(); if (finished) { const done = finished; finished = null; resume_ = true; sound(523, 0.4, 'triangle', 784, 0.15); score = Object.values(g.journal).reduce((n, j) => n + j.joined, 0); endRound(true, { title: say('chapterDone'), detail: say('chapterSays', { quest: nameOf('quests', done), n: score }) }); } return; }
   if (one.do === 'quest') { herald(nameOf('quests', one.quest), 3); sound(392, 0.3, 'triangle', 587, 0.12); nextShow(); return; }
-  if (one.do === 'done') { finished = one.quest; nextShow(); return; }
+  // A chapter ends with the quest its phase names; other quests end with a word.
+  if (one.do === 'done') { if ([...world.content.phases.values()].some(p => p.quests.includes(one.quest))) finished = one.quest; else herald(say('questDone', { quest: nameOf('quests', one.quest) }), 3); nextShow(); return; }
   if (one.do === 'fight') { openPick({ kind: 'rival', rival: one.rival }); return; }
   const who = one.by ? nameOf('people', one.by) : one.gift ? say('gotGift') : '', text = one.gift ? say('gave', { n: one.count, gift: nameOf('gifts', one.gift) }) : typeof one.text === 'string' ? one.text : inWords(one.text), art = one.by ? personPicture(world.content, one.by) : one.gift ? giftPicture(one.gift) : one.creature ? portrait(world.content, one.creature) : null;
   if (one.gift) sound(660, 0.16, 'triangle', 990, 0.12); else sound(300 + (one.by ?? 'x').length * 11, 0.05, 'triangle', 330, 0.07);
@@ -106,20 +109,21 @@ const showAll = list_ => { queue.push(...list_); nextShow(); };
 const pieces = el => el.nodeType === 3 ? [el.textContent.trim()] : el.nodeType !== 1 || el.type === 'file' ? [] : el.hasAttribute('aria-label') ? [el.getAttribute('aria-label')] : [...el.childNodes].flatMap(pieces).filter(Boolean);
 function readOut(el) { return el.disabled ? [] : el.matches('button, p, h2, h3, li, [aria-label]') || !el.querySelector('div, button, p, h2, h3, ul, textarea, input') ? [listed(pieces(el), LANG)].filter(Boolean) : [...el.children].flatMap(readOut); }
 const steps = n => say('steps', { n: Math.max(1, Math.round(n)) }), thingName = t => ['creatures', 'people', 'gifts'].includes(t.kind) ? nameOf(t.kind, t.id) : say(`thing_${t.kind}`), whereIs = t => say('whereIs', { what: thingName(t), where: say(`to_${heading(t.x - g.x, t.y - g.y)}`), far: steps(t.far) });
-function standing() { const now = goals(world.content, g).at(-1), near = nearby(world.content, g).slice(0, 4); return sentences([inWords(world.content.areas.get(g.area).name), now && inWords(now.text), ...near.map(whereIs)], LANG); }
+function standing() { const now = goalNow(), near = nearby(world.content, g).slice(0, 4); return sentences([inWords(world.content.areas.get(g.area).name), now && inWords(now.text), ...near.map(whereIs)], LANG); }
 function describe() { const near = nearby(world.content, g); spot_ = clamp(spot_, 0, Math.max(0, near.length - 1)); mirror(say('places'), near.map(whereIs), spot_, i => goTo(near[i])); }
 function goTo(t) { closeLayer(); way = route(world.content.areas.get(g.area), g, t) ?? null; goal_ = t; if (way) tell(say('walkingTo', { what: thingName(t) })); else { goal_ = null; urge(say('noWay')); } }
+const clockSays = () => { const now = mood(world.content, g); return now.clock ? inWords(now.clock) : say(now.going ? 'clockGoes' : 'clockStill'); };
 function interact(t) {
   way = goal_ = null;
   if (t.kind === 'people') showAll(talk(world.content, g, t.id));
   else if (t.kind === 'creatures') { const made = meet(world.content, g, t, roll); startMatch({ kind: 'wild', thing: t, mind: 'gentle', habits: [] }, made, [g.team.slice(0, IN_MATCH), made.foes]); }
-  else if (t.kind === 'sign') showAll((world.content.areas.get(g.area).signs ?? []).map(text => ({ do: 'say', text }))); else if (t.kind === 'clock') showAll([{ do: 'say', text: say(mood(world.content, g).mist < 0.4 ? 'clockGoes' : 'clockStill') }]);
+  else if (t.kind === 'sign') showAll((world.content.areas.get(g.area).signs ?? []).map(text => ({ do: 'say', text }))); else if (t.kind === 'clock') showAll([{ do: 'say', text: clockSays() }]);
   else if (t.kind === 'camp') { g.resting = {}; meetFolk(); sound(330, 0.3, 'triangle', 440, 0.1); tell(say('rested')); openBook('team'); }
   else pickUp(t);
 }
 function pickUp(t) { take(g, t); const one = folk.get(t.key); if (one) burst('stars', '#ffe08a', one.f.group.position.clone().add(new THREE.Vector3(0, 0.6, 0))); meetFolk(); sound(660, 0.16, 'triangle', 990, 0.14); const text = say('gave', { n: 1, gift: nameOf('gifts', t.id) }); herald(text); tell(text); keep(); }
 function leaveBy(side) {
-  const to = ways(world.content, g.area, side); if (!to.length) { if (waitExit <= 0) { waitExit = 4; herald(say('roadEnds')); tell(say('roadEnds')); } return; }
+  const to = ways(world.content, g.area, side, g); if (!to.length) { if (waitExit <= 0) { waitExit = 4; herald(say('roadEnds')); tell(say('roadEnds')); } return; }
   const go_ = id => { arrive(world.content, g, id, side); enter(); keep(); const name_ = nameOf('areas', id); herald(name_); tell(name_); const show_ = advance(world.content, g); if (show_.length) showAll(show_); };
   way = goal_ = null; if (to.length === 1) go_(to[0]); else showAll([{ do: 'ask', text: say('whichWay'), options: to.map(id => nameOf('areas', id)), act: n => go_(to[n]) }]);
 }
@@ -265,7 +269,7 @@ const bar = (kind, k, text) => { const b = make('div', { class: `bar ${kind} ${k
 function lookAt(now = false, dt = 0) {
   const at = layer === 'match' || m ? [STAGE.x, STAGE.y + 2.7, STAGE.z + 8.4, STAGE.x, 0.35 + (innerHeight < 500 ? -0.4 : 0), STAGE.z - 1] : [g.x, VIEW.up, g.y + VIEW.back, g.x, 1.1, g.y - VIEW.ahead], k = now || calm() ? 1 : 1 - Math.exp(-7 * dt);
   const p = camera.position; p.set(p.x + (at[0] - p.x) * k, p.y + (at[1] - p.y) * k, p.z + (at[2] - p.z) * k); lookAt.to = (lookAt.to ?? new THREE.Vector3()).lerp(new THREE.Vector3(at[3], at[4], at[5]), k); camera.lookAt(lookAt.to);
-  sun.target.position.set(lookAt.to.x, 0, lookAt.to.z); sun.target.updateMatrixWorld(); sun.position.set(lookAt.to.x + 9, 14, lookAt.to.z + 5);
+  sun.target.position.set(lookAt.to.x, 0, lookAt.to.z); sun.target.updateMatrixWorld(); sun.position.set(lookAt.to.x + sunAt.x, sunAt.y, lookAt.to.z + 5);
 }
 let _told = 0, _shadowAt = '', reached;
 function draw(dt) {

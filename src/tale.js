@@ -40,8 +40,8 @@ export function route(area, from, to) {
 export function things(content, g) {
   const area = content.areas.get(g.area), all = [];
   area.map.forEach((row, y) => [...row].forEach((char, x) => {
-    const what = area.legend[char], key = `${g.area} ${x},${y}`, kind = what === 'camp' || what === 'sign' || what === 'clock' ? what : ['creatures', 'people', 'gifts'].find(name => find(content, name, what));
-    if (!kind || g.taken.includes(key) || g.resting[key] > g.time) return;
+    const what = area.legend[char], key = `${g.area} ${x},${y}`, only = area.only?.[char], kind = what === 'camp' || what === 'sign' || what === 'clock' ? what : ['creatures', 'people', 'gifts'].find(name => find(content, name, what));
+    if (!kind || (only && !holds(g, only)) || g.taken.includes(key) || g.resting[key] > g.time) return;
     all.push({ kind, id: what, x, y, key });
   }));
   return all;
@@ -50,10 +50,10 @@ export const nearby = (content, g) => things(content, g).map(one => ({ ...one, f
 export const inReach = (content, g) => nearby(content, g).find(one => one.far <= REACH) ?? null;
 export function heading(dx, dy) { const names = ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast']; return names[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8]; }
 
-// Where a side leads: to areas that hang on this one, or back to the one this hangs on.
+// Where a side leads: to areas that hang on this one, or back to the one this hangs on. Some roads open after a quest.
 const FACING = { north: 'south', south: 'north', east: 'west', west: 'east' };
-export function ways(content, id, side) {
-  const { link } = content.areas.get(id), on = [...content.areas.values()].filter(a => a.link?.from === id && a.link.side === side).map(a => a.id);
+export function ways(content, id, side, g) {
+  const { link } = content.areas.get(id), on = [...content.areas.values()].filter(a => a.link?.from === id && a.link.side === side && (!a.link.after || isDone(content, g, a.link.after))).map(a => a.id);
   return link && FACING[link.side] === side ? [link.from, ...on] : on;
 }
 export function arrive(content, g, id, side = null) {
@@ -62,13 +62,13 @@ export function arrive(content, g, id, side = null) {
 }
 // The look of an area now, with the changes your choices made.
 export function mood(content, g) {
-  const area = content.areas.get(g.area), now = { sky: area.sky, mist: area.mist ?? 0, ground: { ...area.ground } };
+  const area = content.areas.get(g.area), now = { sky: area.sky, mist: area.mist ?? 0, light: area.light ?? {}, clock: area.clock ?? null, going: false, ground: { ...area.ground } };
   for (const { if: flag, ground, ...rest } of area.changes ?? []) if (holds(g, flag)) { Object.assign(now, rest); Object.assign(now.ground, ground); }
   return now;
 }
 
 // ---- Quests
-const holds = (g, flag) => flag[0] === '!' ? !g.flags.includes(flag.slice(1)) : g.flags.includes(flag);
+const holds = (g, flags) => [flags].flat().every(flag => flag[0] === '!' ? !g.flags.includes(flag.slice(1)) : g.flags.includes(flag));
 const joined = g => Object.values(g.journal).reduce((sum, one) => sum + one.joined, 0);
 export const isDone = (content, g, id) => (g.quests[id]?.at ?? 0) >= content.quests.get(id).steps.length;
 function met(content, g, cond, event) {

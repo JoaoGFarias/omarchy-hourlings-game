@@ -176,12 +176,13 @@ export const LIKES = {
   healed: t => t.move?.effects.some(e => e.do === 'heal'), acted_first: t => t.first && !!t.move, no_attack: t => !t.move?.power, light_move: t => t.move?.breath <= 2,
   no_heavy: t => !(t.move?.breath >= 6), took_hit: t => t.hit && t.choice.do !== 'switch' && t.up, switched: t => t.choice.do === 'switch', waited: t => t.choice.do === 'rest',
   move_type: (t, like) => t.move?.type === like.type, shielded: t => t.move?.effects.some(e => e.do === 'shield'), status_move: t => t.move?.effects.some(e => e.do === 'status'), any_gift: t => t.choice.do === 'gift',
+  stayed: t => t.choice.do !== 'switch' && t.up, new_move: t => !!t.move && !t.again,
 };
 function warm(s, choice, first, out) {
-  const me = active(s, 0), it = active(s, 1), w = s.wild, move = me.moves[choice.n], turn = { choice, move, first, hit: out.some(e => e.how === 'hit' && e.side === 0), up: me.hp > 0 };
+  const me = active(s, 0), it = active(s, 1), w = s.wild, move = me.moves[choice.n], turn = { choice, move, first, hit: out.some(e => e.how === 'hit' && e.side === 0), up: me.hp > 0, again: out.find(e => e.type === 'move' && e.side === 0)?.again };
   if (!it.hp) return;
   if (!w.half && it.hp * 2 < it.max) { w.half = true; trusts(s, 25, 'half', out); }
   w.likes.forEach((like, n) => { if (LIKES[like.when](turn, like)) w.counts[n]++; if (!w.liked && w.counts[n] >= (like.times ?? 1)) { w.liked = true; trusts(s, 35, 'like', out); } });
   if (!move?.power) trusts(s, 10, 'calm', out);
-  if (out.find(e => e.type === 'move' && e.side === 0)?.again) trusts(s, -10, 'again', out);
+  if (turn.again) trusts(s, -10, 'again', out);
 }

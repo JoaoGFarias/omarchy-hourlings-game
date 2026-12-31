@@ -3,18 +3,20 @@ import { MINDS } from './minds.js';
 // Packs: the base game and what others add to it. A pack is one JSON file, and only ever data. It is read with
 // JSON.parse, checked field by field, and used whole or not at all. Problems are data too, { path, key, gaps, hint },
 // so the game can say them in the player's language.
+// What an area's buildings, trees and hills look like.
+export const STYLES = ['village', 'terrace', 'town', 'brick', 'city', 'market', 'dial'];
 export const FORMAT = 1, KINDS = ['creatures', 'moves', 'traits', 'gifts', 'people', 'rivals', 'areas', 'quests', 'phases'];
 export const LIMITS = { bytes: 1048576, depth: 12, text: 600, creatures: 200, items: 400, parts: 64, side: 64 };
 export const PLANS = ['blob', 'quadruped', 'biped', 'bird', 'serpent', 'fish', 'insect', 'floater'];
 export const PARTS = {
-  ears: ['long', 'round', 'point', 'reed', 'leaf', 'tuft'], eyes: ['bright', 'sleepy', 'keen', 'round', 'glow', 'dot'], snout: ['beak', 'muzzle', 'button', 'long', 'bill', 'fangs'], tail: ['fan', 'curl', 'puff', 'leaf', 'wisp', 'stub'],
-  wings: ['feather', 'square', 'leaf', 'shawl', 'fin', 'small'], shell: ['bowl', 'fountain', 'pillar', 'orchard', 'pot', 'kiln'], top: ['hood', 'cone', 'chimney', 'roofs', 'flame', 'crest'], fin: ['dial', 'grand', 'sail', 'spikes', 'mane', 'reeds'],
+  ears: ['long', 'round', 'point', 'reed', 'leaf', 'tuft'], eyes: ['bright', 'sleepy', 'keen', 'round', 'glow', 'dot'], snout: ['beak', 'muzzle', 'button', 'long', 'bill', 'fangs'], tail: ['fan', 'curl', 'puff', 'leaf', 'wisp', 'stub', 'arms'],
+  wings: ['feather', 'square', 'leaf', 'shawl', 'fin', 'small'], shell: ['bowl', 'fountain', 'pillar', 'orchard', 'pot', 'kiln'], top: ['hood', 'cone', 'chimney', 'roofs', 'flame', 'crest', 'parasol', 'horns', 'leaves'], fin: ['dial', 'grand', 'sail', 'spikes', 'mane', 'reeds'],
   throat: ['bell', 'peal', 'ruff', 'scarf', 'lantern', 'gem'], mark: ['cheeks', 'belly', 'socks', 'mask', 'star', 'drops'],
 };
 export const PATTERNS = ['none', 'rings', 'spots', 'cracks', 'stripes', 'checks', 'petals', 'stars'], IDLES = ['breathe', 'sway', 'hop', 'float', 'shiver'], SHOWS = ['drops', 'petals', 'rays', 'embers', 'rings', 'stars'];
 export const HAIR = ['short', 'long', 'bun', 'curls', 'cap', 'scarf'], EXTRAS = ['none', 'satchel', 'net', 'apron', 'tools', 'hat'];
 // What a square of a map can be. The first list can be walked on.
-export const OPEN = ['grass', 'path', 'flowers', 'reeds', 'bridge', 'sand', 'camp'], SHUT = ['water', 'trees', 'rock', 'fence', 'house', 'mill', 'barley', 'sign', 'clock', 'lamp', 'hill'];
+export const OPEN = ['grass', 'path', 'flowers', 'reeds', 'bridge', 'sand', 'camp'], SHUT = ['water', 'trees', 'rock', 'fence', 'house', 'mill', 'barley', 'sign', 'clock', 'lamp', 'hill', 'wall', 'kiln', 'pot', 'stall', 'well'];
 
 // The checksum that team codes and packs share.
 export function crc32(bytes) {
@@ -50,6 +52,8 @@ const number = (lo, hi, whole = true) => (v, path, c) => (typeof v === 'number' 
 const oneOf = list => (v, path, c) => list.includes(v) || bad(c, path, 'notOne', { value: shown_(v) }, typeof v === 'string' ? nearest(v, list) : null);
 const matches = (pattern, key) => (v, path, c) => (typeof v === 'string' && pattern.test(v)) || bad(c, path, key, { value: shown_(v) });
 const colour = matches(/^#[0-9a-f]{6}$/i, 'needColour'), flag = matches(/^!?[a-z0-9_]+:[a-z0-9_]+$/, 'badId'), semver = matches(NUMBERS, 'needVersion'), yes = oneOf([true]);
+// One flag, or several that must all hold.
+const flags = (v, path, c) => (Array.isArray(v) ? list(flag, 1, 4) : flag)(v, path, c);
 const line_ = (v, path, c) => {
   if (typeof v !== 'string' || !v.trim() || v.length > LIMITS.text) return bad(c, path, 'needText', { n: LIMITS.text });
   return !/https?:|www\.|[<>\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/i.test(v) || bad(c, path, 'plainText');
@@ -92,8 +96,9 @@ const until = when('when', { enter_area: [{ area: ref('areas') }], talked: [{ pe
 const VERBS = {
   say: texts, ask: shape({ text: texts, options: list(shape({ text: texts, set: ownFlag }), 2, 4) }), until, give: shape({ gift: ref('gifts'), count: number(1, 20) }), fight: ref('rivals'), set: ownFlag, rest: yes, goal: texts,
 };
-const step = (v, path, c) => { const verb = isObject(v) ? Object.keys(VERBS).find(name => Object.hasOwn(v, name)) : null; return verb ? shape({ [verb]: VERBS[verb] }, { if: flag, by: ref('people') })(v, path, c) : bad(c, path, 'needStep', { list: Object.keys(VERBS).join(', ') }); };
-const GROUND = { grass: colour, path: colour, water: colour, leaf: colour, flower: colour, hill: colour, crop: colour }, id = own, num = number(1, 999), level = number(1, 30), sky = list(colour, 2, 3), mist = number(0, 1, false);
+const step = (v, path, c) => { const verb = isObject(v) ? Object.keys(VERBS).find(name => Object.hasOwn(v, name)) : null; return verb ? shape({ [verb]: VERBS[verb] }, { if: flags, by: ref('people') })(v, path, c) : bad(c, path, 'needStep', { list: Object.keys(VERBS).join(', ') }); };
+const GROUND = { grass: colour, path: colour, water: colour, leaf: colour, flower: colour, hill: colour, crop: colour }, id = own, num = number(1, 999), level = number(1, 30), sky = list(colour, 2, 3), mist = number(0, 1, false),
+  light = shape({}, { sun: colour, strong: number(0, 2, false), high: number(0, 1, false), side: number(-1, 1, false), air: colour, soft: number(0, 2, false), glow: number(0, 1, false), night: yes });
 const stats = shape(Object.fromEntries(['hp', 'might', 'guard', 'speed'].map(name => [name, number(30, 110)])));
 
 export const CHECKS = {
@@ -110,10 +115,11 @@ export const CHECKS = {
     if (v.hook) { const n = Math.round(weight(v)); if (n > HOOKS[v.hook]) bad(c, path, 'overBudget', { n, max: HOOKS[v.hook], breath: 0 }); }
   }),
   gifts: shape({ id, name: texts, about: texts }),
-  people: shape({ id, name: texts, look: shape({ skin: colour, hair: colour, style: oneOf(HAIR), coat: colour, legs: colour }, { extra: oneOf(EXTRAS) }), lines: list(shape({ say: texts }, { if: flag }), 1, 12) }),
+  people: shape({ id, name: texts, look: shape({ skin: colour, hair: colour, style: oneOf(HAIR), coat: colour, legs: colour }, { extra: oneOf(EXTRAS) }), lines: list(shape({ say: texts }, { if: flags }), 1, 12) }),
   rivals: shape({ id, person: ref('people'), team: list(shape({ creature: ref('creatures'), level }), 1, 4) }, { mind: oneOf(MINDS), habits: list(oneOf(['restless', 'careful', 'trickster']), 0, 3) }),
   areas: shape({ id, name: texts, sky, map: list((v, path, c) => (typeof v === 'string' && v.length > 0 && v.length <= LIMITS.side) || bad(c, path, 'mapSize', { n: LIMITS.side }), 3, LIMITS.side), legend: (v, path, c) => { if (!isObject(v)) return bad(c, path, 'needObject'); for (const [char, thing] of Object.entries(v)) (String(thing).includes(':') ? ref('creatures', 'people', 'gifts') : oneOf([...OPEN, ...SHUT]))(thing, `${path}.${char}`, c); }, level: list(level, 2, 2) },
-    { ground: shape({}, GROUND), mist, link: shape({ from: ref('areas'), side: oneOf(['north', 'south', 'east', 'west']) }), signs: list(texts, 0, 12), changes: list(shape({ if: flag }, { sky, ground: shape({}, GROUND), mist }), 0, 6) }, mapWorks),
+    { ground: shape({}, GROUND), mist, style: oneOf(STYLES), light, link: shape({ from: ref('areas'), side: oneOf(['north', 'south', 'east', 'west']) }, { after: ref('quests') }), signs: list(texts, 0, 12), clock: texts, changes: list(shape({ if: flags }, { sky, ground: shape({}, GROUND), mist, light, clock: texts, going: yes }), 0, 6),
+      only: (v, path, c) => { if (!isObject(v)) return bad(c, path, 'needObject'); for (const [char, one] of Object.entries(v)) flags(one, `${path}.${char}`, c); } }, mapWorks),
   quests: shape({ id, name: texts, start: until, steps: list(step, 1, 80) }),
   phases: shape({ id, name: texts, areas: list(ref('areas'), 1, 12), quests: list(ref('quests'), 0, 24) }, { after: ref('phases') }),
 };
@@ -204,7 +210,7 @@ function addPack(content, p, clashes) {
 }
 const LOOKS = /^(look|show|about)/, PATCHABLE = {
   creatures: ['stats.hp', 'stats.might', 'stats.guard', 'stats.speed', 'likes', 'gift', 'moves', 'about', 'look.palette', 'look.parts', 'look.body', 'look.pattern', 'look.idle'], moves: ['power', 'breath', 'effects', 'show'], traits: ['about'], gifts: ['about'],
-  people: ['lines'], rivals: ['mind', 'habits', 'team'], areas: ['signs', 'level', 'sky', 'mist', 'ground', 'changes'], quests: ['name'], phases: ['areas', 'quests'],
+  people: ['lines'], rivals: ['mind', 'habits', 'team'], areas: ['signs', 'level', 'sky', 'mist', 'ground', 'changes', 'style', 'light'], quests: ['name'], phases: ['areas', 'quests'],
 };
 function change(next, { target, op, path: field, value }, path, c, met) {
   const kind = KINDS.find(name => next[name].has(next.aliases.get(target) ?? target)), key = next.aliases.get(target) ?? target;

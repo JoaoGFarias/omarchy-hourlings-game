@@ -35,10 +35,12 @@ export function gain(content, owned, xp) {
 }
 
 const bare = id => id.split(':')[1];
+// A creature that never grows is small like the others until the level at which they grow.
+const SMALL = 0.82, smaller = (content, { id, grows }, level) => level < 12 && !grows && ![...content.creatures.values()].some(one => one.grows?.to === id);
 export function fighterOf(content, { id, level, moves, training }) {
-  const { types, stats, trait } = find(content, 'creatures', id), more = training.slice(0, TRAINS_AT.filter(at => level >= at).length), wise = trait ? find(content, 'traits', trait) : null;
+  const kind = find(content, 'creatures', id), size = smaller(content, kind, level) ? SMALL : 1, { types, stats, trait } = kind, more = training.slice(0, TRAINS_AT.filter(at => level >= at).length), wise = trait ? find(content, 'traits', trait) : null;
   return makeFighter({
-    creature: id, level, types: types.map(bare), stats: Object.fromEntries(TRAINED.map(name => [name, stats[name] + 4 * more.filter(t => t === name).length])),
+    creature: id, level, types: types.map(bare), stats: Object.fromEntries(TRAINED.map(name => [name, Math.round(stats[name] * size) + 4 * more.filter(t => t === name).length])),
     moves: moves.map(m => { const move = find(content, 'moves', m); return { id: m, type: bare(move.type), power: move.power ?? 0, breath: move.breath, priority: move.priority ?? 0, effects: move.effects }; }),
     trait: wise && { id: trait, hook: wise.hook, effects: wise.effects, immune: wise.immune },
   });

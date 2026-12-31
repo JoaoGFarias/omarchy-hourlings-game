@@ -1,9 +1,9 @@
 {
   "format": 1,
   "id": "base",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {"en":"Hourlings","zh":"时灵"},
-  "about": {"en":"The base game: Dawn Valley.","pt":"O jogo base: Vale da Aurora.","es":"El juego base: Valle del Alba.","fr":"Le jeu de base : Vallée de l’Aube.","de":"Das Grundspiel: Morgental.","zh":"基础游戏：黎明谷。"},
+  "about": {"en":"The base game: six hours, six regions, thirty Hourlings.","pt":"O jogo base: seis horas, seis regiões, trinta Hourlings.","es":"El juego base: seis horas, seis regiones, treinta Hourlings.","fr":"Le jeu de base : six heures, six régions, trente Hourlings.","de":"Das Grundspiel: sechs Stunden, sechs Gegenden, dreißig Hourlings.","zh":"基础游戏：六个时辰，六个地区，三十只时灵。"},
   "authors": ["Hourlings"],
   "license": "MIT",
   "creatures": [
@@ -13,7 +13,7 @@
       "name": {"en":"Brindew","zh":"盛露兔"},
       "about": {"en":"A hare with a snail’s patience. Its shell is a bowl, and it hates to spill.","pt":"Uma lebre com paciência de caracol. Seu casco é uma tigela, e ela detesta derramar.","es":"Una liebre con paciencia de caracol. Su concha es un cuenco y odia derramarlo.","fr":"Un lièvre patient comme un escargot. Sa coquille est un bol, et il déteste renverser.","de":"Ein Hase mit der Geduld einer Schnecke. Sein Haus ist eine Schale, und er verschüttet ungern.","zh":"像蜗牛一样有耐心的兔子。它的壳是一只碗，最怕洒出来。"},
       "types": ["base:dew"],
-      "stats": {"hp":60,"might":50,"guard":59,"speed":54},
+      "stats": {"hp":60,"might":50,"guard":58,"speed":54},
       "trait": "base:full_bowl",
       "gift": "base:dew_jelly",
       "grows": {"to":"base:fontlever","level":12},
@@ -27,7 +27,7 @@
       "name": {"en":"Fontlever","zh":"涌泉兔"},
       "about": {"en":"The bowl became a fountain. Birds queue for it, and it lets them.","pt":"A tigela virou uma fonte. Os pássaros fazem fila, e ela deixa.","es":"El cuenco se hizo fuente. Los pájaros hacen cola y ella los deja.","fr":"Le bol est devenu une fontaine. Les oiseaux font la queue, et il les laisse faire.","de":"Aus der Schale wurde ein Brunnen. Vögel stehen Schlange, und er lässt sie.","zh":"碗变成了喷泉。鸟儿排着队来喝水，它也不赶。"},
       "types": ["base:dew"],
-      "stats": {"hp":73,"might":66,"guard":72,"speed":62},
+      "stats": {"hp":74,"might":68,"guard":73,"speed":62},
       "trait": "base:full_bowl",
       "gift": "base:dew_jelly",
       "moves": [[1,"base:drip_tap"],[18,"base:deep_root"]],
@@ -40,7 +40,7 @@
       "name": {"en":"Larkspurt","zh":"铃花雀"},
       "about": {"en":"It waters gardens by singing at them. The flower at its throat is the loud part.","pt":"Rega jardins cantando para eles. A flor na garganta é a parte barulhenta.","es":"Riega los jardines cantándoles. La flor de su garganta es la parte ruidosa.","fr":"Elle arrose les jardins en chantant. La fleur à sa gorge fait tout le bruit.","de":"Sie gießt Gärten, indem sie ihnen vorsingt. Laut ist die Blüte an ihrer Kehle.","zh":"它用歌声浇花园。喉咙上的那朵花才是最响的地方。"},
       "types": ["base:dew","base:bloom"],
-      "stats": {"hp":55,"might":65,"guard":54,"speed":56},
+      "stats": {"hp":58,"might":65,"guard":57,"speed":50},
       "trait": "base:dawn_chorus",
       "gift": "base:honey_crumb",
       "grows": {"to":"base:carillark","level":13},
@@ -54,7 +54,7 @@
       "name": {"en":"Carillark","zh":"钟楼雀"},
       "about": {"en":"A whole peal of bells in one bird. Villages without a clock keep one.","pt":"Um carrilhão inteiro num só pássaro. Vilas sem relógio têm uma.","es":"Un carillón entero en un solo pájaro. Los pueblos sin reloj tienen una.","fr":"Tout un carillon dans un seul oiseau. Les villages sans horloge en gardent une.","de":"Ein ganzes Glockenspiel in einem Vogel. Dörfer ohne Uhr halten sich eine.","zh":"一只鸟身上挂着整组编钟。没有钟的村子都会养一只。"},
       "types": ["base:dew","base:bloom"],
-      "stats": {"hp":71,"might":75,"guard":70,"speed":64},
+      "stats": {"hp":74,"might":75,"guard":73,"speed":56},
       "trait": "base:dawn_chorus",
       "gift": "base:honey_crumb",
       "moves": [[1,"base:petal_flick"],[18,"base:downpour"]],
@@ -67,7 +67,7 @@
       "name": {"en":"Tumbelisk","zh":"滚碑龟"},
       "about": {"en":"It rolls downhill, stops, and stands there for a year like a monument.","pt":"Rola ladeira abaixo, para e fica ali um ano, como um monumento.","es":"Rueda cuesta abajo, se para y se queda un año allí, como un monumento.","fr":"Il roule en bas de la pente, s’arrête et reste là un an, comme un monument.","de":"Rollt den Hang hinab, hält an und steht dann ein Jahr lang da wie ein Denkmal.","zh":"它滚下山坡，停住，然后像纪念碑一样站上一年。"},
       "types": ["base:bloom"],
-      "stats": {"hp":64,"might":52,"guard":63,"speed":40},
+      "stats": {"hp":63,"might":52,"guard":62,"speed":40},
       "trait": "base:steady_pillar",
       "gift": "base:seed_cake",
       "grows": {"to":"base:obelorchard","level":14},
@@ -81,7 +81,7 @@
       "name": {"en":"Obelorchard","zh":"果园碑龟"},
       "about": {"en":"An orchard took root on the pillar. It has opinions about pruning.","pt":"Um pomar criou raízes no pilar. Ele tem opiniões sobre poda.","es":"Un huerto echó raíces en el pilar. Tiene opiniones sobre la poda.","fr":"Un verger a pris racine sur le pilier. Il a un avis sur la taille des arbres.","de":"Auf der Säule wurzelt ein Obstgarten. Zum Baumschnitt hat er eine Meinung.","zh":"石碑上长出了一片果园。对于修剪枝条，它很有主见。"},
       "types": ["base:bloom"],
-      "stats": {"hp":77,"might":65,"guard":75,"speed":50},
+      "stats": {"hp":78,"might":66,"guard":77,"speed":50},
       "trait": "base:steady_pillar",
       "gift": "base:seed_cake",
       "moves": [[1,"base:petal_flick"],[18,"base:glaze_over"]],
@@ -94,7 +94,7 @@
       "name": {"en":"Gnomule","zh":"日晷骡"},
       "about": {"en":"Its fin is a sundial that tells the wrong time. It will not be corrected.","pt":"Sua barbatana é um relógio de sol que marca a hora errada. Não aceita correções.","es":"Su aleta es un reloj de sol que da mal la hora. No admite correcciones.","fr":"Sa nageoire est un cadran solaire qui donne la mauvaise heure. Inutile de le corriger.","de":"Seine Flosse ist eine Sonnenuhr, die falsch geht. Verbessern lässt es sich nicht.","zh":"背上的鳍是个走不准的日晷。谁纠正它都没用。"},
       "types": ["base:blaze"],
-      "stats": {"hp":56,"might":58,"guard":54,"speed":58},
+      "stats": {"hp":54,"might":57,"guard":52,"speed":58},
       "trait": "base:crooked_shade",
       "gift": "base:sun_toffee",
       "grows": {"to":"base:solstallion","level":13},
@@ -108,7 +108,7 @@
       "name": {"en":"Solstallion","zh":"至日骏"},
       "about": {"en":"Now the dial is right, twice a year, and it lets everyone know.","pt":"Agora o relógio acerta, duas vezes por ano, e ele avisa todo mundo.","es":"Ahora el reloj acierta, dos veces al año, y se lo cuenta a todos.","fr":"Le cadran est juste, deux fois par an, et il le fait savoir à tous.","de":"Jetzt geht die Uhr richtig, zweimal im Jahr, und alle erfahren es.","zh":"现在日晷准了，一年准两次，而且它要让所有人都知道。"},
       "types": ["base:blaze"],
-      "stats": {"hp":63,"might":64,"guard":63,"speed":74},
+      "stats": {"hp":63,"might":64,"guard":62,"speed":74},
       "trait": "base:crooked_shade",
       "gift": "base:sun_toffee",
       "moves": [[1,"base:sunspeck"],[18,"base:pillow_press"]],
@@ -121,7 +121,7 @@
       "name": {"en":"Kilnip","zh":"陶罐獾"},
       "about": {"en":"A badger of cracked pots. The glow inside is supper, usually.","pt":"Um texugo de potes rachados. O brilho lá dentro costuma ser o jantar.","es":"Un tejón de cacharros agrietados. El brillo de dentro suele ser la cena.","fr":"Un blaireau fait de pots fêlés. La lueur à l’intérieur, c’est souvent le dîner.","de":"Ein Dachs aus gesprungenen Töpfen. Was drinnen glüht, ist meist das Abendessen.","zh":"由裂开的陶罐拼成的獾。里面发光的，通常是晚饭。"},
       "types": ["base:kiln"],
-      "stats": {"hp":61,"might":58,"guard":61,"speed":44},
+      "stats": {"hp":59,"might":58,"guard":61,"speed":44},
       "trait": "base:warm_inside",
       "gift": "base:ash_ginger",
       "grows": {"to":"base:brockiln","level":12},
@@ -135,7 +135,7 @@
       "name": {"en":"Brockiln","zh":"窑背獾"},
       "about": {"en":"A walking kiln. Bread left near it is done when it says so.","pt":"Um forno que anda. O pão deixado por perto fica pronto quando ele decide.","es":"Un horno que anda. El pan que dejes cerca estará listo cuando él lo diga.","fr":"Un four qui marche. Le pain posé à côté est cuit quand il le décide.","de":"Ein wandelnder Brennofen. Brot in seiner Nähe ist fertig, wenn er es sagt.","zh":"会走路的窑。放在它旁边的面包，什么时候熟由它说了算。"},
       "types": ["base:kiln"],
-      "stats": {"hp":75,"might":72,"guard":75,"speed":52},
+      "stats": {"hp":71,"might":69,"guard":71,"speed":52},
       "trait": "base:warm_inside",
       "gift": "base:ash_ginger",
       "moves": [[1,"base:pot_knock"],[18,"base:splash_step"]],
@@ -148,7 +148,7 @@
       "name": {"en":"Smokoil","zh":"烟卷蛇"},
       "about": {"en":"A coil of smoke that found a chimney pot and called it a hat.","pt":"Um rolo de fumaça que achou uma chaminé e a chamou de chapéu.","es":"Una espiral de humo que encontró una chimenea y la llamó sombrero.","fr":"Une volute de fumée qui a trouvé un mitron et l’appelle un chapeau.","de":"Eine Rauchspirale, die einen Schornsteinaufsatz fand und ihn Hut nennt.","zh":"一卷烟，捡到了一个烟囱帽，就当成了自己的帽子。"},
       "types": ["base:kiln","base:gloam"],
-      "stats": {"hp":54,"might":54,"guard":53,"speed":60},
+      "stats": {"hp":53,"might":54,"guard":53,"speed":60},
       "trait": "base:smoke_screen",
       "gift": "base:ash_ginger",
       "grows": {"to":"base:flueboros","level":14},
@@ -162,7 +162,7 @@
       "name": {"en":"Flueboros","zh":"烟囱蟒"},
       "about": {"en":"It wears a whole roofline now, and sleeps along the ridge.","pt":"Agora usa um telhado inteiro e dorme ao longo da cumeeira.","es":"Ahora lleva un tejado entero y duerme a lo largo de la cumbrera.","fr":"Il porte désormais toute une toiture, et dort le long du faîte.","de":"Sie trägt jetzt eine ganze Dachzeile und schläft auf dem First.","zh":"它现在戴着一整排屋顶，还在屋脊上睡觉。"},
       "types": ["base:kiln","base:gloam"],
-      "stats": {"hp":65,"might":64,"guard":65,"speed":72},
+      "stats": {"hp":64,"might":64,"guard":65,"speed":72},
       "trait": "base:smoke_screen",
       "gift": "base:ash_ginger",
       "moves": [[1,"base:pot_knock"],[18,"base:firing_day"]],
@@ -175,7 +175,7 @@
       "name": {"en":"Duskerchief","zh":"暮帕蝠"},
       "about": {"en":"It folds itself into pockets. Check yours before washing.","pt":"Dobra-se e entra em bolsos. Confira os seus antes de lavar a roupa.","es":"Se dobla y se mete en los bolsillos. Mira los tuyos antes de lavar.","fr":"Elle se plie et se glisse dans les poches. Vérifiez avant la lessive.","de":"Sie faltet sich in Taschen. Vor dem Waschen bitte nachsehen.","zh":"它会把自己叠起来钻进口袋。洗衣服前请先检查。"},
       "types": ["base:gloam"],
-      "stats": {"hp":57,"might":60,"guard":56,"speed":57},
+      "stats": {"hp":61,"might":60,"guard":60,"speed":48},
       "trait": "base:folded_away",
       "gift": "base:plum_dusk",
       "grows": {"to":"base:shawlight","level":13},
@@ -189,7 +189,7 @@
       "name": {"en":"Shawlight","zh":"暮披蝠"},
       "about": {"en":"Fringed, patterned and very hard to argue with in low light.","pt":"Com franjas, estampada e difícil de contrariar com pouca luz.","es":"Con flecos, estampada y muy difícil de contradecir con poca luz.","fr":"Frangée, imprimée, et difficile à contredire quand la lumière baisse.","de":"Mit Fransen und Muster, und im Halbdunkel kaum zu widerlegen.","zh":"带流苏，有花纹，光线暗的时候很难跟它争辩。"},
       "types": ["base:gloam"],
-      "stats": {"hp":70,"might":72,"guard":69,"speed":69},
+      "stats": {"hp":77,"might":72,"guard":76,"speed":55},
       "trait": "base:folded_away",
       "gift": "base:plum_dusk",
       "moves": [[1,"base:shadow_nip"],[18,"base:bramble_swing"]],
@@ -202,7 +202,7 @@
       "name": {"en":"Hushwick","zh":"熄烛枭"},
       "about": {"en":"It lowers its hood over candles, one by one, and wishes each good night.","pt":"Baixa o capuz sobre as velas, uma a uma, e deseja boa noite a cada uma.","es":"Baja su capucha sobre las velas, una a una, y da a cada una las buenas noches.","fr":"Elle abaisse son capuchon sur les bougies, une à une, et souhaite bonne nuit à chacune.","de":"Sie senkt ihre Haube über die Kerzen, eine nach der anderen, und sagt jeder gute Nacht.","zh":"它把兜帽盖在蜡烛上，一支接一支，并向每一支道晚安。"},
       "types": ["base:hush"],
-      "stats": {"hp":58,"might":58,"guard":57,"speed":54},
+      "stats": {"hp":59,"might":58,"guard":57,"speed":54},
       "trait": "base:light_sleeper",
       "gift": "base:candle_biscuit",
       "grows": {"to":"base:vigilowl","level":14},
@@ -216,65 +216,605 @@
       "name": {"en":"Vigilowl","zh":"守夜枭"},
       "about": {"en":"It keeps the watch so that everyone else can stop.","pt":"Faz a vigia para que todos os outros possam parar.","es":"Hace la guardia para que los demás puedan parar.","fr":"Elle veille pour que tous les autres puissent s’arrêter.","de":"Sie hält Wache, damit alle anderen aufhören können.","zh":"它负责守夜，好让其他人都能歇一歇。"},
       "types": ["base:hush"],
-      "stats": {"hp":64,"might":65,"guard":64,"speed":66},
+      "stats": {"hp":65,"might":66,"guard":65,"speed":66},
       "trait": "base:light_sleeper",
       "gift": "base:candle_biscuit",
       "moves": [[1,"base:hush_now"],[18,"base:high_noon"]],
       "likes": [{"when":"no_heavy","times":3}],
       "look": {"plan":"bird","palette":["#343e8c","#aebcff","#e8ebff","#ffd98a"],"body":{"w":1.25,"h":1.25,"round":1},"parts":[{"kind":"top","shape":"cone","size":1.35,"colour":1},{"kind":"wings","shape":"feather","size":1.15,"colour":1},{"kind":"eyes","shape":"round","size":1.2,"colour":3},{"kind":"snout","shape":"beak","size":0.8,"colour":3},{"kind":"tail","shape":"fan","size":0.9,"colour":0},{"kind":"throat","shape":"lantern","size":0.9,"colour":3}],"pattern":{"kind":"stars","colour":3,"amount":0.5},"idle":{"kind":"breathe","speed":0.5}}
+    },
+    {
+      "id": "base:spoutsnipe",
+      "num": 17,
+      "name": {"en":"Spoutsnipe","zh":"檐沙锥"},
+      "about": {"en":"It nests in gutters and calls it rain when it spits.","pt":"Faz ninho nas calhas e, quando cospe, diz que é chuva.","es":"Anida en los canalones y, cuando escupe, lo llama lluvia.","fr":"Elle niche dans les gouttières et appelle pluie ce qu’elle crache.","de":"Sie nistet in Dachrinnen, und wenn sie spuckt, nennt sie es Regen.","zh":"它在屋檐水槽里筑巢，吐一口水，就说是下雨。"},
+      "types": ["base:dew"],
+      "stats": {"hp":69,"might":67,"guard":68,"speed":73},
+      "trait": "base:dawn_chorus",
+      "gift": "base:dew_jelly",
+      "moves": [[1,"base:drip_tap"],[1,"base:morning_sip"],[3,"base:early_bird"],[5,"base:splash_step"],[8,"base:cold_rinse"],[11,"base:pillow_press"],[15,"base:downpour"],[18,"base:lullaby"]],
+      "likes": [{"when":"move_type","type":"base:dew"}],
+      "look": {"plan":"bird","palette":["#5fa8b8","#c98a5a","#e6f5f2","#f2b84b"],"body":{"w":0.95,"h":1},"parts":[{"kind":"snout","shape":"bill","size":1.35,"colour":3},{"kind":"eyes","shape":"bright","size":1.05},{"kind":"wings","shape":"small","size":1.05,"colour":1},{"kind":"tail","shape":"stub","size":0.8,"colour":1},{"kind":"top","shape":"crest","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1.0,"colour":3}],"pattern":{"kind":"stripes","colour":2,"amount":0.35},"idle":{"kind":"hop","speed":1.0}}
+    },
+    {
+      "id": "base:teasloth",
+      "num": 18,
+      "name": {"en":"Teasloth","zh":"梳毛懒"},
+      "about": {"en":"It combs its fur with thistles. It started on Tuesday.","pt":"Penteia o pelo com cardos. Começou na terça-feira.","es":"Se peina el pelo con cardos. Empezó el martes.","fr":"Il se peigne avec des chardons. Il a commencé mardi.","de":"Es kämmt sein Fell mit Disteln. Angefangen hat es am Dienstag.","zh":"它用蓟草梳毛，从星期二就开始梳了。"},
+      "types": ["base:bloom"],
+      "stats": {"hp":78,"might":62,"guard":72,"speed":48},
+      "trait": "base:steady_pillar",
+      "gift": "base:seed_cake",
+      "moves": [[1,"base:petal_flick"],[1,"base:deep_root"],[3,"base:pot_knock"],[5,"base:bramble_swing"],[8,"base:vine_hitch"],[11,"base:hot_crumbs"],[15,"base:full_blossom"],[18,"base:morning_sip"]],
+      "likes": [{"when":"waited","times":3}],
+      "look": {"plan":"biped","palette":["#9cb86a","#6d8748","#f0f2d2","#b06ac0"],"body":{"w":1.2,"h":1.05,"round":1},"parts":[{"kind":"eyes","shape":"sleepy","size":1.1},{"kind":"snout","shape":"button","size":0.9,"colour":1},{"kind":"mark","shape":"mask","size":1.0,"colour":2},{"kind":"tail","shape":"stub","size":0.8},{"kind":"ears","shape":"tuft","size":0.7,"colour":3},{"kind":"throat","shape":"ruff","size":0.9,"colour":2},{"kind":"top","shape":"crest","size":0.6,"colour":3}],"pattern":{"kind":"petals","colour":3,"amount":0.4},"idle":{"kind":"sway","speed":0.5}}
+    },
+    {
+      "id": "base:hedgerogue",
+      "num": 19,
+      "name": {"en":"Hedgerogue","zh":"树篱大盗"},
+      "about": {"en":"A hedge that walks off with your things. It gives some of them back.","pt":"Uma sebe que sai andando com as suas coisas. Algumas ela devolve.","es":"Un seto que se marcha con tus cosas. Algunas las devuelve.","fr":"Une haie qui s’en va avec vos affaires. Elle en rend quelques-unes.","de":"Eine Hecke, die mit deinen Sachen davonläuft. Manche bringt sie zurück.","zh":"一丛会带着你的东西走掉的树篱。有些它会还回来。"},
+      "types": ["base:bloom","base:gloam"],
+      "stats": {"hp":69,"might":68,"guard":71,"speed":68},
+      "trait": "base:folded_away",
+      "gift": "base:plum_dusk",
+      "moves": [[1,"base:petal_flick"],[1,"base:shadow_nip"],[3,"base:hush_now"],[5,"base:bramble_swing"],[8,"base:long_shadow"],[11,"base:vine_hitch"],[15,"base:nightfall"],[18,"base:borrowed_light"]],
+      "likes": [{"when":"any_gift"}],
+      "look": {"plan":"quadruped","palette":["#4f8a52","#2f5a44","#cfe6b0","#f0a24a"],"body":{"w":1.05,"h":1},"parts":[{"kind":"fin","shape":"spikes","size":1.1,"colour":1},{"kind":"eyes","shape":"keen","size":1.05,"colour":3},{"kind":"snout","shape":"long","size":0.75,"colour":2},{"kind":"ears","shape":"leaf","size":0.75,"colour":1},{"kind":"tail","shape":"leaf","size":0.8,"colour":1},{"kind":"mark","shape":"mask","size":1.0,"colour":1}],"pattern":{"kind":"petals","colour":2,"amount":0.5},"idle":{"kind":"breathe","speed":1.1}}
+    },
+    {
+      "id": "base:parasoad",
+      "num": 20,
+      "name": {"en":"Parasoad","zh":"阳伞蟾"},
+      "about": {"en":"A toad under a parasol of its own. It will share the shade, not the view.","pt":"Um sapo debaixo da própria sombrinha. Divide a sombra, não a vista.","es":"Un sapo bajo su propia sombrilla. Comparte la sombra, no la vista.","fr":"Un crapaud sous sa propre ombrelle. Il partage l’ombre, pas la vue.","de":"Eine Kröte unter ihrem eigenen Schirm. Den Schatten teilt sie, die Aussicht nicht.","zh":"一只自带阳伞的蟾蜍。阴凉可以分你，风景不行。"},
+      "types": ["base:blaze"],
+      "stats": {"hp":73,"might":62,"guard":73,"speed":54},
+      "trait": "base:smoke_screen",
+      "gift": "base:sun_toffee",
+      "moves": [[1,"base:sunspeck"],[1,"base:bask"],[3,"base:drip_tap"],[5,"base:bright_lash"],[8,"base:glare"],[11,"base:cold_rinse"],[15,"base:high_noon"],[18,"base:glaze_over"]],
+      "likes": [{"when":"shielded"}],
+      "look": {"plan":"blob","palette":["#e0b04a","#9a6a2e","#fff3cf","#e2604a"],"body":{"w":1.15,"h":0.95},"parts":[{"kind":"top","shape":"parasol","size":1.1,"colour":3},{"kind":"eyes","shape":"round","size":1.0},{"kind":"throat","shape":"gem","size":0.6,"colour":3},{"kind":"mark","shape":"belly","size":1.0,"colour":2},{"kind":"mark","shape":"cheeks","size":1.0,"colour":3}],"pattern":{"kind":"spots","colour":1,"amount":0.4},"idle":{"kind":"breathe","speed":0.7}}
+    },
+    {
+      "id": "base:siestoat",
+      "num": 21,
+      "name": {"en":"Siestoat","zh":"午睡鼬"},
+      "about": {"en":"A stoat that sleeps at noon. In Noon Town, that is a career.","pt":"Um arminho que dorme ao meio-dia. Na Vila do Meio-Dia, isso é uma carreira.","es":"Un armiño que duerme a mediodía. En Villa Mediodía, eso es una carrera.","fr":"Une hermine qui dort à midi. À Midi-le-Bourg, c’est un métier.","de":"Ein Hermelin, das mittags schläft. In Mittagsstadt ist das ein Beruf.","zh":"一只正午睡觉的白鼬。在正午镇，这算一份职业。"},
+      "types": ["base:blaze","base:hush"],
+      "stats": {"hp":66,"might":68,"guard":64,"speed":72},
+      "trait": "base:light_sleeper",
+      "gift": "base:sun_toffee",
+      "moves": [[1,"base:sunspeck"],[1,"base:hush_now"],[3,"base:petal_flick"],[5,"base:pillow_press"],[8,"base:glare"],[11,"base:drip_tap"],[15,"base:high_noon"],[18,"base:cold_rinse"]],
+      "likes": [{"when":"waited"}],
+      "look": {"plan":"quadruped","palette":["#f0d9a8","#b9803f","#fffaf0","#6f9ed8"],"body":{"w":1.1,"h":0.85},"parts":[{"kind":"eyes","shape":"sleepy","size":1.0},{"kind":"snout","shape":"muzzle","size":0.75,"colour":2},{"kind":"ears","shape":"round","size":0.7,"colour":1},{"kind":"tail","shape":"puff","size":0.8,"colour":1},{"kind":"throat","shape":"scarf","size":0.8,"colour":3},{"kind":"mark","shape":"socks","size":1.0,"colour":1}],"pattern":{"kind":"none","colour":1,"amount":0.3},"idle":{"kind":"breathe","speed":0.5}}
+    },
+    {
+      "id": "base:glazelle",
+      "num": 22,
+      "name": {"en":"Glazelle","zh":"釉羚"},
+      "about": {"en":"A gazelle in a coat of glaze. It leaps first and cools later.","pt":"Uma gazela com uma capa de esmalte. Salta primeiro e esfria depois.","es":"Una gacela con una capa de esmalte. Salta primero y se enfría después.","fr":"Une gazelle vêtue d’émail. Elle bondit d’abord et refroidit après.","de":"Eine Gazelle im Glasurkleid. Erst springt sie, dann kühlt sie ab.","zh":"一只披着釉彩的羚羊。先跳，再慢慢冷却。"},
+      "types": ["base:blaze","base:kiln"],
+      "stats": {"hp":67,"might":70,"guard":66,"speed":77},
+      "trait": "base:crooked_shade",
+      "gift": "base:honey_crumb",
+      "moves": [[1,"base:pot_knock"],[1,"base:sunspeck"],[3,"base:drip_tap"],[5,"base:brick_toss"],[8,"base:glare"],[11,"base:cold_rinse"],[15,"base:firing_day"],[18,"base:bask"]],
+      "likes": [{"when":"acted_first"}],
+      "look": {"plan":"quadruped","palette":["#e88a4a","#8fd8d0","#fff0dc","#5a3a30"],"body":{"w":0.9,"h":1.12},"parts":[{"kind":"top","shape":"horns","size":1.0,"colour":3},{"kind":"eyes","shape":"bright","size":1.05},{"kind":"snout","shape":"long","size":0.65,"colour":2},{"kind":"ears","shape":"point","size":0.7},{"kind":"tail","shape":"stub","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1.0,"colour":1},{"kind":"mark","shape":"belly","size":1.0,"colour":2}],"pattern":{"kind":"stripes","colour":1,"amount":0.5},"idle":{"kind":"hop","speed":1.2}}
+    },
+    {
+      "id": "base:brickadee",
+      "num": 23,
+      "name": {"en":"Brickadee","zh":"砌砖雀"},
+      "about": {"en":"A small bird, built course by course. It checks its corners before it sings.","pt":"Um passarinho feito fiada por fiada. Confere os cantos antes de cantar.","es":"Un pajarito construido hilada a hilada. Revisa sus esquinas antes de cantar.","fr":"Un petit oiseau monté rang par rang. Il vérifie ses angles avant de chanter.","de":"Ein kleiner Vogel, Schicht um Schicht gemauert. Vor dem Singen prüft er seine Ecken.","zh":"一只一层一层砌起来的小鸟。开口唱歌前，先检查自己的墙角。"},
+      "types": ["base:kiln"],
+      "stats": {"hp":64,"might":64,"guard":74,"speed":62},
+      "trait": "base:steady_pillar",
+      "gift": "base:ash_ginger",
+      "moves": [[1,"base:pot_knock"],[1,"base:glaze_over"],[3,"base:sunspeck"],[5,"base:brick_toss"],[8,"base:hot_crumbs"],[11,"base:glare"],[15,"base:firing_day"],[18,"base:bask"]],
+      "likes": [{"when":"stayed","times":3}],
+      "look": {"plan":"bird","palette":["#c4583c","#7a3a30","#f3dcc4","#e0a05a"],"body":{"w":1.15,"h":0.9},"parts":[{"kind":"eyes","shape":"round","size":0.95},{"kind":"snout","shape":"beak","size":0.7,"colour":3},{"kind":"wings","shape":"square","size":0.7,"colour":1},{"kind":"tail","shape":"fan","size":0.6,"colour":1},{"kind":"mark","shape":"mask","size":1.0,"colour":1},{"kind":"mark","shape":"cheeks","size":1.0,"colour":2}],"pattern":{"kind":"checks","colour":2,"amount":0.55},"idle":{"kind":"hop","speed":1.3}}
+    },
+    {
+      "id": "base:crockroach",
+      "num": 24,
+      "name": {"en":"Crockroach","zh":"破罐甲"},
+      "about": {"en":"It lives under a cracked crock and mends it every day. The crack is very well looked after.","pt":"Mora debaixo de um pote rachado e o conserta todo dia. A rachadura é muito bem cuidada.","es":"Vive bajo una vasija rajada y la arregla cada día. La grieta está muy bien cuidada.","fr":"Il vit sous un pot fêlé et le répare chaque jour. La fêlure est très bien soignée.","de":"Es lebt unter einem gesprungenen Topf und flickt ihn jeden Tag. Der Sprung ist bestens gepflegt.","zh":"它住在一只裂了缝的罐子底下，天天修补。那道裂缝被照顾得很好。"},
+      "types": ["base:kiln","base:dew"],
+      "stats": {"hp":66,"might":61,"guard":77,"speed":56},
+      "trait": "base:warm_inside",
+      "gift": "base:ash_ginger",
+      "moves": [[1,"base:drip_tap"],[1,"base:pot_knock"],[3,"base:petal_flick"],[5,"base:brick_toss"],[8,"base:cold_rinse"],[11,"base:hot_crumbs"],[15,"base:downpour"],[18,"base:morning_sip"]],
+      "likes": [{"when":"healed"}],
+      "look": {"plan":"insect","palette":["#8a5a48","#c9a06a","#e6d6bc","#6fb8c4"],"body":{"w":1.05,"h":1},"parts":[{"kind":"shell","shape":"pot","size":1.0,"colour":1},{"kind":"eyes","shape":"dot","size":1.3},{"kind":"ears","shape":"reed","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1.0,"colour":1}],"pattern":{"kind":"cracks","colour":3,"amount":0.4},"idle":{"kind":"shiver","speed":1.0}}
+    },
+    {
+      "id": "base:gloamworm",
+      "num": 25,
+      "name": {"en":"Gloamworm","zh":"点灯虫"},
+      "about": {"en":"A lamplighter worm. It lights the street behind it, so it never sees where it is going.","pt":"Um verme acendedor. Ilumina a rua atrás de si, por isso nunca vê aonde vai.","es":"Un gusano farolero. Alumbra la calle a su espalda, así que nunca ve adónde va.","fr":"Un ver allumeur. Il éclaire la rue derrière lui et ne voit donc jamais où il va.","de":"Ein Laternenwurm. Er beleuchtet die Straße hinter sich und sieht deshalb nie, wohin er geht.","zh":"一条点灯的虫。它照亮身后的街道，所以永远看不见前面的路。"},
+      "types": ["base:gloam"],
+      "stats": {"hp":74,"might":68,"guard":71,"speed":63},
+      "trait": "base:crooked_shade",
+      "gift": "base:plum_dusk",
+      "moves": [[1,"base:shadow_nip"],[1,"base:borrowed_light"],[3,"base:petal_flick"],[5,"base:dusk_dive"],[8,"base:long_shadow"],[11,"base:vine_hitch"],[15,"base:nightfall"],[18,"base:soft_snore"]],
+      "likes": [{"when":"status_move"}],
+      "look": {"plan":"serpent","palette":["#6a5ab0","#e0a94a","#d9ccf5","#ffd97a"],"body":{"w":1,"h":1},"parts":[{"kind":"top","shape":"cone","size":0.75,"colour":1},{"kind":"throat","shape":"lantern","size":1.0,"colour":3},{"kind":"eyes","shape":"glow","size":1.0,"colour":3},{"kind":"snout","shape":"button","size":0.6,"colour":1}],"pattern":{"kind":"rings","colour":3,"amount":0.7},"idle":{"kind":"sway","speed":0.9}}
+    },
+    {
+      "id": "base:vesperch",
+      "num": 26,
+      "name": {"en":"Vesperch","zh":"暮鲈"},
+      "about": {"en":"A perch that swims in the evening air. Cats sit under it and hope.","pt":"Uma perca que nada no ar da tarde. Os gatos sentam embaixo e torcem.","es":"Una perca que nada en el aire del atardecer. Los gatos se sientan debajo y esperan.","fr":"Une perche qui nage dans l’air du soir. Les chats s’assoient dessous et espèrent.","de":"Ein Barsch, der in der Abendluft schwimmt. Darunter sitzen Katzen und hoffen.","zh":"一条在暮色里游泳的鲈鱼。猫坐在下面，满怀希望。"},
+      "types": ["base:gloam","base:dew"],
+      "stats": {"hp":68,"might":70,"guard":67,"speed":73},
+      "trait": "base:folded_away",
+      "gift": "base:dew_jelly",
+      "moves": [[1,"base:drip_tap"],[1,"base:shadow_nip"],[3,"base:hush_now"],[5,"base:dusk_dive"],[8,"base:cold_rinse"],[11,"base:long_shadow"],[15,"base:nightfall"],[18,"base:downpour"]],
+      "likes": [{"when":"switched"}],
+      "look": {"plan":"fish","palette":["#4a6ab8","#e88a9a","#f6d9c4","#ffd08a"],"body":{"w":1.1,"h":0.95},"parts":[{"kind":"fin","shape":"sail","size":0.85,"colour":1},{"kind":"wings","shape":"fin","size":0.6,"colour":1},{"kind":"tail","shape":"fan","size":0.85,"colour":1},{"kind":"eyes","shape":"round","size":1.0,"colour":3},{"kind":"snout","shape":"button","size":0.6,"colour":2}],"pattern":{"kind":"stripes","colour":1,"amount":0.45},"idle":{"kind":"float","speed":1.1}}
+    },
+    {
+      "id": "base:lullabison",
+      "num": 27,
+      "name": {"en":"Lullabison","zh":"哼曲牛"},
+      "about": {"en":"It hums its herd to sleep, then stands there alone, a little proud, a little lonely.","pt":"Cantarola até o rebanho dormir. Depois fica ali, meio orgulhoso, meio sozinho.","es":"Tararea hasta dormir al rebaño y se queda allí, algo orgulloso, algo solo.","fr":"Il fredonne pour endormir son troupeau, puis reste là, un peu fier, un peu seul.","de":"Es summt seine Herde in den Schlaf und steht dann da, ein wenig stolz, ein wenig einsam.","zh":"它把牛群哼睡着，然后独自站着，有点得意，也有点孤单。"},
+      "types": ["base:hush","base:bloom"],
+      "stats": {"hp":79,"might":65,"guard":69,"speed":50},
+      "trait": "base:steady_pillar",
+      "gift": "base:candle_biscuit",
+      "moves": [[1,"base:hush_now"],[1,"base:petal_flick"],[3,"base:shadow_nip"],[5,"base:pillow_press"],[8,"base:lullaby"],[11,"base:vine_hitch"],[15,"base:midnight_bell"],[18,"base:deep_root"]],
+      "likes": [{"when":"no_heavy","times":3}],
+      "look": {"plan":"quadruped","palette":["#5a5a94","#3a3a6a","#e4def5","#a8d08a"],"body":{"w":1.35,"h":1.15,"round":1},"parts":[{"kind":"fin","shape":"mane","size":1.2,"colour":1},{"kind":"top","shape":"horns","size":0.9,"colour":2},{"kind":"eyes","shape":"sleepy","size":1.0},{"kind":"snout","shape":"muzzle","size":0.9,"colour":2},{"kind":"throat","shape":"ruff","size":0.8},{"kind":"tail","shape":"curl","size":0.7,"colour":1}],"pattern":{"kind":"petals","colour":3,"amount":0.45},"idle":{"kind":"breathe","speed":0.5}}
+    },
+    {
+      "id": "base:nocturnip",
+      "num": 28,
+      "name": {"en":"Nocturnip","zh":"夜萝卜"},
+      "about": {"en":"A turnip that only surfaces at night. By day you can hear it complain.","pt":"Um nabo que só sobe à noite. De dia, dá para ouvi-lo reclamar.","es":"Un nabo que solo asoma de noche. De día se le oye quejarse.","fr":"Un navet qui ne sort que la nuit. Le jour, on l’entend se plaindre.","de":"Eine Rübe, die nur nachts auftaucht. Bei Tag hört man sie schimpfen.","zh":"一颗只在夜里冒头的萝卜。白天你能听见它在地下抱怨。"},
+      "types": ["base:hush"],
+      "stats": {"hp":76,"might":63,"guard":73,"speed":63},
+      "trait": "base:full_bowl",
+      "gift": "base:candle_biscuit",
+      "moves": [[1,"base:hush_now"],[1,"base:soft_snore"],[3,"base:petal_flick"],[5,"base:pillow_press"],[8,"base:lullaby"],[11,"base:vine_hitch"],[15,"base:midnight_bell"],[18,"base:deep_root"]],
+      "likes": [{"when":"waited"}],
+      "look": {"plan":"blob","palette":["#d8d0ee","#7a4a9a","#ffffff","#5fa86a"],"body":{"w":1,"h":1.05},"parts":[{"kind":"top","shape":"leaves","size":1.15,"colour":3},{"kind":"eyes","shape":"glow","size":1.05,"colour":1},{"kind":"mark","shape":"cheeks","size":1.0,"colour":1},{"kind":"mark","shape":"belly","size":0.8,"colour":2}],"pattern":{"kind":"rings","colour":1,"amount":0.35},"idle":{"kind":"sway","speed":0.8}}
+    },
+    {
+      "id": "base:yawnder",
+      "num": 29,
+      "name": {"en":"Yawnder","zh":"负灯巨人"},
+      "about": {"en":"A huge sleepwalker that carries a village’s lamps. The village follows it, politely.","pt":"Um sonâmbulo enorme que carrega as lâmpadas de uma vila. A vila vai atrás, com educação.","es":"Un sonámbulo enorme que carga las lámparas de un pueblo. El pueblo lo sigue con cortesía.","fr":"Un somnambule énorme qui porte les lampes d’un village. Le village le suit, poliment.","de":"Ein riesiger Schlafwandler, der die Lampen eines Dorfes trägt. Das Dorf folgt ihm, ganz höflich.","zh":"一个扛着全村灯火的巨大梦游者。村子很有礼貌地跟在后面。"},
+      "types": ["base:hush","base:kiln"],
+      "stats": {"hp":78,"might":69,"guard":66,"speed":46},
+      "trait": "base:warm_inside",
+      "gift": "base:candle_biscuit",
+      "moves": [[1,"base:hush_now"],[1,"base:pot_knock"],[3,"base:shadow_nip"],[5,"base:pillow_press"],[8,"base:lullaby"],[11,"base:hot_crumbs"],[15,"base:midnight_bell"],[18,"base:firing_day"]],
+      "likes": [{"when":"waited","times":3}],
+      "look": {"plan":"biped","palette":["#4a4a72","#e0a94a","#cfd0f0","#ffd27a"],"body":{"w":1.4,"h":1.2,"round":1},"parts":[{"kind":"top","shape":"roofs","size":0.8,"colour":1},{"kind":"throat","shape":"lantern","size":1.1,"colour":3},{"kind":"eyes","shape":"sleepy","size":1.15},{"kind":"snout","shape":"muzzle","size":0.8,"colour":2},{"kind":"shell","shape":"kiln","size":0.7,"colour":1}],"pattern":{"kind":"stars","colour":3,"amount":0.5},"idle":{"kind":"sway","speed":0.4}}
+    },
+    {
+      "id": "base:tocktopus",
+      "num": 30,
+      "name": {"en":"Tocktopus","zh":"滴答章鱼"},
+      "about": {"en":"Eight hands, and no two agree on the time. It is right twice a day, eight times over.","pt":"Oito ponteiros, e nenhum concorda com o outro. Acerta duas vezes ao dia, oito vezes.","es":"Ocho manecillas y ninguna de acuerdo. Acierta dos veces al día, por ocho.","fr":"Huit aiguilles, et pas deux d’accord. Il a raison deux fois par jour, huit fois.","de":"Acht Zeiger, und keine zwei sind sich einig. Zweimal am Tag geht er richtig, und das achtfach.","zh":"八根指针，没有两根意见一致。它每天对两次，乘以八。"},
+      "types": ["base:hush","base:blaze"],
+      "stats": {"hp":63,"might":68,"guard":61,"speed":69},
+      "trait": "base:dawn_chorus",
+      "gift": "base:honey_crumb",
+      "moves": [[1,"base:sunspeck"],[1,"base:hush_now"],[3,"base:petal_flick"],[5,"base:bright_lash"],[8,"base:lullaby"],[11,"base:glare"],[15,"base:midnight_bell"],[18,"base:bask"]],
+      "likes": [{"when":"new_move","times":3}],
+      "look": {"plan":"floater","palette":["#c9a24e","#5a4a9a","#fff3cf","#39b8c4"],"body":{"w":1.05,"h":1},"parts":[{"kind":"tail","shape":"arms","size":1.15},{"kind":"fin","shape":"dial","size":0.7,"colour":1},{"kind":"eyes","shape":"round","size":1.1,"colour":2},{"kind":"mark","shape":"star","size":1.0,"colour":1},{"kind":"mark","shape":"cheeks","size":1.0,"colour":3}],"pattern":{"kind":"rings","colour":1,"amount":0.4},"idle":{"kind":"float","speed":0.9}}
     }
   ],
   "moves": [
-    {"id":"base:drip_tap","num":1,"name":{"en":"Drip Tap","pt":"Pinga-Pinga","es":"Gotita","fr":"Goutte à goutte","de":"Tropfentipp","zh":"滴水轻敲"},"type":"base:dew","power":40,"breath":2,"effects":[],"show":{"kind":"drops","colour":"#8fe3e6"}},
-    {"id":"base:early_bird","num":2,"name":{"en":"Early Bird","pt":"Madrugador","es":"Madrugón","fr":"Lève-tôt","de":"Frühaufsteher","zh":"早起一步"},"type":"base:dew","power":25,"breath":2,"priority":1,"effects":[],"show":{"kind":"drops","colour":"#8fe3e6"}},
-    {"id":"base:cold_rinse","num":3,"name":{"en":"Cold Rinse","pt":"Banho Frio","es":"Aclarado frío","fr":"Rinçage froid","de":"Kalte Dusche","zh":"冷水冲洗"},"type":"base:dew","power":40,"breath":4,"effects":[{"do":"status","to":"foe","status":"soaked","turns":3}],"show":{"kind":"drops","colour":"#8fe3e6"}},
-    {"id":"base:splash_step","num":4,"name":{"en":"Splash Step","pt":"Passo Molhado","es":"Paso salpicado","fr":"Pas mouillé","de":"Platschtritt","zh":"踏水步"},"type":"base:dew","power":60,"breath":4,"effects":[],"show":{"kind":"drops","colour":"#8fe3e6"}},
-    {"id":"base:downpour","num":5,"name":{"en":"Downpour","pt":"Aguaceiro","es":"Aguacero","fr":"Averse","de":"Wolkenbruch","zh":"倾盆大雨"},"type":"base:dew","power":85,"breath":6,"effects":[],"show":{"kind":"drops","colour":"#8fe3e6"}},
-    {"id":"base:morning_sip","num":6,"name":{"en":"Morning Sip","pt":"Gole Matinal","es":"Sorbo matinal","fr":"Gorgée du matin","de":"Morgenschluck","zh":"清晨一口"},"type":"base:dew","breath":4,"effects":[{"do":"heal","amount":20}],"show":{"kind":"drops","colour":"#8fe3e6"}},
-    {"id":"base:petal_flick","num":7,"name":{"en":"Petal Flick","pt":"Peteleco de Pétala","es":"Toque de pétalo","fr":"Pichenette fleurie","de":"Blütenschnipser","zh":"花瓣轻弹"},"type":"base:bloom","power":40,"breath":2,"effects":[],"show":{"kind":"petals","colour":"#b6ea7c"}},
-    {"id":"base:bramble_swing","num":8,"name":{"en":"Bramble Swing","pt":"Balanço de Espinhos","es":"Vaivén de zarza","fr":"Ronce battante","de":"Rankenschwung","zh":"荆棘摆荡"},"type":"base:bloom","power":60,"breath":4,"effects":[],"show":{"kind":"petals","colour":"#b6ea7c"}},
-    {"id":"base:vine_hitch","num":9,"name":{"en":"Vine Hitch","pt":"Nó de Cipó","es":"Nudo de enredadera","fr":"Nœud de liane","de":"Rankenknoten","zh":"藤蔓打结"},"type":"base:bloom","power":40,"breath":4,"effects":[{"do":"status","to":"foe","status":"tangled","turns":2}],"show":{"kind":"petals","colour":"#b6ea7c"}},
-    {"id":"base:full_blossom","num":10,"name":{"en":"Full Blossom","pt":"Plena Flor","es":"Plena floración","fr":"Pleine floraison","de":"Volle Blüte","zh":"繁花盛开"},"type":"base:bloom","power":85,"breath":6,"effects":[],"show":{"kind":"petals","colour":"#b6ea7c"}},
-    {"id":"base:deep_root","num":11,"name":{"en":"Deep Root","pt":"Raiz Funda","es":"Raíz honda","fr":"Racine profonde","de":"Tiefe Wurzel","zh":"深深扎根"},"type":"base:bloom","breath":3,"effects":[{"do":"cleanse"},{"do":"heal","amount":13}],"show":{"kind":"petals","colour":"#b6ea7c"}},
-    {"id":"base:sunspeck","num":12,"name":{"en":"Sunspeck","pt":"Pontinho de Sol","es":"Mota de sol","fr":"Grain de soleil","de":"Sonnenfleck","zh":"光斑"},"type":"base:blaze","power":40,"breath":2,"effects":[],"show":{"kind":"rays","colour":"#ffd95a"}},
-    {"id":"base:bright_lash","num":13,"name":{"en":"Bright Lash","pt":"Chicote de Luz","es":"Latigazo de luz","fr":"Coup de lumière","de":"Lichtpeitsche","zh":"亮光一鞭"},"type":"base:blaze","power":60,"breath":4,"effects":[],"show":{"kind":"rays","colour":"#ffd95a"}},
-    {"id":"base:glare","num":14,"name":{"en":"Glare","pt":"Clarão","es":"Resplandor","fr":"Éblouissement","de":"Gleißen","zh":"刺眼强光"},"type":"base:blaze","power":40,"breath":4,"effects":[{"do":"status","to":"foe","status":"dazzled","turns":3}],"show":{"kind":"rays","colour":"#ffd95a"}},
-    {"id":"base:high_noon","num":15,"name":{"en":"High Noon","pt":"Meio-Dia em Ponto","es":"Mediodía en punto","fr":"Plein midi","de":"Punkt zwölf","zh":"正午时分"},"type":"base:blaze","power":85,"breath":6,"effects":[],"show":{"kind":"rays","colour":"#ffd95a"}},
-    {"id":"base:bask","num":16,"name":{"en":"Bask","pt":"Banho de Sol","es":"Tomar el sol","fr":"Bain de soleil","de":"Sonnenbad","zh":"晒太阳"},"type":"base:blaze","breath":3,"effects":[{"do":"charge"},{"do":"breath","to":"self","amount":1}],"show":{"kind":"rays","colour":"#ffd95a"}},
-    {"id":"base:pot_knock","num":17,"name":{"en":"Pot Knock","pt":"Batida de Pote","es":"Golpe de olla","fr":"Toc de pot","de":"Topfklopfer","zh":"敲敲陶罐"},"type":"base:kiln","power":40,"breath":2,"effects":[],"show":{"kind":"embers","colour":"#ff9a4d"}},
-    {"id":"base:brick_toss","num":18,"name":{"en":"Brick Toss","pt":"Tijolada","es":"Ladrillazo","fr":"Lancer de brique","de":"Ziegelwurf","zh":"抛砖"},"type":"base:kiln","power":60,"breath":4,"effects":[],"show":{"kind":"embers","colour":"#ff9a4d"}},
-    {"id":"base:hot_crumbs","num":19,"name":{"en":"Hot Crumbs","pt":"Migalhas Quentes","es":"Migas calientes","fr":"Miettes brûlantes","de":"Heiße Krümel","zh":"滚烫碎屑"},"type":"base:kiln","power":40,"breath":4,"effects":[{"do":"status","to":"foe","status":"smoulder","turns":3}],"show":{"kind":"embers","colour":"#ff9a4d"}},
-    {"id":"base:firing_day","num":20,"name":{"en":"Firing Day","pt":"Dia de Fornada","es":"Día de horno","fr":"Jour de cuisson","de":"Brenntag","zh":"开窑日"},"type":"base:kiln","power":85,"breath":6,"effects":[],"show":{"kind":"embers","colour":"#ff9a4d"}},
-    {"id":"base:glaze_over","num":21,"name":{"en":"Glaze Over","pt":"Camada de Esmalte","es":"Capa de esmalte","fr":"Couche d’émail","de":"Glasurschicht","zh":"上一层釉"},"type":"base:kiln","breath":3,"effects":[{"do":"shield"}],"show":{"kind":"embers","colour":"#ff9a4d"}},
-    {"id":"base:shadow_nip","num":22,"name":{"en":"Shadow Nip","pt":"Beliscão de Sombra","es":"Pellizco de sombra","fr":"Pincée d’ombre","de":"Schattenzwicker","zh":"影子轻咬"},"type":"base:gloam","power":40,"breath":2,"effects":[],"show":{"kind":"rings","colour":"#c79bff"}},
-    {"id":"base:dusk_dive","num":23,"name":{"en":"Dusk Dive","pt":"Mergulho do Ocaso","es":"Zambullida del ocaso","fr":"Plongeon du soir","de":"Dämmersturz","zh":"暮色俯冲"},"type":"base:gloam","power":60,"breath":4,"effects":[],"show":{"kind":"rings","colour":"#c79bff"}},
-    {"id":"base:long_shadow","num":24,"name":{"en":"Long Shadow","pt":"Sombra Comprida","es":"Sombra larga","fr":"Ombre longue","de":"Langer Schatten","zh":"长长的影子"},"type":"base:gloam","power":40,"breath":4,"effects":[{"do":"status","to":"foe","status":"muddled","turns":3}],"show":{"kind":"rings","colour":"#c79bff"}},
-    {"id":"base:nightfall","num":25,"name":{"en":"Nightfall","pt":"Cair da Noite","es":"Caída de la noche","fr":"Tombée de la nuit","de":"Einbruch der Nacht","zh":"夜幕降临"},"type":"base:gloam","power":85,"breath":6,"effects":[],"show":{"kind":"rings","colour":"#c79bff"}},
-    {"id":"base:borrowed_light","num":26,"name":{"en":"Borrowed Light","pt":"Luz Emprestada","es":"Luz prestada","fr":"Lumière empruntée","de":"Geborgtes Licht","zh":"借来的光"},"type":"base:gloam","power":40,"breath":4,"effects":[{"do":"drain","amount":50}],"show":{"kind":"rings","colour":"#c79bff"}},
-    {"id":"base:hush_now","num":27,"name":{"en":"Hush Now","pt":"Silêncio","es":"Chitón","fr":"Chut","de":"Pssst","zh":"嘘"},"type":"base:hush","power":40,"breath":2,"effects":[],"show":{"kind":"stars","colour":"#9fb0ff"}},
-    {"id":"base:pillow_press","num":28,"name":{"en":"Pillow Press","pt":"Travesseirada","es":"Almohadazo","fr":"Coup d’oreiller","de":"Kissendruck","zh":"枕头一压"},"type":"base:hush","power":60,"breath":4,"effects":[],"show":{"kind":"stars","colour":"#9fb0ff"}},
-    {"id":"base:lullaby","num":29,"name":{"en":"Lullaby","pt":"Cantiga de Ninar","es":"Nana","fr":"Berceuse","de":"Wiegenlied","zh":"摇篮曲"},"type":"base:hush","power":40,"breath":4,"effects":[{"do":"status","to":"foe","status":"drowsy","turns":3}],"show":{"kind":"stars","colour":"#9fb0ff"}},
-    {"id":"base:midnight_bell","num":30,"name":{"en":"Midnight Bell","pt":"Sino da Meia-Noite","es":"Campana de medianoche","fr":"Cloche de minuit","de":"Mitternachtsglocke","zh":"午夜钟声"},"type":"base:hush","power":85,"breath":6,"effects":[],"show":{"kind":"stars","colour":"#9fb0ff"}},
-    {"id":"base:soft_snore","num":31,"name":{"en":"Soft Snore","pt":"Ronco Suave","es":"Ronquido suave","fr":"Doux ronflement","de":"Leises Schnarchen","zh":"轻轻打鼾"},"type":"base:hush","breath":3,"effects":[{"do":"heal","amount":10},{"do":"breath","to":"self","amount":2}],"show":{"kind":"stars","colour":"#9fb0ff"}}
+    {
+      "id": "base:drip_tap",
+      "num": 1,
+      "name": {"en":"Drip Tap","pt":"Pinga-Pinga","es":"Gotita","fr":"Goutte à goutte","de":"Tropfentipp","zh":"滴水轻敲"},
+      "type": "base:dew",
+      "power": 40,
+      "breath": 2,
+      "effects": [],
+      "show": {"kind":"drops","colour":"#8fe3e6"}
+    },
+    {
+      "id": "base:early_bird",
+      "num": 2,
+      "name": {"en":"Early Bird","pt":"Madrugador","es":"Madrugón","fr":"Lève-tôt","de":"Frühaufsteher","zh":"早起一步"},
+      "type": "base:dew",
+      "power": 25,
+      "breath": 2,
+      "priority": 1,
+      "effects": [],
+      "show": {"kind":"drops","colour":"#8fe3e6"}
+    },
+    {
+      "id": "base:cold_rinse",
+      "num": 3,
+      "name": {"en":"Cold Rinse","pt":"Banho Frio","es":"Aclarado frío","fr":"Rinçage froid","de":"Kalte Dusche","zh":"冷水冲洗"},
+      "type": "base:dew",
+      "power": 40,
+      "breath": 4,
+      "effects": [{"do":"status","to":"foe","status":"soaked","turns":3}],
+      "show": {"kind":"drops","colour":"#8fe3e6"}
+    },
+    {
+      "id": "base:splash_step",
+      "num": 4,
+      "name": {"en":"Splash Step","pt":"Passo Molhado","es":"Paso salpicado","fr":"Pas mouillé","de":"Platschtritt","zh":"踏水步"},
+      "type": "base:dew",
+      "power": 60,
+      "breath": 4,
+      "effects": [],
+      "show": {"kind":"drops","colour":"#8fe3e6"}
+    },
+    {
+      "id": "base:downpour",
+      "num": 5,
+      "name": {"en":"Downpour","pt":"Aguaceiro","es":"Aguacero","fr":"Averse","de":"Wolkenbruch","zh":"倾盆大雨"},
+      "type": "base:dew",
+      "power": 85,
+      "breath": 6,
+      "effects": [],
+      "show": {"kind":"drops","colour":"#8fe3e6"}
+    },
+    {
+      "id": "base:morning_sip",
+      "num": 6,
+      "name": {"en":"Morning Sip","pt":"Gole Matinal","es":"Sorbo matinal","fr":"Gorgée du matin","de":"Morgenschluck","zh":"清晨一口"},
+      "type": "base:dew",
+      "breath": 4,
+      "effects": [{"do":"heal","amount":20}],
+      "show": {"kind":"drops","colour":"#8fe3e6"}
+    },
+    {
+      "id": "base:petal_flick",
+      "num": 7,
+      "name": {"en":"Petal Flick","pt":"Peteleco de Pétala","es":"Toque de pétalo","fr":"Pichenette fleurie","de":"Blütenschnipser","zh":"花瓣轻弹"},
+      "type": "base:bloom",
+      "power": 40,
+      "breath": 2,
+      "effects": [],
+      "show": {"kind":"petals","colour":"#b6ea7c"}
+    },
+    {
+      "id": "base:bramble_swing",
+      "num": 8,
+      "name": {"en":"Bramble Swing","pt":"Balanço de Espinhos","es":"Vaivén de zarza","fr":"Ronce battante","de":"Rankenschwung","zh":"荆棘摆荡"},
+      "type": "base:bloom",
+      "power": 60,
+      "breath": 4,
+      "effects": [],
+      "show": {"kind":"petals","colour":"#b6ea7c"}
+    },
+    {
+      "id": "base:vine_hitch",
+      "num": 9,
+      "name": {"en":"Vine Hitch","pt":"Nó de Cipó","es":"Nudo de enredadera","fr":"Nœud de liane","de":"Rankenknoten","zh":"藤蔓打结"},
+      "type": "base:bloom",
+      "power": 40,
+      "breath": 4,
+      "effects": [{"do":"status","to":"foe","status":"tangled","turns":2}],
+      "show": {"kind":"petals","colour":"#b6ea7c"}
+    },
+    {
+      "id": "base:full_blossom",
+      "num": 10,
+      "name": {"en":"Full Blossom","pt":"Plena Flor","es":"Plena floración","fr":"Pleine floraison","de":"Volle Blüte","zh":"繁花盛开"},
+      "type": "base:bloom",
+      "power": 85,
+      "breath": 6,
+      "effects": [],
+      "show": {"kind":"petals","colour":"#b6ea7c"}
+    },
+    {
+      "id": "base:deep_root",
+      "num": 11,
+      "name": {"en":"Deep Root","pt":"Raiz Funda","es":"Raíz honda","fr":"Racine profonde","de":"Tiefe Wurzel","zh":"深深扎根"},
+      "type": "base:bloom",
+      "breath": 3,
+      "effects": [{"do":"cleanse"},{"do":"heal","amount":13}],
+      "show": {"kind":"petals","colour":"#b6ea7c"}
+    },
+    {
+      "id": "base:sunspeck",
+      "num": 12,
+      "name": {"en":"Sunspeck","pt":"Pontinho de Sol","es":"Mota de sol","fr":"Grain de soleil","de":"Sonnenfleck","zh":"光斑"},
+      "type": "base:blaze",
+      "power": 40,
+      "breath": 2,
+      "effects": [],
+      "show": {"kind":"rays","colour":"#ffd95a"}
+    },
+    {
+      "id": "base:bright_lash",
+      "num": 13,
+      "name": {"en":"Bright Lash","pt":"Chicote de Luz","es":"Latigazo de luz","fr":"Coup de lumière","de":"Lichtpeitsche","zh":"亮光一鞭"},
+      "type": "base:blaze",
+      "power": 60,
+      "breath": 4,
+      "effects": [],
+      "show": {"kind":"rays","colour":"#ffd95a"}
+    },
+    {
+      "id": "base:glare",
+      "num": 14,
+      "name": {"en":"Glare","pt":"Clarão","es":"Resplandor","fr":"Éblouissement","de":"Gleißen","zh":"刺眼强光"},
+      "type": "base:blaze",
+      "power": 40,
+      "breath": 4,
+      "effects": [{"do":"status","to":"foe","status":"dazzled","turns":3}],
+      "show": {"kind":"rays","colour":"#ffd95a"}
+    },
+    {
+      "id": "base:high_noon",
+      "num": 15,
+      "name": {"en":"High Noon","pt":"Meio-Dia em Ponto","es":"Mediodía en punto","fr":"Plein midi","de":"Punkt zwölf","zh":"正午时分"},
+      "type": "base:blaze",
+      "power": 85,
+      "breath": 6,
+      "effects": [],
+      "show": {"kind":"rays","colour":"#ffd95a"}
+    },
+    {
+      "id": "base:bask",
+      "num": 16,
+      "name": {"en":"Bask","pt":"Banho de Sol","es":"Tomar el sol","fr":"Bain de soleil","de":"Sonnenbad","zh":"晒太阳"},
+      "type": "base:blaze",
+      "breath": 3,
+      "effects": [{"do":"charge"},{"do":"breath","to":"self","amount":1}],
+      "show": {"kind":"rays","colour":"#ffd95a"}
+    },
+    {
+      "id": "base:pot_knock",
+      "num": 17,
+      "name": {"en":"Pot Knock","pt":"Batida de Pote","es":"Golpe de olla","fr":"Toc de pot","de":"Topfklopfer","zh":"敲敲陶罐"},
+      "type": "base:kiln",
+      "power": 40,
+      "breath": 2,
+      "effects": [],
+      "show": {"kind":"embers","colour":"#ff9a4d"}
+    },
+    {
+      "id": "base:brick_toss",
+      "num": 18,
+      "name": {"en":"Brick Toss","pt":"Tijolada","es":"Ladrillazo","fr":"Lancer de brique","de":"Ziegelwurf","zh":"抛砖"},
+      "type": "base:kiln",
+      "power": 60,
+      "breath": 4,
+      "effects": [],
+      "show": {"kind":"embers","colour":"#ff9a4d"}
+    },
+    {
+      "id": "base:hot_crumbs",
+      "num": 19,
+      "name": {"en":"Hot Crumbs","pt":"Migalhas Quentes","es":"Migas calientes","fr":"Miettes brûlantes","de":"Heiße Krümel","zh":"滚烫碎屑"},
+      "type": "base:kiln",
+      "power": 40,
+      "breath": 4,
+      "effects": [{"do":"status","to":"foe","status":"smoulder","turns":3}],
+      "show": {"kind":"embers","colour":"#ff9a4d"}
+    },
+    {
+      "id": "base:firing_day",
+      "num": 20,
+      "name": {"en":"Firing Day","pt":"Dia de Fornada","es":"Día de horno","fr":"Jour de cuisson","de":"Brenntag","zh":"开窑日"},
+      "type": "base:kiln",
+      "power": 85,
+      "breath": 6,
+      "effects": [],
+      "show": {"kind":"embers","colour":"#ff9a4d"}
+    },
+    {
+      "id": "base:glaze_over",
+      "num": 21,
+      "name": {"en":"Glaze Over","pt":"Camada de Esmalte","es":"Capa de esmalte","fr":"Couche d’émail","de":"Glasurschicht","zh":"上一层釉"},
+      "type": "base:kiln",
+      "breath": 3,
+      "effects": [{"do":"shield"}],
+      "show": {"kind":"embers","colour":"#ff9a4d"}
+    },
+    {
+      "id": "base:shadow_nip",
+      "num": 22,
+      "name": {"en":"Shadow Nip","pt":"Beliscão de Sombra","es":"Pellizco de sombra","fr":"Pincée d’ombre","de":"Schattenzwicker","zh":"影子轻咬"},
+      "type": "base:gloam",
+      "power": 40,
+      "breath": 2,
+      "effects": [],
+      "show": {"kind":"rings","colour":"#c79bff"}
+    },
+    {
+      "id": "base:dusk_dive",
+      "num": 23,
+      "name": {"en":"Dusk Dive","pt":"Mergulho do Ocaso","es":"Zambullida del ocaso","fr":"Plongeon du soir","de":"Dämmersturz","zh":"暮色俯冲"},
+      "type": "base:gloam",
+      "power": 60,
+      "breath": 4,
+      "effects": [],
+      "show": {"kind":"rings","colour":"#c79bff"}
+    },
+    {
+      "id": "base:long_shadow",
+      "num": 24,
+      "name": {"en":"Long Shadow","pt":"Sombra Comprida","es":"Sombra larga","fr":"Ombre longue","de":"Langer Schatten","zh":"长长的影子"},
+      "type": "base:gloam",
+      "power": 40,
+      "breath": 4,
+      "effects": [{"do":"status","to":"foe","status":"muddled","turns":3}],
+      "show": {"kind":"rings","colour":"#c79bff"}
+    },
+    {
+      "id": "base:nightfall",
+      "num": 25,
+      "name": {"en":"Nightfall","pt":"Cair da Noite","es":"Caída de la noche","fr":"Tombée de la nuit","de":"Einbruch der Nacht","zh":"夜幕降临"},
+      "type": "base:gloam",
+      "power": 85,
+      "breath": 6,
+      "effects": [],
+      "show": {"kind":"rings","colour":"#c79bff"}
+    },
+    {
+      "id": "base:borrowed_light",
+      "num": 26,
+      "name": {"en":"Borrowed Light","pt":"Luz Emprestada","es":"Luz prestada","fr":"Lumière empruntée","de":"Geborgtes Licht","zh":"借来的光"},
+      "type": "base:gloam",
+      "power": 40,
+      "breath": 4,
+      "effects": [{"do":"drain","amount":50}],
+      "show": {"kind":"rings","colour":"#c79bff"}
+    },
+    {
+      "id": "base:hush_now",
+      "num": 27,
+      "name": {"en":"Hush Now","pt":"Silêncio","es":"Chitón","fr":"Chut","de":"Pssst","zh":"嘘"},
+      "type": "base:hush",
+      "power": 40,
+      "breath": 2,
+      "effects": [],
+      "show": {"kind":"stars","colour":"#9fb0ff"}
+    },
+    {
+      "id": "base:pillow_press",
+      "num": 28,
+      "name": {"en":"Pillow Press","pt":"Travesseirada","es":"Almohadazo","fr":"Coup d’oreiller","de":"Kissendruck","zh":"枕头一压"},
+      "type": "base:hush",
+      "power": 60,
+      "breath": 4,
+      "effects": [],
+      "show": {"kind":"stars","colour":"#9fb0ff"}
+    },
+    {
+      "id": "base:lullaby",
+      "num": 29,
+      "name": {"en":"Lullaby","pt":"Cantiga de Ninar","es":"Nana","fr":"Berceuse","de":"Wiegenlied","zh":"摇篮曲"},
+      "type": "base:hush",
+      "power": 40,
+      "breath": 4,
+      "effects": [{"do":"status","to":"foe","status":"drowsy","turns":3}],
+      "show": {"kind":"stars","colour":"#9fb0ff"}
+    },
+    {
+      "id": "base:midnight_bell",
+      "num": 30,
+      "name": {"en":"Midnight Bell","pt":"Sino da Meia-Noite","es":"Campana de medianoche","fr":"Cloche de minuit","de":"Mitternachtsglocke","zh":"午夜钟声"},
+      "type": "base:hush",
+      "power": 85,
+      "breath": 6,
+      "effects": [],
+      "show": {"kind":"stars","colour":"#9fb0ff"}
+    },
+    {
+      "id": "base:soft_snore",
+      "num": 31,
+      "name": {"en":"Soft Snore","pt":"Ronco Suave","es":"Ronquido suave","fr":"Doux ronflement","de":"Leises Schnarchen","zh":"轻轻打鼾"},
+      "type": "base:hush",
+      "breath": 3,
+      "effects": [{"do":"heal","amount":10},{"do":"breath","to":"self","amount":2}],
+      "show": {"kind":"stars","colour":"#9fb0ff"}
+    }
   ],
   "traits": [
-    {"id":"base:full_bowl","num":1,"name":{"en":"Full Bowl","pt":"Tigela Cheia","es":"Cuenco lleno","fr":"Bol plein","de":"Volle Schale","zh":"满满一碗"},"about":{"en":"Gets a little health back each turn.","pt":"Recupera um pouco de vida a cada turno.","es":"Recupera un poco de salud cada turno.","fr":"Récupère un peu de santé à chaque tour.","de":"Erholt sich jede Runde ein wenig.","zh":"每回合恢复少许体力。"},"hook":"turn","effects":[{"do":"heal","amount":3}]},
-    {"id":"base:dawn_chorus","num":2,"name":{"en":"Dawn Chorus","pt":"Coro da Aurora","es":"Coro del alba","fr":"Chœur de l’aube","de":"Morgenchor","zh":"晨间合唱"},"about":{"en":"Comes in charged: its first attack is stronger.","pt":"Entra com carga: seu primeiro ataque é mais forte.","es":"Entra con carga: su primer ataque es más fuerte.","fr":"Arrive avec une charge : sa première attaque est plus forte.","de":"Kommt aufgeladen herein: Der erste Angriff ist stärker.","zh":"上场时就已蓄力：第一次攻击更强。"},"hook":"enter","effects":[{"do":"charge"}]},
-    {"id":"base:steady_pillar","num":3,"name":{"en":"Steady Pillar","pt":"Pilar Firme","es":"Pilar firme","fr":"Pilier solide","de":"Feste Säule","zh":"稳固石柱"},"about":{"en":"Shields itself the first time its health falls below half.","pt":"Protege-se na primeira vez que a vida cai abaixo da metade.","es":"Se protege la primera vez que su salud baja de la mitad.","fr":"Se protège la première fois que sa santé passe sous la moitié.","de":"Schützt sich, wenn die Gesundheit zum ersten Mal unter die Hälfte fällt.","zh":"体力第一次低于一半时，会护住自己。"},"hook":"low","effects":[{"do":"shield"}]},
-    {"id":"base:crooked_shade","num":4,"name":{"en":"Crooked Shade","pt":"Sombra Torta","es":"Sombra torcida","fr":"Ombre tordue","de":"Schiefer Schatten","zh":"歪斜的影子"},"about":{"en":"Charges itself the first time its health falls below half.","pt":"Carrega-se na primeira vez que a vida cai abaixo da metade.","es":"Se carga la primera vez que su salud baja de la mitad.","fr":"Se charge la première fois que sa santé passe sous la moitié.","de":"Lädt sich auf, wenn die Gesundheit zum ersten Mal unter die Hälfte fällt.","zh":"体力第一次低于一半时，会蓄力。"},"hook":"low","effects":[{"do":"charge"}]},
-    {"id":"base:warm_inside","num":5,"name":{"en":"Warm Inside","pt":"Quentinho por Dentro","es":"Calor por dentro","fr":"Chaud dedans","de":"Innen warm","zh":"里面暖暖的"},"about":{"en":"The first time its health falls below half, the foe smoulders.","pt":"Na primeira vez que a vida cai abaixo da metade, o rival fica em brasa.","es":"La primera vez que su salud baja de la mitad, el rival queda en ascuas.","fr":"La première fois que sa santé passe sous la moitié, l’adversaire se consume.","de":"Fällt die Gesundheit zum ersten Mal unter die Hälfte, glimmt das Gegenüber.","zh":"体力第一次低于一半时，对手会开始冒烟。"},"hook":"low","effects":[{"do":"status","to":"foe","status":"smoulder","turns":3}]},
-    {"id":"base:smoke_screen","num":6,"name":{"en":"Smoke Screen","pt":"Cortina de Fumaça","es":"Cortina de humo","fr":"Écran de fumée","de":"Rauchvorhang","zh":"烟幕"},"about":{"en":"Shields itself when it comes in.","pt":"Protege-se ao entrar.","es":"Se protege al entrar.","fr":"Se protège en arrivant.","de":"Schützt sich, wenn sie hereinkommt.","zh":"上场时护住自己。"},"hook":"enter","effects":[{"do":"shield"}]},
-    {"id":"base:folded_away","num":7,"name":{"en":"Folded Away","pt":"Dobradinha","es":"Bien doblado","fr":"Bien pliée","de":"Weggefaltet","zh":"叠好收起"},"about":{"en":"Leaves the foe muddled when it switches out.","pt":"Deixa o rival confuso ao sair.","es":"Deja al rival confuso al salir.","fr":"Laisse l’adversaire embrouillé en partant.","de":"Lässt das Gegenüber verwirrt zurück, wenn sie geht.","zh":"换下场时，让对手陷入迷糊。"},"hook":"leave","effects":[{"do":"status","to":"foe","status":"muddled","turns":3}]},
-    {"id":"base:light_sleeper","num":8,"name":{"en":"Light Sleeper","pt":"Sono Leve","es":"Sueño ligero","fr":"Sommeil léger","de":"Leichter Schlaf","zh":"浅眠"},"about":{"en":"Can’t be made drowsy or muddled.","pt":"Não fica com sono nem confuso.","es":"No se adormece ni se confunde.","fr":"Ne peut être ni assoupi ni embrouillé.","de":"Wird nie schläfrig oder verwirrt.","zh":"不会犯困，也不会迷糊。"},"immune":["drowsy","muddled"]}
+    {
+      "id": "base:full_bowl",
+      "num": 1,
+      "name": {"en":"Full Bowl","pt":"Tigela Cheia","es":"Cuenco lleno","fr":"Bol plein","de":"Volle Schale","zh":"满满一碗"},
+      "about": {"en":"Gets a little health back each turn.","pt":"Recupera um pouco de vida a cada turno.","es":"Recupera un poco de salud cada turno.","fr":"Récupère un peu de santé à chaque tour.","de":"Erholt sich jede Runde ein wenig.","zh":"每回合恢复少许体力。"},
+      "hook": "turn",
+      "effects": [{"do":"heal","amount":3}]
+    },
+    {
+      "id": "base:dawn_chorus",
+      "num": 2,
+      "name": {"en":"Dawn Chorus","pt":"Coro da Aurora","es":"Coro del alba","fr":"Chœur de l’aube","de":"Morgenchor","zh":"晨间合唱"},
+      "about": {"en":"Comes in charged: its first attack is stronger.","pt":"Entra com carga: seu primeiro ataque é mais forte.","es":"Entra con carga: su primer ataque es más fuerte.","fr":"Arrive avec une charge : sa première attaque est plus forte.","de":"Kommt aufgeladen herein: Der erste Angriff ist stärker.","zh":"上场时就已蓄力：第一次攻击更强。"},
+      "hook": "enter",
+      "effects": [{"do":"charge"}]
+    },
+    {
+      "id": "base:steady_pillar",
+      "num": 3,
+      "name": {"en":"Steady Pillar","pt":"Pilar Firme","es":"Pilar firme","fr":"Pilier solide","de":"Feste Säule","zh":"稳固石柱"},
+      "about": {"en":"Shields itself the first time its health falls below half.","pt":"Protege-se na primeira vez que a vida cai abaixo da metade.","es":"Se protege la primera vez que su salud baja de la mitad.","fr":"Se protège la première fois que sa santé passe sous la moitié.","de":"Schützt sich, wenn die Gesundheit zum ersten Mal unter die Hälfte fällt.","zh":"体力第一次低于一半时，会护住自己。"},
+      "hook": "low",
+      "effects": [{"do":"shield"}]
+    },
+    {
+      "id": "base:crooked_shade",
+      "num": 4,
+      "name": {"en":"Crooked Shade","pt":"Sombra Torta","es":"Sombra torcida","fr":"Ombre tordue","de":"Schiefer Schatten","zh":"歪斜的影子"},
+      "about": {"en":"Charges itself the first time its health falls below half.","pt":"Carrega-se na primeira vez que a vida cai abaixo da metade.","es":"Se carga la primera vez que su salud baja de la mitad.","fr":"Se charge la première fois que sa santé passe sous la moitié.","de":"Lädt sich auf, wenn die Gesundheit zum ersten Mal unter die Hälfte fällt.","zh":"体力第一次低于一半时，会蓄力。"},
+      "hook": "low",
+      "effects": [{"do":"charge"}]
+    },
+    {
+      "id": "base:warm_inside",
+      "num": 5,
+      "name": {"en":"Warm Inside","pt":"Quentinho por Dentro","es":"Calor por dentro","fr":"Chaud dedans","de":"Innen warm","zh":"里面暖暖的"},
+      "about": {"en":"The first time its health falls below half, the foe smoulders.","pt":"Na primeira vez que a vida cai abaixo da metade, o rival fica em brasa.","es":"La primera vez que su salud baja de la mitad, el rival queda en ascuas.","fr":"La première fois que sa santé passe sous la moitié, l’adversaire se consume.","de":"Fällt die Gesundheit zum ersten Mal unter die Hälfte, glimmt das Gegenüber.","zh":"体力第一次低于一半时，对手会开始冒烟。"},
+      "hook": "low",
+      "effects": [{"do":"status","to":"foe","status":"smoulder","turns":3}]
+    },
+    {
+      "id": "base:smoke_screen",
+      "num": 6,
+      "name": {"en":"Smoke Screen","pt":"Cortina de Fumaça","es":"Cortina de humo","fr":"Écran de fumée","de":"Rauchvorhang","zh":"烟幕"},
+      "about": {"en":"Shields itself when it comes in.","pt":"Protege-se ao entrar.","es":"Se protege al entrar.","fr":"Se protège en arrivant.","de":"Schützt sich, wenn sie hereinkommt.","zh":"上场时护住自己。"},
+      "hook": "enter",
+      "effects": [{"do":"shield"}]
+    },
+    {
+      "id": "base:folded_away",
+      "num": 7,
+      "name": {"en":"Folded Away","pt":"Dobradinha","es":"Bien doblado","fr":"Bien pliée","de":"Weggefaltet","zh":"叠好收起"},
+      "about": {"en":"Leaves the foe muddled when it switches out.","pt":"Deixa o rival confuso ao sair.","es":"Deja al rival confuso al salir.","fr":"Laisse l’adversaire embrouillé en partant.","de":"Lässt das Gegenüber verwirrt zurück, wenn sie geht.","zh":"换下场时，让对手陷入迷糊。"},
+      "hook": "leave",
+      "effects": [{"do":"status","to":"foe","status":"muddled","turns":3}]
+    },
+    {
+      "id": "base:light_sleeper",
+      "num": 8,
+      "name": {"en":"Light Sleeper","pt":"Sono Leve","es":"Sueño ligero","fr":"Sommeil léger","de":"Leichter Schlaf","zh":"浅眠"},
+      "about": {"en":"Can’t be made drowsy or muddled.","pt":"Não fica com sono nem confuso.","es":"No se adormece ni se confunde.","fr":"Ne peut être ni assoupi ni embrouillé.","de":"Wird nie schläfrig oder verwirrt.","zh":"不会犯困，也不会迷糊。"},
+      "immune": ["drowsy","muddled"]
+    }
   ],
   "gifts": [
-    {"id":"base:dew_jelly","name":{"en":"Dew jelly","pt":"Gelatina de orvalho","es":"Gelatina de rocío","fr":"Gelée de rosée","de":"Taugelee","zh":"露水冻"},"about":{"en":"Wobbles. Tastes of early.","pt":"Treme. Tem gosto de cedo.","es":"Tiembla. Sabe a temprano.","fr":"Ça tremble. Un goût de très tôt.","de":"Wackelt. Schmeckt nach früh.","zh":"会晃。有清早的味道。"}},
-    {"id":"base:honey_crumb","name":{"en":"Honey crumb","pt":"Farelo de mel","es":"Miga de miel","fr":"Miette au miel","de":"Honigkrümel","zh":"蜂蜜酥"},"about":{"en":"Small, golden, gone.","pt":"Pequeno, dourado, sumiu.","es":"Pequeña, dorada, y ya no está.","fr":"Petite, dorée, disparue.","de":"Klein, golden, weg.","zh":"小小的，金黄的，一口就没。"}},
-    {"id":"base:seed_cake","name":{"en":"Seed cake","pt":"Bolo de sementes","es":"Pastel de semillas","fr":"Gâteau aux graines","de":"Saatkuchen","zh":"种子糕"},"about":{"en":"Dense enough to plant.","pt":"Denso o bastante para plantar.","es":"Tan denso que se puede plantar.","fr":"Assez dense pour être planté.","de":"So fest, dass man ihn pflanzen könnte.","zh":"扎实得可以种进土里。"}},
-    {"id":"base:sun_toffee","name":{"en":"Sun toffee","pt":"Caramelo de sol","es":"Caramelo de sol","fr":"Caramel de soleil","de":"Sonnenkaramell","zh":"阳光太妃糖"},"about":{"en":"Keep it out of pockets.","pt":"Não guarde no bolso.","es":"No la guardes en el bolsillo.","fr":"À ne pas garder en poche.","de":"Nicht in die Tasche stecken.","zh":"千万别放进口袋。"}},
-    {"id":"base:candle_biscuit","name":{"en":"Candle biscuit","pt":"Biscoito de vela","es":"Galleta de vela","fr":"Biscuit bougie","de":"Kerzenkeks","zh":"蜡烛饼干"},"about":{"en":"Looks like a candle. Is not a candle.","pt":"Parece uma vela. Não é uma vela.","es":"Parece una vela. No es una vela.","fr":"On dirait une bougie. Ce n’en est pas une.","de":"Sieht aus wie eine Kerze. Ist keine.","zh":"看着像蜡烛，其实不是。"}},
-    {"id":"base:ash_ginger","name":{"en":"Ash ginger","pt":"Gengibre na brasa","es":"Jengibre a la brasa","fr":"Gingembre braisé","de":"Glutingwer","zh":"炭烤姜糖"},"about":{"en":"Warm from the inside out.","pt":"Aquece de dentro para fora.","es":"Calienta de dentro afuera.","fr":"Réchauffe de l’intérieur.","de":"Wärmt von innen.","zh":"从里到外暖起来。"}},
-    {"id":"base:plum_dusk","name":{"en":"Plum dusk","pt":"Ameixa do ocaso","es":"Ciruela del ocaso","fr":"Prune du soir","de":"Dämmerpflaume","zh":"暮色梅子"},"about":{"en":"Best eaten when nobody is looking.","pt":"Melhor comer quando ninguém está olhando.","es":"Mejor comerla cuando nadie mira.","fr":"À manger quand personne ne regarde.","de":"Schmeckt am besten, wenn keiner hinsieht.","zh":"没人看的时候吃最香。"}}
+    {
+      "id": "base:dew_jelly",
+      "name": {"en":"Dew jelly","pt":"Gelatina de orvalho","es":"Gelatina de rocío","fr":"Gelée de rosée","de":"Taugelee","zh":"露水冻"},
+      "about": {"en":"Wobbles. Tastes of early.","pt":"Treme. Tem gosto de cedo.","es":"Tiembla. Sabe a temprano.","fr":"Ça tremble. Un goût de très tôt.","de":"Wackelt. Schmeckt nach früh.","zh":"会晃。有清早的味道。"}
+    },
+    {
+      "id": "base:honey_crumb",
+      "name": {"en":"Honey crumb","pt":"Farelo de mel","es":"Miga de miel","fr":"Miette au miel","de":"Honigkrümel","zh":"蜂蜜酥"},
+      "about": {"en":"Small, golden, gone.","pt":"Pequeno, dourado, sumiu.","es":"Pequeña, dorada, y ya no está.","fr":"Petite, dorée, disparue.","de":"Klein, golden, weg.","zh":"小小的，金黄的，一口就没。"}
+    },
+    {
+      "id": "base:seed_cake",
+      "name": {"en":"Seed cake","pt":"Bolo de sementes","es":"Pastel de semillas","fr":"Gâteau aux graines","de":"Saatkuchen","zh":"种子糕"},
+      "about": {"en":"Dense enough to plant.","pt":"Denso o bastante para plantar.","es":"Tan denso que se puede plantar.","fr":"Assez dense pour être planté.","de":"So fest, dass man ihn pflanzen könnte.","zh":"扎实得可以种进土里。"}
+    },
+    {
+      "id": "base:sun_toffee",
+      "name": {"en":"Sun toffee","pt":"Caramelo de sol","es":"Caramelo de sol","fr":"Caramel de soleil","de":"Sonnenkaramell","zh":"阳光太妃糖"},
+      "about": {"en":"Keep it out of pockets.","pt":"Não guarde no bolso.","es":"No la guardes en el bolsillo.","fr":"À ne pas garder en poche.","de":"Nicht in die Tasche stecken.","zh":"千万别放进口袋。"}
+    },
+    {
+      "id": "base:candle_biscuit",
+      "name": {"en":"Candle biscuit","pt":"Biscoito de vela","es":"Galleta de vela","fr":"Biscuit bougie","de":"Kerzenkeks","zh":"蜡烛饼干"},
+      "about": {"en":"Looks like a candle. Is not a candle.","pt":"Parece uma vela. Não é uma vela.","es":"Parece una vela. No es una vela.","fr":"On dirait une bougie. Ce n’en est pas une.","de":"Sieht aus wie eine Kerze. Ist keine.","zh":"看着像蜡烛，其实不是。"}
+    },
+    {
+      "id": "base:ash_ginger",
+      "name": {"en":"Ash ginger","pt":"Gengibre na brasa","es":"Jengibre a la brasa","fr":"Gingembre braisé","de":"Glutingwer","zh":"炭烤姜糖"},
+      "about": {"en":"Warm from the inside out.","pt":"Aquece de dentro para fora.","es":"Calienta de dentro afuera.","fr":"Réchauffe de l’intérieur.","de":"Wärmt von innen.","zh":"从里到外暖起来。"}
+    },
+    {
+      "id": "base:plum_dusk",
+      "name": {"en":"Plum dusk","pt":"Ameixa do ocaso","es":"Ciruela del ocaso","fr":"Prune du soir","de":"Dämmerpflaume","zh":"暮色梅子"},
+      "about": {"en":"Best eaten when nobody is looking.","pt":"Melhor comer quando ninguém está olhando.","es":"Mejor comerla cuando nadie mira.","fr":"À manger quand personne ne regarde.","de":"Schmeckt am besten, wenn keiner hinsieht.","zh":"没人看的时候吃最香。"}
+    }
   ],
   "people": [
     {
@@ -310,6 +850,8 @@
       "name": {"en":"Corin Ashby","zh":"科林·阿什比"},
       "look": {"skin":"#f0c9a8","hair":"#e0b14a","style":"short","coat":"#c8553d","legs":"#3a3f55","extra":"satchel"},
       "lines": [
+        {"if":"base:corin_stays","say":{"en":"He takes his tea with no sugar. I’ve got that right twice now.","pt":"Ele toma chá sem açúcar. Já acertei duas vezes.","es":"Toma el té sin azúcar. Ya he acertado dos veces.","fr":"Il prend son thé sans sucre. J’ai déjà réussi deux fois.","de":"Er trinkt Tee ohne Zucker. Das habe ich jetzt schon zweimal richtig gemacht.","zh":"他喝茶不加糖。我已经弄对两回了。"}},
+        {"if":"base:corin_comes","say":{"en":"After you. I mean it.","pt":"Você primeiro. Falo sério.","es":"Tú primero. Lo digo en serio.","fr":"Après vous. Je suis sérieux.","de":"Nach dir. Im Ernst.","zh":"你先请。我是认真的。"}},
         {"if":"base:dawn_wound","say":{"en":"One notch. I’d have done twelve. But it’s a start.","pt":"Um dente. Eu teria dado doze. Mas é um começo.","es":"Una muesca. Yo habría dado doce. Pero es un comienzo.","fr":"Un cran. J’en aurais mis douze. Mais c’est un début.","de":"Eine Raste. Ich hätte zwölf genommen. Aber es ist ein Anfang.","zh":"一格。换我就拧十二格。不过总算开了个头。"}},
         {"if":"base:dawn_still","say":{"en":"You had the spring in your hand, and you put it back. I’ll never understand that.","pt":"Você estava com a mola na mão e a guardou. Nunca vou entender.","es":"Tenías el muelle en la mano y lo guardaste. Nunca lo entenderé.","fr":"Vous aviez le ressort en main, et vous l’avez rangé. Je ne comprendrai jamais.","de":"Du hattest die Feder in der Hand und hast sie zurückgelegt. Das werde ich nie verstehen.","zh":"发条都在你手里了，你却放了回去。我永远想不通。"}},
         {"say":{"en":"A stopped clock is a broken clock. What is there to discuss?","pt":"Relógio parado é relógio quebrado. O que há para discutir?","es":"Un reloj parado es un reloj roto. ¿Qué hay que discutir?","fr":"Une horloge arrêtée est une horloge cassée. Qu’y a-t-il à discuter ?","de":"Eine stehende Uhr ist eine kaputte Uhr. Was gibt es da zu reden?","zh":"停了的钟就是坏了的钟。有什么好讨论的？"}}
@@ -322,11 +864,84 @@
       "lines": [
         {"say":{"en":"Letters, parcels, gossip. The road between two hours is the only place I ever feel on time.","pt":"Cartas, pacotes, fofocas. A estrada entre duas horas é o único lugar onde me sinto pontual.","es":"Cartas, paquetes, chismes. El camino entre dos horas es el único sitio donde llego a tiempo.","fr":"Lettres, colis, potins. La route entre deux heures est le seul endroit où je me sens à l’heure.","de":"Briefe, Pakete, Klatsch. Nur auf der Straße zwischen zwei Stunden fühle ich mich pünktlich.","zh":"信件、包裹、闲话。只有走在两个时辰之间的路上，我才觉得自己准时。"}}
       ]
+    },
+    {
+      "id": "base:odile",
+      "name": {"en":"Odile Farrow","zh":"奥迪尔·法罗"},
+      "look": {"skin":"#d9a37f","hair":"#e8e4da","style":"cap","coat":"#5b9a4a","legs":"#6a5a48","extra":"tools"},
+      "lines": [
+        {"if":"base:terrace_wound","say":{"en":"Compost. Real compost! Put your hand in it. It’s warm.","pt":"Composto. Composto de verdade! Ponha a mão. Está morno.","es":"Compost. ¡Compost de verdad! Mete la mano. Está tibio.","fr":"Du compost. Du vrai ! Mettez la main dedans. C’est tiède.","de":"Kompost. Echter Kompost! Steck die Hand hinein. Er ist warm.","zh":"堆肥。真正的堆肥！把手伸进去。是热的。"}},
+        {"if":"base:terrace_still","say":{"en":"Two hundred and six seeds. I counted twice. Still two hundred and six.","pt":"Duzentas e seis sementes. Contei duas vezes. Ainda duzentas e seis.","es":"Doscientas seis semillas. Las conté dos veces. Siguen siendo doscientas seis.","fr":"Deux cent six graines. J’ai compté deux fois. Toujours deux cent six.","de":"Zweihundertsechs Samen. Ich habe zweimal gezählt. Immer noch zweihundertsechs.","zh":"两百零六粒种子。我数了两遍，还是两百零六粒。"}},
+        {"say":{"en":"Don’t pick anything. Or do. It will be open again before you’ve turned round.","pt":"Não colha nada. Ou colha. Vai estar aberta de novo antes de você se virar.","es":"No cortes nada. O corta. Se habrá abierto otra vez antes de que te des la vuelta.","fr":"Ne cueillez rien. Ou cueillez. Ce sera rouvert avant que vous ayez le dos tourné.","de":"Pflück nichts. Oder doch. Es blüht wieder, bevor du dich umgedreht hast.","zh":"什么都别摘。摘了也行，你还没转身它就又开了。"}}
+      ]
+    },
+    {
+      "id": "base:tobias",
+      "name": {"en":"Tobias Renn","zh":"托比亚斯·雷恩"},
+      "look": {"skin":"#8d5f45","hair":"#241f2a","style":"curls","coat":"#d9b34a","legs":"#4a5a6a","extra":"apron"},
+      "lines": [
+        {"if":"base:terrace_wound","say":{"en":"The white ones are coming up again. They lean the other way. I’m getting used to it.","pt":"As brancas estão nascendo de novo. Elas se inclinam para o outro lado. Estou me acostumando.","es":"Las blancas vuelven a brotar. Se inclinan hacia el otro lado. Me voy acostumbrando.","fr":"Les blanches repoussent. Elles penchent de l’autre côté. Je m’y habitue.","de":"Die weißen kommen wieder. Sie neigen sich zur anderen Seite. Ich gewöhne mich daran.","zh":"白玫瑰又长出来了。这回朝另一边歪。我正在习惯。"}},
+        {"if":"base:terrace_still","say":{"en":"I water them every day. They don’t need it. I do.","pt":"Eu as rego todo dia. Elas não precisam. Eu preciso.","es":"Las riego cada día. No les hace falta. A mí sí.","fr":"Je les arrose chaque jour. Elles n’en ont pas besoin. Moi, si.","de":"Ich gieße sie jeden Tag. Sie brauchen es nicht. Ich schon.","zh":"我每天给它们浇水。它们不需要，是我需要。"}},
+        {"say":{"en":"The white roses by the wall were my brother’s. Please don’t lean on them.","pt":"As rosas brancas junto ao muro eram do meu irmão. Por favor, não se encoste nelas.","es":"Las rosas blancas junto al muro eran de mi hermano. No te apoyes en ellas, por favor.","fr":"Les roses blanches près du mur étaient à mon frère. Ne vous y appuyez pas, s’il vous plaît.","de":"Die weißen Rosen an der Mauer gehörten meinem Bruder. Bitte lehn dich nicht dagegen.","zh":"墙边的白玫瑰是我弟弟种的。请别靠在上面。"}}
+      ]
+    },
+    {
+      "id": "base:perpetua",
+      "name": {"en":"Perpetua Sands","zh":"珀佩图阿·桑兹"},
+      "look": {"skin":"#b77a52","hair":"#3a3436","style":"bun","coat":"#f0b92e","legs":"#7a4f3a","extra":"none"},
+      "lines": [
+        {"if":"base:noon_friend","say":{"en":"Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm and Jo. I say them every morning now. Every noon. You know what I mean.","pt":"Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm e Jo. Agora eu os digo toda manhã. Todo meio-dia. Você me entende.","es":"Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm y Jo. Ahora los digo cada mañana. Cada mediodía. Ya me entiendes.","fr":"Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm et Jo. Je les dis chaque matin, maintenant. Chaque midi. Vous me comprenez.","de":"Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm und Jo. Ich sage sie jetzt jeden Morgen. Jeden Mittag. Du weißt schon.","zh":"伊尔莎、帕斯卡、维姆、奥丽安、特奥多、基特、梅布尔、安塞姆，还有乔。现在我每天早上都念一遍。每个中午。你明白的。"}},
+        {"if":"base:noon_dusk","say":{"en":"One hour of dusk, and a lamp on every step. I count everybody twice. So far, everybody is there twice.","pt":"Uma hora de crepúsculo, e uma lâmpada em cada degrau. Conto todo mundo duas vezes. Até agora, todos estão lá duas vezes.","es":"Una hora de ocaso y una lámpara en cada escalón. Cuento a todos dos veces. De momento, todos están las dos veces.","fr":"Une heure de crépuscule, et une lampe sur chaque marche. Je compte tout le monde deux fois. Jusqu’ici, tout le monde y est deux fois.","de":"Eine Stunde Dämmerung und eine Lampe auf jeder Stufe. Ich zähle alle zweimal. Bisher sind alle zweimal da.","zh":"一个钟头的黄昏，每级台阶一盏灯。我把每个人都数两遍。到目前为止，每个人两遍都在。"}},
+        {"if":"base:noon_back","say":{"en":"Noon again. Thank you. I know you thought we were wrong. You did it anyway, and that counts for more.","pt":"Meio-dia outra vez. Obrigada. Sei que você achava que estávamos errados. Fez mesmo assim, e isso vale mais.","es":"Mediodía otra vez. Gracias. Sé que pensabas que nos equivocábamos. Lo hiciste igual, y eso vale más.","fr":"Midi de nouveau. Merci. Je sais que vous pensiez que nous avions tort. Vous l’avez fait quand même, et cela compte davantage.","de":"Wieder Mittag. Danke. Ich weiß, du dachtest, wir irren. Getan hast du es trotzdem, und das zählt mehr.","zh":"又是正午了。谢谢你。我知道你觉得我们错了，可你还是做了，这更难得。"}},
+        {"say":{"en":"Drink water. Stay where you can be seen.","pt":"Beba água. Fique onde dê para ver você.","es":"Bebe agua. Quédate donde se te vea.","fr":"Buvez de l’eau. Restez là où l’on peut vous voir.","de":"Trink Wasser. Bleib, wo man dich sieht.","zh":"多喝水。待在别人看得见你的地方。"}}
+      ]
+    },
+    {
+      "id": "base:ansel",
+      "name": {"en":"Ansel Brook","zh":"安塞尔·布鲁克"},
+      "look": {"skin":"#e6b892","hair":"#5a3b28","style":"short","coat":"#f3f0e6","legs":"#5f8fc0","extra":"satchel"},
+      "lines": [
+        {"if":"base:noon_broken","say":{"en":"The arm itches. That means it’s healing. I tell people that all day, and it’s no comfort at all, is it?","pt":"O braço coça. Quer dizer que está sarando. Digo isso às pessoas o dia todo, e não consola nada, não é?","es":"El brazo pica. Eso es que se cura. Se lo digo a la gente todo el día, y no consuela nada, ¿verdad?","fr":"Le bras me démange. C’est qu’il guérit. Je le dis aux gens toute la journée, et ça ne console pas du tout, n’est-ce pas ?","de":"Der Arm juckt. Das heißt, er heilt. Das sage ich den Leuten den ganzen Tag, und es tröstet kein bisschen, oder?","zh":"胳膊发痒，说明在长好。这话我整天对病人讲，原来一点安慰也没有，对吧？"}},
+        {"say":{"en":"Sleep? I’ve read about it.","pt":"Dormir? Já li a respeito.","es":"¿Dormir? He leído sobre eso.","fr":"Dormir ? J’ai lu des choses là-dessus.","de":"Schlafen? Davon habe ich gelesen.","zh":"睡觉？我在书上读到过。"}}
+      ]
     }
   ],
   "rivals": [
-    {"id":"base:corin_dawn","person":"base:corin","team":[{"creature":"base:duskerchief","level":5},{"creature":"base:gnomule","level":5}],"mind":"normal","habits":[]},
-    {"id":"base:marisol_dawn","person":"base:marisol","team":[{"creature":"base:smokoil","level":6},{"creature":"base:hushwick","level":6},{"creature":"base:larkspurt","level":7}],"mind":"normal","habits":["restless"]}
+    {
+      "id": "base:corin_dawn",
+      "person": "base:corin",
+      "team": [{"creature":"base:duskerchief","level":5},{"creature":"base:gnomule","level":5}],
+      "mind": "normal",
+      "habits": []
+    },
+    {
+      "id": "base:marisol_dawn",
+      "person": "base:marisol",
+      "team": [{"creature":"base:smokoil","level":6},{"creature":"base:hushwick","level":6},{"creature":"base:larkspurt","level":7}],
+      "mind": "normal",
+      "habits": ["restless"]
+    },
+    {
+      "id": "base:odile_morning",
+      "person": "base:odile",
+      "team": [{"creature":"base:teasloth","level":7},{"creature":"base:tumbelisk","level":8},{"creature":"base:hedgerogue","level":8}],
+      "mind": "normal",
+      "habits": ["careful"]
+    },
+    {
+      "id": "base:marisol_morning",
+      "person": "base:marisol",
+      "team": [{"creature":"base:smokoil","level":9},{"creature":"base:spoutsnipe","level":9},{"creature":"base:larkspurt","level":10}],
+      "mind": "normal",
+      "habits": ["restless"]
+    },
+    {
+      "id": "base:corin_noon",
+      "person": "base:corin",
+      "team": [{"creature":"base:glazelle","level":10},{"creature":"base:duskerchief","level":11},{"creature":"base:gnomule","level":11}],
+      "mind": "normal",
+      "habits": []
+    }
   ],
   "areas": [
     {
@@ -336,8 +951,12 @@
       "mist": 0.75,
       "level": [3,5],
       "ground": {"grass":"#7fc48a","path":"#e6c79a","water":"#7ccfd8","leaf":"#4fa888","flower":"#ff9fb2","hill":"#8f9fd0","crop":"#8fc062"},
-      "changes": [{"if":"base:dawn_wound","sky":["#63a4e8","#ffc48a","#fff0b8"],"mist":0.15,"ground":{"grass":"#8fce78","path":"#efcf98","water":"#6cc4e0","leaf":"#4fae70","flower":"#ff8fa8","hill":"#9fb0d8","crop":"#f2c04a"}}],
-      "signs": [{"en":"Dawn Valley. North: mist pastures. East: the mill, the barley, and the road to the Terraces.","pt":"Vale da Aurora. Norte: pastos de névoa. Leste: o moinho, a cevada e a estrada para os Terraços.","es":"Valle del Alba. Norte: pastos de niebla. Este: el molino, la cebada y el camino a las Terrazas.","fr":"Vallée de l’Aube. Nord : prés de brume. Est : le moulin, l’orge et la route des Terrasses.","de":"Morgental. Norden: Nebelweiden. Osten: die Mühle, die Gerste und die Straße zu den Terrassen.","zh":"黎明谷。北：雾牧场。东：磨坊、大麦田，以及通往梯田的路。"}],
+      "changes": [
+        {"if":"base:dawn_wound","sky":["#63a4e8","#ffc48a","#fff0b8"],"mist":0.15,"ground":{"grass":"#8fce78","path":"#efcf98","water":"#6cc4e0","leaf":"#4fae70","flower":"#ff8fa8","hill":"#9fb0d8","crop":"#f2c04a"},"going":true}
+      ],
+      "signs": [
+        {"en":"Dawn Valley. North: mist pastures. East: the mill, the barley, and the road to the Terraces.","pt":"Vale da Aurora. Norte: pastos de névoa. Leste: o moinho, a cevada e a estrada para os Terraços.","es":"Valle del Alba. Norte: pastos de niebla. Este: el molino, la cebada y el camino a las Terrazas.","fr":"Vallée de l’Aube. Nord : prés de brume. Est : le moulin, l’orge et la route des Terrasses.","de":"Morgental. Norden: Nebelweiden. Osten: die Mühle, die Gerste und die Straße zu den Terrassen.","zh":"黎明谷。北：雾牧场。东：磨坊、大麦田，以及通往梯田的路。"}
+      ],
       "legend": {"1":"base:dew_jelly","2":"base:honey_crumb","3":"base:candle_biscuit","4":"base:sun_toffee","^":"hill",".":"grass",",":"path","#":"trees","*":"flowers","r":"reeds","~":"water","=":"bridge","o":"rock","f":"fence","H":"house","M":"mill","K":"clock","b":"barley","s":"sign","C":"camp","B":"base:brindew","L":"base:larkspurt","T":"base:tumbelisk","G":"base:gnomule","U":"base:hushwick","W":"base:wenna","I":"base:idris","J":"base:juno","c":"base:corin","m":"base:marisol"},
       "map": [
         "^^^^^^^^^^^^^^,,^^^^^^^^^^^^^^^^^^^^",
@@ -364,6 +983,96 @@
         "^#####.#..~~..........*.,,,,,,,,,,,,",
         "^^#######~~~#..#..*.#......4..#...^^",
         "^^^^^^^^^~~^^^^^^^^^^^^^^^^^^^^^^^^^"
+      ],
+      "only": {"I":"!base:dawn_still"},
+      "light": {"side":0.75,"high":0.82}
+    },
+    {
+      "id": "base:terraces",
+      "name": {"en":"Morning Terraces","pt":"Terraços da Manhã","es":"Terrazas de la Mañana","fr":"Terrasses du Matin","de":"Morgenterrassen","zh":"晨光梯田"},
+      "sky": ["#4fa6d8","#bfe6c8","#f4f7b4"],
+      "level": [6,8],
+      "style": "terrace",
+      "mist": 0.12,
+      "light": {"sun":"#fff7cc","strong":1.12,"high":0.5,"side":0.95,"air":"#f4ffe6","soft":1.02},
+      "ground": {"grass":"#8fd06a","path":"#eee0a8","water":"#6fd0c8","leaf":"#4f9f3f","flower":"#ffe14f","hill":"#a8cf7a","crop":"#c9df5a"},
+      "link": {"from":"base:dawn_valley","side":"east","after":"base:one_notch"},
+      "only": {"I":"!base:dawn_wound"},
+      "clock": {"en":"A flower clock. Twelve beds, all of them open at once. The hand is a wooden rake, and it points at the roses.","pt":"Um relógio de flores. Doze canteiros, todos abertos ao mesmo tempo. O ponteiro é um ancinho, e aponta para as rosas.","es":"Un reloj de flores. Doce parterres, todos abiertos a la vez. La manecilla es un rastrillo y señala las rosas.","fr":"Une horloge de fleurs. Douze massifs, tous ouverts à la fois. L’aiguille est un râteau, et elle montre les roses.","de":"Eine Blumenuhr. Zwölf Beete, alle zugleich in Blüte. Der Zeiger ist ein Rechen und zeigt auf die Rosen.","zh":"一座花钟。十二个花坛，同时盛开。指针是一把木耙，正指着玫瑰。"},
+      "signs": [
+        {"en":"Morning Terraces. North, up the steps: Noon Town. West: Dawn Valley.","pt":"Terraços da Manhã. Norte, subindo os degraus: Vila do Meio-Dia. Oeste: Vale da Aurora.","es":"Terrazas de la Mañana. Norte, escaleras arriba: Villa Mediodía. Oeste: Valle del Alba.","fr":"Terrasses du Matin. Au nord, en haut des marches : Midi-le-Bourg. À l’ouest : Vallée de l’Aube.","de":"Morgenterrassen. Norden, die Stufen hinauf: Mittagsstadt. Westen: Morgental.","zh":"晨光梯田。向北上台阶：正午镇。向西：黎明谷。"},
+        {"en":"Under it, in chalk: PLEASE DO NOT PRAISE THE ROSES. THEY KNOW.","pt":"Embaixo, a giz: POR FAVOR, NÃO ELOGIE AS ROSAS. ELAS SABEM.","es":"Debajo, con tiza: NO ELOGIES LAS ROSAS. YA LO SABEN.","fr":"Dessous, à la craie : NE PAS COMPLIMENTER LES ROSES. ELLES SAVENT.","de":"Darunter, mit Kreide: BITTE DIE ROSEN NICHT LOBEN. SIE WISSEN ES.","zh":"下面用粉笔写着：请勿夸奖玫瑰。它们知道。"}
+      ],
+      "changes": [
+        {"if":"base:terrace_wound","going":true,"sky":["#5a9fe0","#ffe0b0","#fff2c0"],"mist":0,"ground":{"grass":"#9ccf5e","leaf":"#7fa03a","flower":"#ffb3a0","crop":"#e6b84a"},"light":{"sun":"#fff0c0","strong":1.15,"high":0.72,"side":0.6,"air":"#fff8e6","soft":1},"clock":{"en":"The rake has moved on to the ninth bed. Behind it, the first petals lie on the path.","pt":"O ancinho avançou até o nono canteiro. Atrás dele, as primeiras pétalas estão no caminho.","es":"El rastrillo ha avanzado al noveno parterre. Detrás, los primeros pétalos están en el camino.","fr":"Le râteau a avancé jusqu’au neuvième massif. Derrière lui, les premiers pétales jonchent l’allée.","de":"Der Rechen ist zum neunten Beet weitergerückt. Hinter ihm liegen die ersten Blütenblätter auf dem Weg.","zh":"木耙走到了第九个花坛。在它身后，第一批花瓣落在小路上。"}}
+      ],
+      "legend": {"^":"hill",".":"grass",",":"path","#":"trees","*":"flowers","~":"water","=":"bridge","H":"house","M":"mill","K":"clock","s":"sign","C":"camp","w":"wall","b":"barley","r":"reeds","O":"base:odile","R":"base:tobias","m":"base:marisol","I":"base:idris","A":"base:teasloth","G":"base:hedgerogue","S":"base:spoutsnipe","T":"base:tumbelisk","L":"base:larkspurt","1":"base:seed_cake","2":"base:honey_crumb","3":"base:dew_jelly","4":"base:sun_toffee"},
+      "map": [
+        "^^^^^^^^^^^^^^^^^^,,^^^^^^^^^^^^^^^^^^",
+        "^^..*..#..1..#....,,..#..H...*....#^^^",
+        "^..***.....H...*..,,.*.......***..S.^^",
+        "^.A.*......,......,,.....G...*......^^",
+        "^wwwwwwwwww,wwww.,,,,.wwwwwwwwwwwwww^^",
+        "^..*...bbb.,,,,,,,M,,,,,,...bbbb.*..^^",
+        "^.....bbbb.......,,,,...,...bbbb....^^",
+        "^.#..*....T...*...,,...K,O..bbbb.#..^^",
+        "^wwww,wwwwwwwwwww.,,.wwwwwwwwwww,www^^",
+        "^....,....***.....,,......L.....,...^^",
+        "^..#.,...*****R...,,...*........,.#.^^",
+        "^....,,,,.***.....,,......rr....,...^^",
+        "^.2...#.,.........,,.....r~~r..H,..4^^",
+        "^wwwwww.,,,,wwww.,,,,.ww.~~~~.ww,www^^",
+        ",,,,s...,..,,,,,,,,,,,,,,==,,,,,,...^^",
+        ",,,,,,,,,..........,,.....~~r...I...^^",
+        ",,,m..C........*...,.....r~~........^^",
+        "^^...........A.......#..~~~r..G..#..^^",
+        "^^#..*..#.........3....~~~....*.....^^",
+        "^^^#^^^^^^^#^^^^^^^^^^~~~^^^^^#^^^^^^^"
+      ]
+    },
+    {
+      "id": "base:noon_town",
+      "name": {"en":"Noon Town","pt":"Vila do Meio-Dia","es":"Villa Mediodía","fr":"Midi-le-Bourg","de":"Mittagsstadt","zh":"正午镇"},
+      "sky": ["#2f8fe0","#8fd0f4","#fff6d0"],
+      "level": [9,11],
+      "style": "town",
+      "mist": 0,
+      "light": {"sun":"#ffffff","strong":1.35,"high":1,"side":0.12,"air":"#fffbe8","soft":1.05},
+      "ground": {"grass":"#f0dfae","path":"#fff3d2","water":"#58c0e0","leaf":"#7fa65a","flower":"#f2604a","hill":"#e6cf9a","crop":"#f0b92e"},
+      "link": {"from":"base:terraces","side":"north","after":"base:falling"},
+      "only": {"c":"!base:noon_broken","d":["base:noon_broken","!base:corin_comes"]},
+      "clock": {"en":"The town clock says twelve. Somebody has painted over the other numbers.","pt":"O relógio da vila marca doze. Alguém pintou por cima dos outros números.","es":"El reloj de la villa marca las doce. Alguien ha pintado encima de los demás números.","fr":"L’horloge du bourg indique midi. Quelqu’un a peint par-dessus les autres chiffres.","de":"Die Stadtuhr zeigt zwölf. Jemand hat die anderen Zahlen übermalt.","zh":"镇上的钟指着十二点。其他数字都被人用漆盖住了。"},
+      "signs": [
+        {"en":"Noon Town. South: the Terraces. East: the cliff road, closed after dark. There is no dark.","pt":"Vila do Meio-Dia. Sul: os Terraços. Leste: a estrada do penhasco, fechada quando escurece. Não escurece.","es":"Villa Mediodía. Sur: las Terrazas. Este: el camino del acantilado, cerrado al oscurecer. No oscurece.","fr":"Midi-le-Bourg. Au sud : les Terrasses. À l’est : la route de la falaise, fermée à la nuit. Il n’y a pas de nuit.","de":"Mittagsstadt. Süden: die Terrassen. Osten: die Klippenstraße, bei Dunkelheit gesperrt. Dunkelheit gibt es nicht.","zh":"正午镇。向南：梯田。向东：悬崖路，天黑后封闭。这里没有天黑。"},
+        {"en":"A white stone with nine names on it: Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm, Jo.","pt":"Uma pedra branca com nove nomes: Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm, Jo.","es":"Una piedra blanca con nueve nombres: Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm, Jo.","fr":"Une pierre blanche avec neuf noms : Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm, Jo.","de":"Ein weißer Stein mit neun Namen: Ilse, Pascal, Wim, Oriane, Teodor, Kit, Mabel, Anselm, Jo.","zh":"一块白色石碑，上面有九个名字：伊尔莎、帕斯卡、维姆、奥丽安、特奥多、基特、梅布尔、安塞姆、乔。"}
+      ],
+      "changes": [
+        {"if":"base:noon_broken","going":true,"sky":["#1c2350","#54407f","#c9685a"],"light":{"sun":"#ff9a6a","strong":0.75,"high":0.1,"side":-0.95,"air":"#9a92d8","soft":0.85,"glow":0.6},"ground":{"grass":"#a88f8a","path":"#c7a99a","hill":"#7a688f","leaf":"#4f5f5a","flower":"#c94a4a"},"clock":{"en":"The hands stand at three past nothing. The spring inside is wound far too tight, and it is ticking fast.","pt":"Os ponteiros marcam coisa nenhuma. A mola lá dentro está apertada demais e bate depressa.","es":"Las manecillas no marcan ninguna hora. El muelle de dentro está demasiado tenso y late deprisa.","fr":"Les aiguilles n’indiquent aucune heure. Le ressort, bien trop tendu, bat à toute vitesse.","de":"Die Zeiger zeigen auf keine Stunde. Die Feder darin ist viel zu fest gespannt und tickt schnell.","zh":"指针指着不存在的钟点。里面的发条上得太紧，走得飞快。"}},
+        {"if":"base:noon_back","sky":["#2f8fe0","#8fd0f4","#fff6d0"],"light":{"sun":"#ffffff","strong":1.35,"high":1,"side":0.12,"air":"#fffbe8","soft":1.05},"ground":{"grass":"#f0dfae","path":"#fff3d2","water":"#58c0e0","leaf":"#7fa65a","flower":"#f2604a","hill":"#e6cf9a","crop":"#f0b92e"},"clock":{"en":"Twelve again. The scratches from the open case are still there.","pt":"Doze outra vez. Os arranhões da caixa aberta continuam ali.","es":"Las doce otra vez. Los arañazos de la caja abierta siguen ahí.","fr":"Midi de nouveau. Les éraflures du boîtier ouvert sont toujours là.","de":"Wieder zwölf. Die Kratzer vom geöffneten Gehäuse sind noch da.","zh":"又是十二点。钟壳打开时留下的划痕还在。"}},
+        {"if":"base:noon_dusk","sky":["#3f5fae","#f0a070","#ffe0a0"],"light":{"sun":"#ffc890","strong":0.95,"high":0.3,"side":-0.9,"air":"#f0d6e0","soft":0.95,"glow":0.4},"ground":{"grass":"#e0c79a","path":"#f2dab4","hill":"#c79f86","leaf":"#7f8f5a","flower":"#e8604a"},"clock":{"en":"The hands go from twelve to one, rest there while the lamps burn, and go back. One hour a day.","pt":"Os ponteiros vão do doze ao um, descansam ali enquanto as lâmpadas ardem, e voltam. Uma hora por dia.","es":"Las manecillas van de las doce a la una, descansan mientras arden las lámparas y vuelven. Una hora al día.","fr":"Les aiguilles vont de midi à une heure, s’y reposent tant que brûlent les lampes, et reviennent. Une heure par jour.","de":"Die Zeiger gehen von zwölf auf eins, ruhen dort, solange die Lampen brennen, und kehren zurück. Eine Stunde am Tag.","zh":"指针从十二点走到一点，等灯烧着的时候歇在那里，然后再走回去。每天一个钟头。"}}
+      ],
+      "legend": {"^":"hill",".":"grass",",":"path","*":"flowers","H":"house","M":"mill","K":"clock","s":"sign","C":"camp","o":"well","p":"pot","x":"rock","_":"sand","P":"base:perpetua","A":"base:ansel","c":"base:corin","d":"base:corin","T":"base:parasoad","S":"base:siestoat","G":"base:glazelle","N":"base:gnomule","D":"base:spoutsnipe","1":"base:sun_toffee","2":"base:dew_jelly","3":"base:ash_ginger","4":"base:honey_crumb"},
+      "map": [
+        "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "^_____^__H.._H__,,__H___H__^^___G__^^^",
+        "^_G___x_____*___,,___*____x_______^^^^",
+        "^_______H___H___,,__H___H______x____^^",
+        "^__1__,,,,,,,,,,,,,,,,,,,,,,____S___^^",
+        "^_x__,,p__,___H_,,_H___,__p,,________^",
+        "^____,____,_____,,_____,____,__H___^^^",
+        "^_H__,__H_,__,,,,,,,,__,_H__,________,",
+        "^____,____,_,,,,,,,,,,_,____,,,,,,,,,,",
+        "^__*_,,,,,,,,,oMK,,,,,,,,,,,,s,,,,,,,,",
+        "^____,____,_,,A,,,P,,,_,____,,,,,,,,,,",
+        "^_H__,_H__,__,,,,,,,,__,_H__,_______2,",
+        "^____,____,_____,,__c__,____,__H___^^^",
+        "^_N__,,p__,_*_H_,,_H___,__p,,_____D_^^",
+        "^______,,,,,,,,,,,,,,,,,,,____x_____^^",
+        "^^_T_x__H___H___,,__H___H________4__^^",
+        "^^_______3___,,,,,,,________T___*__^^^",
+        "^^^_*___C__,,,,__,,____*__x_______^^^^",
+        "^^^^____d__,_____,,_______N____^^^^^^^",
+        "^^^^^^^____^^^^^^,,^^^^^^^^^^^^^^^^^^^"
       ]
     }
   ],
@@ -379,7 +1088,7 @@
         {"give":{"gift":"base:dew_jelly","count":1}},
         {"goal":{"en":"Find Wenna by the mill clock","pt":"Encontre Wenna perto do relógio do moinho","es":"Busca a Wenna junto al reloj del molino","fr":"Trouvez Wenna près de l’horloge du moulin","de":"Finde Wenna bei der Mühlenuhr","zh":"去磨坊的钟旁找温娜"}},
         {"until":{"when":"talked","person":"base:wenna"}},
-        {"say":{"en":"The mill clock stopped before I was born. Good. Mist fills my nets, and mist is what I sell.","pt":"O relógio do moinho parou antes de eu nascer. Ótimo. A névoa enche minhas redes, e névoa é o que eu vendo.","es":"El reloj del molino se paró antes de que yo naciera. Mejor. La niebla llena mis redes, y niebla es lo que vendo.","fr":"L’horloge du moulin s’est arrêtée avant ma naissance. Tant mieux. La brume remplit mes filets, et c’est ce que je vends.","de":"Die Mühlenuhr blieb stehen, bevor ich geboren wurde. Gut so. Nebel füllt meine Netze, und Nebel verkaufe ich.","zh":"磨坊的钟在我出生前就停了。挺好。雾气装满我的网，我卖的就是雾。"},"by":"base:wenna"},
+        {"say":{"en":"The mill clock stopped twelve years ago. Good. Mist fills my nets, and mist is what I sell.","pt":"O relógio do moinho parou há doze anos. Ótimo. A névoa enche minhas redes, e névoa é o que eu vendo.","es":"El reloj del molino se paró hace doce años. Mejor. La niebla llena mis redes, y niebla es lo que vendo.","fr":"L’horloge du moulin s’est arrêtée il y a douze ans. Tant mieux. La brume remplit mes filets, et la brume, c’est ce que je vends.","de":"Die Mühlenuhr ist vor zwölf Jahren stehen geblieben. Gut so. Der Nebel füllt meine Netze, und Nebel verkaufe ich.","zh":"磨坊的钟十二年前就停了。正好。雾会装满我的网，我卖的就是雾。"},"by":"base:wenna"},
         {"say":{"en":"Idris will tell you otherwise. Hear him out. Then we can both be annoyed with you.","pt":"Idris vai dizer o contrário. Escute-o. Aí nós dois podemos nos irritar com você.","es":"Idris te dirá lo contrario. Escúchalo. Así podremos enfadarnos los dos contigo.","fr":"Idris vous dira le contraire. Écoutez-le. Comme ça, nous serons deux à vous en vouloir.","de":"Idris wird dir das Gegenteil sagen. Hör ihn an. Dann können wir uns beide über dich ärgern.","zh":"伊德里斯的说法会相反。听他讲完，然后我们俩就可以一起生你的气了。"},"by":"base:wenna"},
         {"goal":{"en":"Hear Idris out, by the barley","pt":"Escute Idris, perto da cevada","es":"Escucha a Idris, junto a la cebada","fr":"Écoutez Idris, près de l’orge","de":"Hör Idris an, bei der Gerste","zh":"去大麦田边听听伊德里斯怎么说"}},
         {"until":{"when":"talked","person":"base:idris"}},
@@ -407,11 +1116,157 @@
         {"if":"base:dawn_still","say":{"en":"You left it. Most menders can’t keep their hands still. Idris asked for a seat on my cart, though, and he didn’t smile. A match, before I go?","pt":"Você deixou como estava. Quase ninguém que conserta relógios consegue. Mas Idris pediu um lugar na minha carroça, e não sorriu. Uma partida antes de eu ir?","es":"Lo dejaste. Casi nadie que arregle relojes sabe estarse quieto. Pero Idris me pidió sitio en el carro, y no sonreía. ¿Un duelo antes de irme?","fr":"Vous n’y avez pas touché. C’est rare, dans votre métier. Mais Idris m’a demandé une place, et il ne souriait pas. Un match avant mon départ ?","de":"Du hast sie gelassen. Das schaffen die wenigsten in deinem Beruf. Aber Idris wollte einen Platz auf meinem Karren, und gelächelt hat er nicht. Ein Spiel, bevor ich fahre?","zh":"你没动它。修钟的人大多管不住手。不过伊德里斯来问我车上还有没有座位，他没有笑。走之前，比一场？"},"by":"base:marisol"},
         {"fight":"base:marisol_dawn"},
         {"say":{"en":"Here’s one for the road. All the clocks stopped in the same night. Clocks don’t break like that. Somebody stopped them.","pt":"Leve isto com você. Todos os relógios pararam na mesma noite. Relógios não quebram assim. Alguém os parou.","es":"Llévate esto. Todos los relojes se pararon la misma noche. Los relojes no se rompen así. Alguien los paró.","fr":"Une chose, pour la route. Toutes les horloges se sont arrêtées la même nuit. Ça ne casse pas comme ça. Quelqu’un les a arrêtées.","de":"Eins noch für den Weg. Alle Uhren blieben in derselben Nacht stehen. So gehen Uhren nicht kaputt. Jemand hat sie angehalten.","zh":"送你一句话上路。所有的钟都在同一夜停下。钟不会这样坏掉。是有人让它们停的。"},"by":"base:marisol"},
-        {"goal":{"en":"Dawn Valley has its answer. The road to the Terraces opens in the next chapter","pt":"O Vale da Aurora tem sua resposta. A estrada para os Terraços abre no próximo capítulo","es":"El Valle del Alba tiene su respuesta. El camino a las Terrazas se abre en el próximo capítulo","fr":"La Vallée de l’Aube a sa réponse. La route des Terrasses s’ouvrira au prochain chapitre","de":"Das Morgental hat seine Antwort. Die Straße zu den Terrassen öffnet im nächsten Kapitel","zh":"黎明谷有了答案。通往梯田的路将在下一章开放"}}
+        {"goal":{"en":"Dawn Valley has its answer. The east road leads up to the Terraces","pt":"O Vale da Aurora tem sua resposta. A estrada do leste sobe até os Terraços","es":"El Valle del Alba tiene su respuesta. El camino del este sube a las Terrazas","fr":"La Vallée de l’Aube a sa réponse. La route de l’est monte aux Terrasses","de":"Das Morgental hat seine Antwort. Die Oststraße führt hinauf zu den Terrassen","zh":"黎明谷有了答案。东边的路通往梯田"}}
+      ]
+    },
+    {
+      "id": "base:soup",
+      "name": {"en":"Soup for Two","pt":"Sopa para dois","es":"Sopa para dos","fr":"Soupe pour deux","de":"Suppe für zwei","zh":"两个人的汤"},
+      "start": {"when":"finished","quest":"base:one_notch"},
+      "steps": [
+        {"goal":{"en":"Wenna is cooking by her nets. See what she wants","pt":"Wenna está cozinhando perto das redes. Veja o que ela quer","es":"Wenna cocina junto a sus redes. Mira qué quiere","fr":"Wenna cuisine près de ses filets. Voyez ce qu’elle veut","de":"Wenna kocht bei ihren Netzen. Sieh nach, was sie will","zh":"温娜在网边煮东西。去看看她有什么事"}},
+        {"until":{"when":"talked","person":"base:wenna"}},
+        {"say":{"en":"Idris and I shared a fence for twenty years, and now we share a silence. Tell him there’s soup. Don’t say I said it kindly.","pt":"Idris e eu dividimos uma cerca por vinte anos, e agora dividimos um silêncio. Diga a ele que tem sopa. Não conte que eu falei com carinho.","es":"Idris y yo compartimos una valla veinte años, y ahora compartimos un silencio. Dile que hay sopa. No le digas que lo dije con cariño.","fr":"Idris et moi avons partagé une clôture vingt ans, et maintenant un silence. Dites-lui qu’il y a de la soupe. Ne dites pas que je l’ai dit gentiment.","de":"Idris und ich hatten zwanzig Jahre lang einen Zaun gemeinsam, jetzt ein Schweigen. Sag ihm, es gibt Suppe. Verrat nicht, dass ich es nett gesagt habe.","zh":"伊德里斯和我共用一道篱笆二十年，现在共用一段沉默。告诉他有汤。别说我说得很客气。"},"by":"base:wenna"},
+        {"if":"base:dawn_wound","goal":{"en":"Tell Idris, by the barley, that there is soup","pt":"Avise Idris, perto da cevada, que tem sopa","es":"Dile a Idris, junto a la cebada, que hay sopa","fr":"Dites à Idris, près de l’orge, qu’il y a de la soupe","de":"Sag Idris bei der Gerste, dass es Suppe gibt","zh":"告诉大麦田边的伊德里斯，有汤喝"}},
+        {"if":"base:dawn_still","goal":{"en":"Idris has gone up to the Terraces. Take him the news about the soup","pt":"Idris subiu para os Terraços. Leve a ele a notícia da sopa","es":"Idris se fue a las Terrazas. Llévale la noticia de la sopa","fr":"Idris est monté aux Terrasses. Portez-lui la nouvelle de la soupe","de":"Idris ist zu den Terrassen hinaufgezogen. Bring ihm die Nachricht von der Suppe","zh":"伊德里斯去了梯田。把有汤的消息带给他"}},
+        {"until":{"when":"talked","person":"base:idris"}},
+        {"say":{"en":"Soup. She said that? How did she say it? … No, don’t tell me. Take her this bread. It’s her recipe. I’ve been baking it wrong for years.","pt":"Sopa. Ela disse isso? Como ela disse? … Não, não me conte. Leve este pão para ela. A receita é dela. Faço errado há anos.","es":"Sopa. ¿Eso dijo? ¿Cómo lo dijo? … No, no me lo cuentes. Llévale este pan. La receta es suya. Llevo años haciéndolo mal.","fr":"De la soupe. Elle a dit ça ? Sur quel ton ? … Non, ne dites rien. Portez-lui ce pain. C’est sa recette. Je la rate depuis des années.","de":"Suppe. Das hat sie gesagt? Wie hat sie es gesagt? … Nein, sag nichts. Bring ihr dieses Brot. Es ist ihr Rezept. Ich backe es seit Jahren falsch.","zh":"汤。她这么说的？她是怎么说的？……不，别告诉我。把这面包带给她。是她的方子，我烤错好多年了。"},"by":"base:idris"},
+        {"goal":{"en":"Bring Wenna the bread","pt":"Leve o pão para Wenna","es":"Lleva el pan a Wenna","fr":"Portez le pain à Wenna","de":"Bring Wenna das Brot","zh":"把面包带给温娜"}},
+        {"until":{"when":"talked","person":"base:wenna"}},
+        {"say":{"en":"Too much salt. It always had too much salt. Well. Thank you for walking between us. Somebody had to go first, and it was you.","pt":"Sal demais. Sempre teve sal demais. Bem. Obrigada por ir e vir entre nós. Alguém tinha que ir primeiro, e foi você.","es":"Demasiada sal. Siempre tuvo demasiada sal. En fin. Gracias por ir y venir entre nosotros. Alguien tenía que dar el primer paso, y lo diste tú.","fr":"Trop de sel. Il y a toujours eu trop de sel. Enfin. Merci d’avoir marché entre nous. Il fallait que quelqu’un commence, et ce fut vous.","de":"Zu viel Salz. Es war immer zu viel Salz. Nun ja. Danke, dass du zwischen uns gelaufen bist. Einer musste anfangen, und das warst du.","zh":"太咸了。一直都太咸。好吧。谢谢你在我们之间走来走去。总得有人先迈一步，那个人是你。"},"by":"base:wenna"},
+        {"set":"base:valley_friend"},
+        {"give":{"gift":"base:honey_crumb","count":3}}
+      ]
+    },
+    {
+      "id": "base:falling",
+      "name": {"en":"What Falls","pt":"O que cai","es":"Lo que cae","fr":"Ce qui tombe","de":"Was fällt","zh":"落下的东西"},
+      "start": {"when":"enter_area","area":"base:terraces"},
+      "steps": [
+        {"say":{"en":"The Morning Terraces. Every flower is open, and not one petal lies on the ground.","pt":"Os Terraços da Manhã. Todas as flores estão abertas, e não há uma só pétala no chão.","es":"Las Terrazas de la Mañana. Todas las flores están abiertas y no hay ni un pétalo en el suelo.","fr":"Les Terrasses du Matin. Toutes les fleurs sont ouvertes, et pas un pétale par terre.","de":"Die Morgenterrassen. Alle Blumen sind offen, und kein einziges Blütenblatt liegt am Boden.","zh":"晨光梯田。每朵花都开着，地上却没有一片花瓣。"}},
+        {"if":"base:dawn_still","say":{"en":"There you are! Real sun. Look at my nose, it’s burnt. I’ve never been so happy about a nose.","pt":"Aí está você! Sol de verdade. Olhe o meu nariz, queimou. Nunca fiquei tão feliz por causa de um nariz.","es":"¡Aquí estás! Sol de verdad. Mira mi nariz, quemada. Nunca una nariz me hizo tan feliz.","fr":"Vous voilà ! Du vrai soleil. Regardez mon nez, il a brûlé. Jamais un nez ne m’a rendu si heureux.","de":"Da bist du ja! Echte Sonne. Schau, meine Nase, verbrannt. Noch nie war ich so froh über eine Nase.","zh":"你来啦！真正的太阳。看我的鼻子，晒伤了。我从没因为一个鼻子这么高兴过。"},"by":"base:idris"},
+        {"goal":{"en":"Find Odile, the head gardener, by the flower clock","pt":"Encontre Odile, a jardineira-chefe, junto ao relógio de flores","es":"Busca a Odile, la jardinera jefa, junto al reloj de flores","fr":"Trouvez Odile, la jardinière en chef, près de l’horloge de fleurs","de":"Finde Odile, die Obergärtnerin, bei der Blumenuhr","zh":"去花钟旁找园丁长奥迪尔"}},
+        {"until":{"when":"talked","person":"base:odile"}},
+        {"say":{"en":"Twelve years of the same roses. They never fade, so they never make a seed. Visitors call it a wonder. I call it a door that won’t close.","pt":"Doze anos das mesmas rosas. Nunca murcham, então nunca dão semente. Os visitantes chamam de maravilha. Eu chamo de porta que não fecha.","es":"Doce años de las mismas rosas. No se marchitan, así que no dan semilla. Las visitas lo llaman maravilla. Yo lo llamo una puerta que no cierra.","fr":"Douze ans des mêmes roses. Elles ne fanent pas, donc elles ne font pas de graines. Les visiteurs parlent de merveille. Moi, d’une porte qui ne ferme plus.","de":"Zwölf Jahre dieselben Rosen. Sie welken nie, also bilden sie nie Samen. Besucher nennen es ein Wunder. Ich nenne es eine Tür, die nicht schließt.","zh":"同样的玫瑰，开了十二年。不凋谢，就不结籽。游客说是奇迹。我说这是一扇关不上的门。"},"by":"base:odile"},
+        {"say":{"en":"I have two hundred and six seeds left, in one box, and no more coming. Ask Tobias. He keeps the box. He’ll tell you I’m wrong, and he won’t be stupid about it.","pt":"Restam duzentas e seis sementes, numa caixa, e não vem mais nenhuma. Fale com Tobias. Ele guarda a caixa. Vai dizer que estou errada, e terá bons motivos.","es":"Me quedan doscientas seis semillas, en una caja, y no vendrán más. Habla con Tobias. Él guarda la caja. Te dirá que me equivoco, y no dirá tonterías.","fr":"Il me reste deux cent six graines, dans une boîte, et il n’en viendra plus. Voyez Tobias. C’est lui qui garde la boîte. Il dira que j’ai tort, et ce ne sera pas bête.","de":"Ich habe noch zweihundertsechs Samen in einer Schachtel, und es kommen keine nach. Frag Tobias. Er hütet die Schachtel. Er wird sagen, dass ich irre, und dumm wird es nicht sein.","zh":"我只剩两百零六粒种子，装在一个盒子里，再也不会有新的。去问托比亚斯，盒子归他管。他会说我错了，而且说得不无道理。"},"by":"base:odile"},
+        {"goal":{"en":"Hear Tobias out, by the white roses","pt":"Ouça Tobias, junto às rosas brancas","es":"Escucha a Tobias, junto a las rosas blancas","fr":"Écoutez Tobias, près des roses blanches","de":"Hör Tobias an, bei den weißen Rosen","zh":"去白玫瑰旁听托比亚斯说说"}},
+        {"until":{"when":"talked","person":"base:tobias"}},
+        {"say":{"en":"My brother planted these the week before the day stopped. He was ill, and he knew it. He said, “I’d like to see them open.” He did. They still are.","pt":"Meu irmão plantou estas na semana antes de o dia parar. Estava doente, e sabia. Disse: “Queria vê-las abrir.” Ele viu. Ainda estão abertas.","es":"Mi hermano las plantó la semana antes de que el día se parara. Estaba enfermo y lo sabía. Dijo: «Quiero verlas abrirse». Las vio. Y siguen abiertas.","fr":"Mon frère les a plantées la semaine avant que le jour s’arrête. Il était malade, et il le savait. Il a dit : « J’aimerais les voir s’ouvrir. » Il les a vues. Elles le sont toujours.","de":"Mein Bruder hat sie in der Woche gepflanzt, bevor der Tag stehen blieb. Er war krank, und er wusste es. „Ich möchte sie noch aufgehen sehen“, sagte er. Das hat er. Sie sind noch offen.","zh":"这是我弟弟在白天停住的前一周种下的。他病了，他自己也知道。他说：“我想看它们开花。”他看到了。它们到现在还开着。"},"by":"base:tobias"},
+        {"say":{"en":"Odile is right about the seeds. I know she is. But you’d be asking me to watch them fall.","pt":"Odile tem razão sobre as sementes. Eu sei que tem. Mas você estaria me pedindo para vê-las cair.","es":"Odile tiene razón con las semillas. Lo sé. Pero me estarías pidiendo que las vea caer.","fr":"Odile a raison pour les graines. Je le sais. Mais ce serait me demander de les regarder tomber.","de":"Odile hat recht mit den Samen. Das weiß ich. Aber du würdest von mir verlangen, ihnen beim Fallen zuzusehen.","zh":"种子的事，奥迪尔说得对。我知道。可那等于叫我看着它们落下来。"},"by":"base:tobias"},
+        {"goal":{"en":"Go back to Odile. She wants to see how you work","pt":"Volte a Odile. Ela quer ver como você trabalha","es":"Vuelve con Odile. Quiere ver cómo trabajas","fr":"Retournez voir Odile. Elle veut voir comment vous travaillez","de":"Geh zurück zu Odile. Sie will sehen, wie du arbeitest","zh":"回去找奥迪尔。她想看看你的手艺"}},
+        {"until":{"when":"talked","person":"base:odile"}},
+        {"say":{"en":"Before I let anybody near that clock, I look at how they treat their Hourlings. Come on. Gently, mind the beds.","pt":"Antes de deixar alguém chegar perto daquele relógio, vejo como trata seus Hourlings. Vamos. Com calma, cuidado com os canteiros.","es":"Antes de dejar que nadie se acerque a ese reloj, miro cómo trata a sus Hourlings. Vamos. Con calma, cuidado con los parterres.","fr":"Avant de laisser quelqu’un approcher de cette horloge, je regarde comment il traite ses Hourlings. Allons. Doucement, attention aux massifs.","de":"Bevor ich jemanden an diese Uhr lasse, sehe ich mir an, wie er mit seinen Hourlings umgeht. Los. Sachte, und Vorsicht mit den Beeten.","zh":"让人碰那座钟之前，我得看看他怎么待自己的时灵。来吧。轻点，当心花坛。"},"by":"base:odile"},
+        {"fight":"base:odile_morning"},
+        {"ask":{"text":{"en":"The rake that is the clock’s hand will move if you ask it. One bed on, and the petals fall: seeds for Odile, and an empty bush for Tobias. Leave it, and the white roses stay as his brother saw them.","pt":"O ancinho que serve de ponteiro se move se você pedir. Um canteiro adiante, e as pétalas caem: sementes para Odile, um arbusto vazio para Tobias. Se deixar, as rosas brancas ficam como o irmão dele as viu.","es":"El rastrillo que hace de manecilla se moverá si se lo pides. Un parterre más, y los pétalos caen: semillas para Odile, un rosal vacío para Tobias. Si lo dejas, las rosas blancas seguirán como las vio su hermano.","fr":"Le râteau qui sert d’aiguille bougera si vous le lui demandez. Un massif de plus, et les pétales tombent : des graines pour Odile, un rosier nu pour Tobias. Sinon, les roses blanches restent telles que son frère les a vues.","de":"Der Rechen, der hier Zeiger ist, bewegt sich, wenn du ihn bittest. Ein Beet weiter, und die Blätter fallen: Samen für Odile, ein leerer Strauch für Tobias. Lässt du ihn, bleiben die weißen Rosen, wie sein Bruder sie sah.","zh":"充当指针的木耙，你请它动，它就会动。往前一个花坛，花瓣就会落下：奥迪尔有了种子，托比亚斯剩下空枝。不动它，白玫瑰就还是弟弟看见的样子。"},"options":[{"text":{"en":"Move the rake, and let them fall","pt":"Mover o ancinho e deixar que caiam","es":"Mover el rastrillo y dejar que caigan","fr":"Déplacer le râteau et les laisser tomber","de":"Den Rechen bewegen und sie fallen lassen","zh":"移动木耙，让花落下"},"set":"base:terrace_wound"},{"text":{"en":"Leave the roses as they are","pt":"Deixar as rosas como estão","es":"Dejar las rosas como están","fr":"Laisser les roses comme elles sont","de":"Die Rosen lassen, wie sie sind","zh":"让玫瑰保持原样"},"set":"base:terrace_still"}]}},
+        {"if":"base:terrace_wound","say":{"en":"It makes a sound like a sigh. The white ones go last. Tobias holds out his apron and catches what he can.","pt":"Faz um som de suspiro. As brancas caem por último. Tobias estende o avental e apanha o que pode.","es":"Suena como un suspiro. Las blancas caen las últimas. Tobias extiende el delantal y recoge lo que puede.","fr":"Cela fait un bruit de soupir. Les blanches partent les dernières. Tobias tend son tablier et rattrape ce qu’il peut.","de":"Es klingt wie ein Seufzen. Die weißen fallen zuletzt. Tobias hält seine Schürze auf und fängt, was er kann.","zh":"那声音像一声叹息。白玫瑰最后才落。托比亚斯张开围裙，能接多少接多少。"}},
+        {"if":"base:terrace_wound","say":{"en":"They won’t be the same ones. I know. … He’d have laughed at me, standing here like this. Give me a minute. Then show me how deep to plant them.","pt":"Não vão ser as mesmas. Eu sei. … Ele riria de mim, parado aqui assim. Me dê um minuto. Depois me mostre a que fundura se planta.","es":"No serán las mismas. Lo sé. … Él se habría reído de verme aquí así. Dame un minuto. Luego enséñame a qué hondura se plantan.","fr":"Ce ne seront pas les mêmes. Je sais. … Il aurait ri de me voir planté là. Laissez-moi une minute. Puis montrez-moi à quelle profondeur on les sème.","de":"Es werden nicht dieselben sein. Ich weiß. … Er hätte gelacht, wie ich hier stehe. Gib mir eine Minute. Dann zeig mir, wie tief man sie setzt.","zh":"不会再是原来那些了。我知道。……他看见我这样站着，准会笑我。给我一分钟。然后告诉我该种多深。"},"by":"base:tobias"},
+        {"if":"base:terrace_wound","give":{"gift":"base:seed_cake","count":3}},
+        {"if":"base:terrace_still","say":{"en":"Two hundred and six, then. I’ll plant them one at a time, and slowly. … You were kind to him. I’d have liked you to be kind to the garden, but I saw his face too.","pt":"Duzentas e seis, então. Vou plantar uma por vez, devagar. … Você foi gentil com ele. Eu queria que fosse gentil com o jardim, mas também vi o rosto dele.","es":"Doscientas seis, entonces. Las plantaré de una en una, despacio. … Fuiste amable con él. Yo quería que lo fueras con el jardín, pero también le vi la cara.","fr":"Deux cent six, donc. Je les sèmerai une à une, lentement. … Vous avez été bon avec lui. J’aurais voulu que ce soit avec le jardin, mais j’ai vu son visage aussi.","de":"Also zweihundertsechs. Ich setze sie einzeln, und langsam. … Du warst gut zu ihm. Mir wäre lieber gewesen, du wärst gut zum Garten, aber ich habe sein Gesicht auch gesehen.","zh":"那就两百零六粒。我一粒一粒地种，慢慢来。……你对他很好。我本希望你对园子好一点，可他的脸我也看见了。"},"by":"base:odile"},
+        {"if":"base:terrace_still","give":{"gift":"base:honey_crumb","count":2}},
+        {"goal":{"en":"Marisol is on the west road, and she has a letter","pt":"Marisol está na estrada do oeste, com uma carta","es":"Marisol está en el camino del oeste, y tiene una carta","fr":"Marisol est sur la route de l’ouest, et elle a une lettre","de":"Marisol steht an der Weststraße, und sie hat einen Brief","zh":"玛丽索尔在西边路上，手里有一封信"}},
+        {"until":{"when":"talked","person":"base:marisol"}},
+        {"say":{"en":"Do you want to see something odd? A letter for Dusk City. No sender, and the stamp is twelve years old. It was in my bag this morning. I didn’t put it there. Beat me and I’ll let you hold it.","pt":"Quer ver uma coisa estranha? Uma carta para a Cidade do Crepúsculo. Sem remetente, e o selo tem doze anos. Estava na minha bolsa hoje de manhã. Não fui eu que pus. Ganhe de mim e deixo você segurar.","es":"¿Quieres ver algo raro? Una carta para Ciudad Ocaso. Sin remitente, y el sello tiene doce años. Estaba en mi bolsa esta mañana. Yo no la puse. Gáname y te dejo sostenerla.","fr":"Vous voulez voir une chose étrange ? Une lettre pour Crépuscule-Ville. Pas d’expéditeur, et le timbre a douze ans. Elle était dans mon sac ce matin. Ce n’est pas moi qui l’y ai mise. Battez-moi et je vous la laisse tenir.","de":"Willst du etwas Seltsames sehen? Ein Brief nach Dämmerstadt. Kein Absender, und die Marke ist zwölf Jahre alt. Er lag heute früh in meiner Tasche. Ich habe ihn nicht hineingetan. Besieg mich, dann darfst du ihn halten.","zh":"想看个怪东西吗？一封寄往暮色城的信。没有寄信人，邮票是十二年前的。今天早上它就在我包里，不是我放的。赢了我，就让你拿一拿。"},"by":"base:marisol"},
+        {"fight":"base:marisol_morning"},
+        {"say":{"en":"It’s heavy for one page, isn’t it? I’ll carry it on. The road to Dusk goes through Noon Town, and Noon Town doesn’t like the word. Say it quietly up there.","pt":"Pesada para uma página só, não é? Eu continuo com ela. O caminho do Crepúsculo passa pela Vila do Meio-Dia, e lá não gostam dessa palavra. Fale baixinho.","es":"Pesa para ser una sola hoja, ¿verdad? Sigo yo con ella. El camino a Ocaso pasa por Villa Mediodía, y allí esa palabra no gusta. Dila bajito.","fr":"Lourde pour une seule page, non ? Je continue avec. La route du Crépuscule passe par Midi-le-Bourg, et là-haut ce mot ne plaît pas. Dites-le tout bas.","de":"Schwer für ein einziges Blatt, nicht? Ich trage ihn weiter. Der Weg zur Dämmerung führt durch Mittagsstadt, und dort mag man das Wort nicht. Sag es leise.","zh":"就一页纸，还挺沉，是吧？我继续带着它走。去暮色城要经过正午镇，那里的人不爱听“暮”这个字。到了上面小声点说。"},"by":"base:marisol"},
+        {"goal":{"en":"The Terraces have their answer. The steps north lead up to Noon Town","pt":"Os Terraços têm sua resposta. Os degraus ao norte sobem até a Vila do Meio-Dia","es":"Las Terrazas tienen su respuesta. Los escalones del norte suben a Villa Mediodía","fr":"Les Terrasses ont leur réponse. Les marches au nord montent à Midi-le-Bourg","de":"Die Terrassen haben ihre Antwort. Die Stufen im Norden führen hinauf nach Mittagsstadt","zh":"梯田有了答案。北边的台阶通往正午镇"}}
+      ]
+    },
+    {
+      "id": "base:borrowed",
+      "name": {"en":"Borrowed Things","pt":"Coisas emprestadas","es":"Cosas prestadas","fr":"Choses empruntées","de":"Geborgte Dinge","zh":"借走的东西"},
+      "start": {"when":"finished","quest":"base:falling"},
+      "steps": [
+        {"goal":{"en":"Tobias has lost something. Ask him what","pt":"Tobias perdeu alguma coisa. Pergunte o quê","es":"Tobias ha perdido algo. Pregúntale qué","fr":"Tobias a perdu quelque chose. Demandez-lui quoi","de":"Tobias hat etwas verloren. Frag ihn, was","zh":"托比亚斯丢了东西。问问他丢了什么"}},
+        {"until":{"when":"talked","person":"base:tobias"}},
+        {"say":{"en":"My brother’s trowel. A hedge has it. I saw it walk off, and I was too surprised to shout. It won’t give it to me. It might give it to a friend.","pt":"A colher de jardim do meu irmão. Está com uma sebe. Eu a vi sair andando, e fiquei surpreso demais para gritar. Para mim ela não devolve. Para um amigo, talvez.","es":"La paleta de mi hermano. La tiene un seto. Lo vi marcharse y me sorprendí tanto que no grité. A mí no me la da. A un amigo, quizá.","fr":"La truelle de mon frère. C’est une haie qui l’a. Je l’ai vue partir, trop surpris pour crier. À moi, elle ne la rendra pas. À un ami, peut-être.","de":"Die Pflanzkelle meines Bruders. Eine Hecke hat sie. Ich sah sie davonlaufen und war zu verblüfft, um zu rufen. Mir gibt sie sie nicht. Einem Freund vielleicht.","zh":"我弟弟的小花铲。在一丛树篱那儿。我看见它走掉的，惊得没喊出声。它不会还给我，也许会还给朋友。"},"by":"base:tobias"},
+        {"goal":{"en":"Win a Hedgerogue’s trust. It likes gifts of any kind","pt":"Ganhe a confiança de um Hedgerogue. Ele gosta de qualquer presente","es":"Gánate a un Hedgerogue. Le gustan los regalos de todo tipo","fr":"Gagnez la confiance d’un Hedgerogue. Tout cadeau lui plaît","de":"Gewinne das Vertrauen eines Hedgerogue. Es mag Geschenke aller Art","zh":"赢得一只树篱大盗的信任。什么礼物它都喜欢"}},
+        {"until":{"when":"recruited","creature":"base:hedgerogue"}},
+        {"say":{"en":"Under its leaves: a trowel, two spoons, and a key to nothing. It lets you take the trowel. It thinks about the spoons.","pt":"Debaixo das folhas: uma colher de jardim, duas de sopa e uma chave de nada. Ele deixa você levar a de jardim. Sobre as outras, vai pensar.","es":"Bajo sus hojas: una paleta, dos cucharas y una llave de nada. Te deja llevar la paleta. Lo de las cucharas se lo piensa.","fr":"Sous ses feuilles : une truelle, deux cuillères, et la clé de rien du tout. Il vous laisse la truelle. Pour les cuillères, il réfléchit.","de":"Unter seinen Blättern: eine Kelle, zwei Löffel und ein Schlüssel zu nichts. Die Kelle darfst du nehmen. Über die Löffel denkt es nach.","zh":"叶子底下有一把花铲、两只勺子，还有一把什么也打不开的钥匙。它让你拿走花铲。勺子的事，它要想想。"}},
+        {"goal":{"en":"Take the trowel back to Tobias","pt":"Leve a colher de jardim a Tobias","es":"Devuelve la paleta a Tobias","fr":"Rapportez la truelle à Tobias","de":"Bring Tobias die Kelle zurück","zh":"把花铲还给托比亚斯"}},
+        {"until":{"when":"talked","person":"base:tobias"}},
+        {"say":{"en":"There’s still earth on it. His earth. … Odile and I are going to plant a bed together. She wants straight rows. I’ll let her have one.","pt":"Ainda tem terra nela. Terra dele. … Odile e eu vamos plantar um canteiro juntos. Ela quer fileiras retas. Vou deixar uma.","es":"Aún tiene tierra. Tierra suya. … Odile y yo vamos a plantar un parterre juntos. Ella quiere hileras rectas. Le dejaré una.","fr":"Il y a encore de la terre dessus. Sa terre. … Odile et moi allons planter un massif ensemble. Elle veut des rangs droits. Je lui en laisserai un.","de":"Da ist noch Erde dran. Seine Erde. … Odile und ich legen zusammen ein Beet an. Sie will gerade Reihen. Eine darf sie haben.","zh":"上面还沾着土。是他的土。……我和奥迪尔要一起种一个花坛。她要一行行笔直的。我就让她一行。"},"by":"base:tobias"},
+        {"set":"base:terrace_friend"},
+        {"give":{"gift":"base:plum_dusk","count":3}}
+      ]
+    },
+    {
+      "id": "base:vote",
+      "name": {"en":"The Vote","pt":"A votação","es":"La votación","fr":"Le vote","de":"Die Abstimmung","zh":"投票"},
+      "start": {"when":"enter_area","area":"base:noon_town"},
+      "steps": [
+        {"say":{"en":"Noon Town. White walls, yellow doors, and no shadow anywhere big enough to hide in.","pt":"Vila do Meio-Dia. Paredes brancas, portas amarelas e nenhuma sombra grande o bastante para se esconder.","es":"Villa Mediodía. Paredes blancas, puertas amarillas y ni una sombra donde esconderse.","fr":"Midi-le-Bourg. Murs blancs, portes jaunes, et pas une ombre assez grande pour s’y cacher.","de":"Mittagsstadt. Weiße Wände, gelbe Türen und nirgends ein Schatten, groß genug, um sich darin zu verstecken.","zh":"正午镇。白墙，黄门，找不到一片大得能藏身的影子。"}},
+        {"goal":{"en":"Speak to Perpetua, on the square","pt":"Fale com Perpetua, na praça","es":"Habla con Perpetua, en la plaza","fr":"Parlez à Perpetua, sur la place","de":"Sprich mit Perpetua auf dem Platz","zh":"去广场上和珀佩图阿谈谈"}},
+        {"until":{"when":"talked","person":"base:perpetua"}},
+        {"say":{"en":"On the last night there was, nine people took the cliff road home, in the dark. My sister Ilse was one. In twelve years of noon we haven’t lost a single one more.","pt":"Na última noite que houve, nove pessoas voltavam para casa pela estrada do penhasco, no escuro. Minha irmã Ilse era uma. Em doze anos de meio-dia não perdemos mais ninguém.","es":"En la última noche que hubo, nueve personas volvían a casa por el camino del acantilado, a oscuras. Mi hermana Ilse era una. En doce años de mediodía no hemos perdido a nadie más.","fr":"La dernière nuit qu’il y ait eu, neuf personnes rentraient par la route de la falaise, dans le noir. Ma sœur Ilse en était. En douze ans de midi, nous n’avons plus perdu personne.","de":"In der letzten Nacht, die es gab, gingen neun Menschen im Dunkeln über die Klippenstraße heim. Meine Schwester Ilse war dabei. In zwölf Jahren Mittag haben wir keinen einzigen mehr verloren.","zh":"在最后那个夜晚，有九个人摸黑走悬崖路回家。我姐姐伊尔莎也在里面。十二年的正午，我们没再丢过一个人。"},"by":"base:perpetua"},
+        {"say":{"en":"So we voted. Sixty-one to nineteen: the clock stays as it is. You’re welcome here, mender. Your tools aren’t.","pt":"Então votamos. Sessenta e um a dezenove: o relógio fica como está. Você é bem-vindo aqui, reparador. Suas ferramentas, não.","es":"Así que votamos. Sesenta y uno a diecinueve: el reloj se queda como está. Tú tienes aquí tu casa. Tus herramientas, no.","fr":"Alors nous avons voté. Soixante et un contre dix-neuf : l’horloge reste comme elle est. Vous êtes le bienvenu ici. Vos outils, non.","de":"Also haben wir abgestimmt. Einundsechzig zu neunzehn: Die Uhr bleibt, wie sie ist. Du bist hier willkommen. Dein Werkzeug nicht.","zh":"所以我们投了票。六十一比十九：钟维持原样。修钟人，这里欢迎你。你的工具，不欢迎。"},"by":"base:perpetua"},
+        {"goal":{"en":"Hear Ansel, the doctor, by the fountain","pt":"Ouça Ansel, o médico, junto à fonte","es":"Escucha a Ansel, el médico, junto a la fuente","fr":"Écoutez Ansel, le médecin, près de la fontaine","de":"Hör Ansel an, den Arzt am Brunnen","zh":"去喷泉边听听医生安塞尔怎么说"}},
+        {"until":{"when":"talked","person":"base:ansel"}},
+        {"say":{"en":"I was one of the nineteen. They sleep three hours behind shutters, and wake up tired. I treat burns, headaches, and people who cry and don’t know why.","pt":"Eu fui um dos dezenove. Eles dormem três horas atrás de persianas e acordam cansados. Trato queimaduras, dores de cabeça e gente que chora sem saber por quê.","es":"Fui uno de los diecinueve. Duermen tres horas tras los postigos y despiertan cansados. Trato quemaduras, dolores de cabeza y a gente que llora sin saber por qué.","fr":"J’étais l’un des dix-neuf. Ils dorment trois heures derrière leurs volets et se lèvent fatigués. Je soigne des brûlures, des migraines, et des gens qui pleurent sans savoir pourquoi.","de":"Ich war einer der neunzehn. Sie schlafen drei Stunden hinter Fensterläden und wachen müde auf. Ich behandle Verbrennungen, Kopfweh und Leute, die weinen und nicht wissen, warum.","zh":"我是那十九个人之一。他们关上百叶窗睡三个钟头，醒来还是累。我治晒伤、头痛，还有哭了却不知道为什么哭的人。"},"by":"base:ansel"},
+        {"say":{"en":"But a vote is a vote. I lost, and I’m going to keep asking, politely, until I win. … That young man by the clock doesn’t look like he asks.","pt":"Mas voto é voto. Perdi, e vou continuar perguntando, com educação, até ganhar. … Aquele moço junto ao relógio não tem cara de quem pergunta.","es":"Pero un voto es un voto. Perdí, y seguiré preguntando, con educación, hasta ganar. … Ese joven junto al reloj no parece de los que preguntan.","fr":"Mais un vote est un vote. J’ai perdu, et je continuerai à demander, poliment, jusqu’à gagner. … Ce jeune homme près de l’horloge n’a pas l’air de demander.","de":"Aber Abstimmung ist Abstimmung. Ich habe verloren, und ich frage weiter, höflich, bis ich gewinne. … Der junge Mann bei der Uhr sieht nicht aus, als würde er fragen.","zh":"但投票就是投票。我输了，我会客客气气地继续提，直到赢。……钟旁边那个年轻人，看着不像会先问一声的。"},"by":"base:ansel"},
+        {"goal":{"en":"Corin is at the clock. Talk to him","pt":"Corin está no relógio. Fale com ele","es":"Corin está en el reloj. Habla con él","fr":"Corin est à l’horloge. Parlez-lui","de":"Corin steht an der Uhr. Rede mit ihm","zh":"科林在钟边。去和他谈谈"}},
+        {"until":{"when":"talked","person":"base:corin"}},
+        {"say":{"en":"They voted to be afraid. You can’t vote on that. A broken thing is broken, and I can fix it in four minutes. Are you going to stand in my way?","pt":"Eles votaram por ter medo. Isso não se vota. Uma coisa quebrada está quebrada, e eu conserto em quatro minutos. Vai ficar no meu caminho?","es":"Votaron tener miedo. Eso no se vota. Lo roto está roto, y yo lo arreglo en cuatro minutos. ¿Te vas a poner en medio?","fr":"Ils ont voté la peur. Ça ne se vote pas. Ce qui est cassé est cassé, et je le répare en quatre minutes. Vous allez me barrer la route ?","de":"Die haben für die Angst gestimmt. Über so was stimmt man nicht ab. Kaputt ist kaputt, und ich richte es in vier Minuten. Stellst du dich mir in den Weg?","zh":"他们投票选了害怕。这种事不能投票。坏了就是坏了，我四分钟就能修好。你要拦我吗？"},"by":"base:corin"},
+        {"fight":"base:corin_noon"},
+        {"say":{"en":"You’re good. You’re really good. … But I’d already set the spring before you came.","pt":"Você é bom. É muito bom. … Mas eu já tinha armado a mola antes de você chegar.","es":"Se te da bien. Muy bien. … Pero ya había armado el muelle antes de que llegaras.","fr":"Vous êtes doué. Vraiment. … Mais j’avais déjà armé le ressort avant votre arrivée.","de":"Du bist gut. Wirklich gut. … Aber die Feder hatte ich schon gespannt, bevor du kamst.","zh":"你很厉害，真的厉害。……可你来之前，我就已经把发条上好了。"},"by":"base:corin"},
+        {"set":"base:noon_broken"},
+        {"say":{"en":"The clock jumps three hours in one breath. The light goes out of the square like water. On the steps, somebody cries out and falls.","pt":"O relógio salta três horas num fôlego. A luz escoa da praça como água. Nos degraus, alguém grita e cai.","es":"El reloj salta tres horas de golpe. La luz se escurre de la plaza como agua. En los escalones, alguien grita y cae.","fr":"L’horloge saute trois heures d’un souffle. La lumière quitte la place comme de l’eau. Sur les marches, quelqu’un crie et tombe.","de":"Die Uhr springt in einem Atemzug drei Stunden weiter. Das Licht läuft aus dem Platz wie Wasser. Auf den Stufen schreit jemand auf und fällt.","zh":"钟一口气跳过三个钟头。广场上的光像水一样流走了。台阶上，有人喊了一声，摔倒了。"}},
+        {"goal":{"en":"Someone fell in the dark. Find Ansel","pt":"Alguém caiu no escuro. Encontre Ansel","es":"Alguien ha caído a oscuras. Busca a Ansel","fr":"Quelqu’un est tombé dans le noir. Trouvez Ansel","de":"Im Dunkeln ist jemand gefallen. Finde Ansel","zh":"有人在黑暗里摔倒了。去找安塞尔"}},
+        {"until":{"when":"talked","person":"base:ansel"}},
+        {"say":{"en":"It was me. I was running to help, which is a good joke. The arm is broken. I’ve set enough of them to know. Leave me, I can swear at it myself. Go to Perpetua. She’ll be counting heads.","pt":"Fui eu. Corri para ajudar, o que é uma boa piada. O braço quebrou. Já consertei muitos, eu sei. Pode me deixar, eu mesmo xingo ele. Vá até Perpetua. Ela deve estar contando as pessoas.","es":"He sido yo. Corría a ayudar, menuda broma. El brazo está roto. He curado bastantes para saberlo. Déjame, ya lo maldigo yo. Ve con Perpetua. Estará contando cabezas.","fr":"C’est moi. Je courais aider, la bonne blague. Le bras est cassé. J’en ai assez remis pour le savoir. Laissez, je peux jurer tout seul. Allez voir Perpetua. Elle doit compter les gens.","de":"Das war ich. Ich lief, um zu helfen, ein guter Witz. Der Arm ist gebrochen. Ich habe genug davon gerichtet. Lass mich, fluchen kann ich allein. Geh zu Perpetua. Sie zählt bestimmt die Köpfe.","zh":"是我。我正跑去帮忙，真是个好笑话。胳膊断了，我接过那么多，心里有数。别管我，骂它我自己会骂。去找珀佩图阿，她一定在数人。"},"by":"base:ansel"},
+        {"goal":{"en":"Go to Perpetua","pt":"Vá até Perpetua","es":"Ve con Perpetua","fr":"Allez voir Perpetua","de":"Geh zu Perpetua","zh":"去找珀佩图阿"}},
+        {"until":{"when":"talked","person":"base:perpetua"}},
+        {"say":{"en":"… seventy-nine, eighty. All here. Nobody lost. Look at my hands, they won’t stop. We said no, and he did it, and now it’s dark and you’re the one with the tools.","pt":"… setenta e nove, oitenta. Todos aqui. Ninguém perdido. Olhe minhas mãos, não param. Dissemos não, ele fez, e agora está escuro e é você quem tem as ferramentas.","es":"… setenta y nueve, ochenta. Todos. Nadie perdido. Mira mis manos, no paran. Dijimos que no, y él lo hizo, y ahora está oscuro y las herramientas las tienes tú.","fr":"… soixante-dix-neuf, quatre-vingts. Tous là. Personne de perdu. Regardez mes mains, elles n’arrêtent pas. Nous avons dit non, il l’a fait, et maintenant il fait noir et c’est vous qui avez les outils.","de":"… neunundsiebzig, achtzig. Alle da. Niemand verloren. Sieh dir meine Hände an, sie hören nicht auf. Wir haben Nein gesagt, er hat es getan, und jetzt ist es dunkel, und du hast das Werkzeug.","zh":"……七十九，八十。都在。一个没丢。看我的手，抖个不停。我们说了不，他还是做了。现在天黑了，手里有工具的是你。"},"by":"base:perpetua"},
+        {"ask":{"text":{"en":"You can turn the clock back to noon, as the town voted. Or you can ease the spring, so that it gives them one short dusk a day, with lamps on every step. Perpetua is asking you, and she is frightened.","pt":"Você pode levar o relógio de volta ao meio-dia, como a vila votou. Ou soltar um pouco a mola, para que dê um crepúsculo curto por dia, com lâmpadas em cada degrau. Perpetua está perguntando, e está com medo.","es":"Puedes devolver el reloj al mediodía, como votó la villa. O aflojar el muelle para que dé un ocaso corto al día, con lámparas en cada escalón. Perpetua te lo pregunta, y tiene miedo.","fr":"Vous pouvez ramener l’horloge à midi, comme le bourg l’a voté. Ou détendre le ressort, pour qu’elle donne un bref crépuscule par jour, avec des lampes sur chaque marche. Perpetua vous le demande, et elle a peur.","de":"Du kannst die Uhr auf Mittag zurückstellen, wie die Stadt es beschlossen hat. Oder die Feder lockern, sodass sie eine kurze Dämmerung am Tag gibt, mit Lampen auf jeder Stufe. Perpetua fragt dich, und sie hat Angst.","zh":"你可以照镇上的投票，把钟拨回正午。也可以松一松发条，让它每天给大家一段短短的黄昏，每级台阶都点上灯。珀佩图阿在问你，她很害怕。"},"options":[{"text":{"en":"Put noon back, as they voted","pt":"Devolver o meio-dia, como votaram","es":"Devolver el mediodía, como votaron","fr":"Remettre midi, comme ils l’ont voté","de":"Den Mittag zurückstellen, wie beschlossen","zh":"照投票的结果，把正午还给他们"},"set":"base:noon_back"},{"text":{"en":"Offer them one hour of dusk, with lamps","pt":"Oferecer uma hora de crepúsculo, com lâmpadas","es":"Ofrecerles una hora de ocaso, con lámparas","fr":"Leur offrir une heure de crépuscule, avec des lampes","de":"Ihnen eine Stunde Dämmerung anbieten, mit Lampen","zh":"给他们一个钟头的黄昏，点上灯"},"set":"base:noon_dusk"}]}},
+        {"if":"base:noon_back","say":{"en":"There. I can see all of you. … You don’t agree with us. You didn’t have to. Thank you.","pt":"Pronto. Consigo ver todos vocês. … Você não concorda conosco. Nem precisava. Obrigada.","es":"Ya. Os veo a todos. … No estás de acuerdo con nosotros. No hacía falta. Gracias.","fr":"Voilà. Je vous vois tous. … Vous n’êtes pas d’accord avec nous. Rien ne vous y obligeait. Merci.","de":"So. Ich sehe euch alle. … Du bist nicht unserer Meinung. Das musstest du auch nicht. Danke.","zh":"好了。我看得见你们每一个人了。……你并不赞同我们。你也不必赞同。谢谢你。"},"by":"base:perpetua"},
+        {"if":"base:noon_dusk","say":{"en":"One hour. A lamp on every step, and a rope along the cliff road. If one person is missing at the end of it, I’ll break that clock with my own hands.","pt":"Uma hora. Uma lâmpada em cada degrau e uma corda ao longo da estrada do penhasco. Se faltar alguém no fim, quebro aquele relógio com as minhas mãos.","es":"Una hora. Una lámpara en cada escalón y una cuerda por el camino del acantilado. Si al final falta alguien, rompo ese reloj con mis propias manos.","fr":"Une heure. Une lampe sur chaque marche, et une corde le long de la falaise. S’il manque quelqu’un à la fin, je casse cette horloge de mes mains.","de":"Eine Stunde. Eine Lampe auf jeder Stufe und ein Seil an der Klippenstraße. Fehlt danach auch nur einer, zerschlage ich die Uhr mit eigenen Händen.","zh":"一个钟头。每级台阶一盏灯，悬崖路上拉一条绳子。结束时要是少了一个人，我亲手砸了那座钟。"},"by":"base:perpetua"},
+        {"if":"base:noon_dusk","say":{"en":"The whole street is snoring. Listen to it. With a broken arm, and I could sing.","pt":"A rua inteira está roncando. Escute. De braço quebrado, e eu poderia cantar.","es":"Toda la calle ronca. Escucha. Con el brazo roto, y me pondría a cantar.","fr":"Toute la rue ronfle. Écoutez. Avec un bras cassé, et je pourrais chanter.","de":"Die ganze Straße schnarcht. Hör doch. Mit gebrochenem Arm, und ich könnte singen.","zh":"整条街都在打呼噜。你听。我胳膊断了，可我真想唱歌。"},"by":"base:ansel"},
+        {"goal":{"en":"Corin is sitting at the south end of town, by the camp","pt":"Corin está sentado no lado sul da vila, perto do acampamento","es":"Corin está sentado al sur de la villa, junto al campamento","fr":"Corin est assis au sud du bourg, près du camp","de":"Corin sitzt am Südrand der Stadt, beim Lager","zh":"科林坐在镇子南头，营地旁边"}},
+        {"until":{"when":"talked","person":"base:corin"}},
+        {"say":{"en":"I was right about the clock. I was. And he lay there with his arm bent the wrong way, and he asked me if I was all right. … I don’t know what to do with that.","pt":"Eu tinha razão sobre o relógio. Tinha. E ele estava ali caído, com o braço torto, e me perguntou se eu estava bem. … Não sei o que fazer com isso.","es":"Tenía razón con el reloj. La tenía. Y él estaba ahí, con el brazo torcido, y me preguntó si yo estaba bien. … No sé qué hacer con eso.","fr":"J’avais raison pour l’horloge. J’avais raison. Et lui était là, le bras tordu, et il m’a demandé si moi, ça allait. … Je ne sais pas quoi faire de ça.","de":"Mit der Uhr hatte ich recht. Hatte ich. Und er lag da, der Arm falsch herum, und fragte mich, ob mit mir alles in Ordnung ist. … Ich weiß nicht, wohin damit.","zh":"钟的事，我没说错。真的没错。可他躺在那儿，胳膊歪着，却问我有没有事。……我不知道该拿这句话怎么办。"},"by":"base:corin"},
+        {"ask":{"text":{"en":"What do you say to Corin?","pt":"O que você diz a Corin?","es":"¿Qué le dices a Corin?","fr":"Que dites-vous à Corin ?","de":"Was sagst du zu Corin?","zh":"你对科林说什么？"},"options":[{"text":{"en":"“Stay here until his arm is healed. Be his hands.”","pt":"“Fique aqui até o braço dele sarar. Seja as mãos dele.”","es":"«Quédate hasta que se le cure el brazo. Sé sus manos.»","fr":"« Reste ici jusqu’à ce que son bras guérisse. Sois ses mains. »","de":"„Bleib hier, bis sein Arm heil ist. Sei seine Hände.“","zh":"“留下来，直到他胳膊长好。当他的手。”"},"set":"base:corin_stays"},{"text":{"en":"“You were wrong, and you can still learn. Come and see the next place with me.”","pt":"“Você errou, e ainda pode aprender. Venha ver o próximo lugar comigo.”","es":"«Te equivocaste, y aún puedes aprender. Ven a ver el próximo lugar conmigo.»","fr":"« Tu as eu tort, et tu peux encore apprendre. Viens voir la suite avec moi. »","de":"„Du lagst falsch, und du kannst noch lernen. Komm mit und sieh dir den nächsten Ort an.“","zh":"“你错了，但还来得及学。跟我一起去看看下一个地方。”"},"set":"base:corin_comes"}]}},
+        {"if":"base:corin_stays","say":{"en":"His hands. All right. I’m better at clocks than at soup, but all right.","pt":"As mãos dele. Está bem. Sou melhor com relógios do que com sopa, mas está bem.","es":"Sus manos. Vale. Se me dan mejor los relojes que la sopa, pero vale.","fr":"Ses mains. D’accord. Je suis meilleur en horloges qu’en soupe, mais d’accord.","de":"Seine Hände. Na gut. Uhren kann ich besser als Suppe, aber gut.","zh":"当他的手。好吧。我修钟比煮汤强，不过，好吧。"},"by":"base:corin"},
+        {"if":"base:corin_comes","say":{"en":"I’ll walk behind you. And I’ll ask first. Say it if I forget.","pt":"Vou andar atrás de você. E vou perguntar antes. Me avise se eu esquecer.","es":"Iré detrás de ti. Y preguntaré primero. Dímelo si se me olvida.","fr":"Je marcherai derrière vous. Et je demanderai d’abord. Dites-le-moi si j’oublie.","de":"Ich gehe hinter dir. Und ich frage zuerst. Sag es, wenn ich es vergesse.","zh":"我走在你后面。我会先问一声。我要是忘了，你就提醒我。"},"by":"base:corin"},
+        {"give":{"gift":"base:sun_toffee","count":3}},
+        {"goal":{"en":"Noon Town has its answer. The cliff road east smells of smoke","pt":"A Vila do Meio-Dia tem sua resposta. A estrada do penhasco, a leste, cheira a fumaça","es":"Villa Mediodía tiene su respuesta. El camino del acantilado, al este, huele a humo","fr":"Midi-le-Bourg a sa réponse. La route de la falaise, à l’est, sent la fumée","de":"Mittagsstadt hat seine Antwort. Die Klippenstraße im Osten riecht nach Rauch","zh":"正午镇有了答案。东边的悬崖路飘来烟味"}}
+      ]
+    },
+    {
+      "id": "base:nine_names",
+      "name": {"en":"Nine Names","pt":"Nove nomes","es":"Nueve nombres","fr":"Neuf noms","de":"Neun Namen","zh":"九个名字"},
+      "start": {"when":"finished","quest":"base:vote"},
+      "steps": [
+        {"goal":{"en":"Ansel wants a word, by the fountain","pt":"Ansel quer falar com você, junto à fonte","es":"Ansel quiere decirte algo, junto a la fuente","fr":"Ansel voudrait vous parler, près de la fontaine","de":"Ansel möchte dich am Brunnen sprechen","zh":"安塞尔想在喷泉边跟你说句话"}},
+        {"until":{"when":"talked","person":"base:ansel"}},
+        {"say":{"en":"There’s a stone by the east road with nine names on it. She put it up herself, and she has never once read it aloud. Nobody mentions it, out of kindness. I don’t think it is kind any more.","pt":"Há uma pedra na estrada do leste com nove nomes. Foi ela quem a pôs, e nunca a leu em voz alta. Ninguém toca no assunto, por gentileza. Acho que já não é gentileza.","es":"Hay una piedra en el camino del este con nueve nombres. La puso ella misma y nunca los ha leído en voz alta. Nadie lo menciona, por amabilidad. Creo que ya no es amable.","fr":"Il y a une pierre sur la route de l’est, avec neuf noms. C’est elle qui l’a posée, et elle ne l’a jamais lue à voix haute. Personne n’en parle, par gentillesse. Je crois que ce n’est plus gentil.","de":"An der Oststraße steht ein Stein mit neun Namen. Sie hat ihn selbst aufgestellt und noch nie laut gelesen. Aus Freundlichkeit spricht keiner davon. Ich glaube, freundlich ist das nicht mehr.","zh":"东边路口有块石碑，上面有九个名字。是她自己立的，却从来没有念出声过。大家出于好心都不提。我觉得，这已经不算好心了。"},"by":"base:ansel"},
+        {"goal":{"en":"Say the nine names to Perpetua","pt":"Diga os nove nomes a Perpetua","es":"Dile los nueve nombres a Perpetua","fr":"Dites les neuf noms à Perpetua","de":"Sag Perpetua die neun Namen","zh":"把九个名字念给珀佩图阿听"}},
+        {"until":{"when":"talked","person":"base:perpetua"}},
+        {"say":{"en":"Don’t. … No. Go on. … Ilse. Say that one again. She sang when she was scared, you know. All the way down the cliff, that night, I heard her singing. And then I didn’t.","pt":"Não. … Não, continue. … Ilse. Diga esse de novo. Ela cantava quando tinha medo, sabia? Naquela noite, penhasco abaixo, eu a ouvi cantar. E depois não ouvi mais.","es":"No. … No, sigue. … Ilse. Dilo otra vez. Cantaba cuando tenía miedo, ¿sabes? Aquella noche la oí cantar acantilado abajo. Y luego ya no.","fr":"Non. … Si. Continuez. … Ilse. Redites celui-là. Elle chantait quand elle avait peur, vous savez. Cette nuit-là, je l’ai entendue chanter tout le long de la falaise. Et puis plus rien.","de":"Nicht. … Doch. Sprich weiter. … Ilse. Sag den noch einmal. Sie hat gesungen, wenn sie Angst hatte, weißt du. In der Nacht hörte ich sie singen, die ganze Klippe hinunter. Und dann nicht mehr.","zh":"别念。……不。念下去。……伊尔莎。这个再念一遍。她害怕的时候会唱歌，你知道吗。那天夜里，我听见她一路唱着走下悬崖。后来就听不见了。"},"by":"base:perpetua"},
+        {"say":{"en":"Nobody found them, any of them. Not a shoe. I used to think that was the worst part. Today I think it might be the only good one.","pt":"Ninguém os encontrou, nenhum deles. Nem um sapato. Eu achava que essa era a pior parte. Hoje acho que talvez seja a única boa.","es":"Nadie los encontró, a ninguno. Ni un zapato. Antes creía que eso era lo peor. Hoy creo que quizá sea lo único bueno.","fr":"On n’a retrouvé personne. Pas même une chaussure. Je croyais que c’était le pire. Aujourd’hui je me dis que c’est peut-être la seule bonne chose.","de":"Man hat keinen von ihnen gefunden. Nicht einmal einen Schuh. Früher hielt ich das für das Schlimmste. Heute denke ich, vielleicht ist es das einzig Gute.","zh":"他们谁也没找到。连一只鞋都没有。我以前觉得这是最糟的一点。今天我觉得，也许这是唯一的好消息。"},"by":"base:perpetua"},
+        {"set":"base:noon_friend"},
+        {"give":{"gift":"base:dew_jelly","count":3}}
       ]
     }
   ],
   "phases": [
-    {"id":"base:dawn","name":{"en":"Chapter 1: One Notch","pt":"Capítulo 1: Um Dente","es":"Capítulo 1: Una muesca","fr":"Chapitre 1 : Un cran","de":"Kapitel 1: Eine Raste","zh":"第一章：一格"},"areas":["base:dawn_valley"],"quests":["base:one_notch"]}
+    {
+      "id": "base:dawn",
+      "name": {"en":"Chapter 1: One Notch","pt":"Capítulo 1: Um Dente","es":"Capítulo 1: Una muesca","fr":"Chapitre 1 : Un cran","de":"Kapitel 1: Eine Raste","zh":"第一章：一格"},
+      "areas": ["base:dawn_valley"],
+      "quests": ["base:one_notch"]
+    },
+    {
+      "id": "base:morning",
+      "name": {"en":"Chapter 2: What Falls","pt":"Capítulo 2: O que cai","es":"Capítulo 2: Lo que cae","fr":"Chapitre 2 : Ce qui tombe","de":"Kapitel 2: Was fällt","zh":"第二章：落下的东西"},
+      "areas": ["base:terraces"],
+      "quests": ["base:falling"],
+      "after": "base:dawn"
+    },
+    {
+      "id": "base:noon",
+      "name": {"en":"Chapter 3: The Vote","pt":"Capítulo 3: A votação","es":"Capítulo 3: La votación","fr":"Chapitre 3 : Le vote","de":"Kapitel 3: Die Abstimmung","zh":"第三章：投票"},
+      "areas": ["base:noon_town"],
+      "quests": ["base:vote"],
+      "after": "base:morning"
+    }
   ]
 }
