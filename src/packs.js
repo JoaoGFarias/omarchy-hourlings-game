@@ -98,7 +98,7 @@ const VERBS = {
 };
 const step = (v, path, c) => { const verb = isObject(v) ? Object.keys(VERBS).find(name => Object.hasOwn(v, name)) : null; return verb ? shape({ [verb]: VERBS[verb] }, { if: flags, by: ref('people') })(v, path, c) : bad(c, path, 'needStep', { list: Object.keys(VERBS).join(', ') }); };
 const GROUND = { grass: colour, path: colour, water: colour, leaf: colour, flower: colour, hill: colour, crop: colour }, id = own, num = number(1, 999), level = number(1, 30), sky = list(colour, 2, 3), mist = number(0, 1, false),
-  light = shape({}, { sun: colour, strong: number(0, 2, false), high: number(0, 1, false), side: number(-1, 1, false), air: colour, soft: number(0, 2, false), glow: number(0, 1, false), night: yes });
+  sunlight = shape({}, { sun: colour, strong: number(0, 2, false), high: number(0, 1, false), side: number(-1, 1, false), air: colour, soft: number(0, 2, false), glow: number(0, 1, false), night: yes });
 const stats = shape(Object.fromEntries(['hp', 'might', 'guard', 'speed'].map(name => [name, number(30, 110)])));
 
 export const CHECKS = {
@@ -118,7 +118,7 @@ export const CHECKS = {
   people: shape({ id, name: texts, look: shape({ skin: colour, hair: colour, style: oneOf(HAIR), coat: colour, legs: colour }, { extra: oneOf(EXTRAS) }), lines: list(shape({ say: texts }, { if: flags }), 1, 12) }),
   rivals: shape({ id, person: ref('people'), team: list(shape({ creature: ref('creatures'), level }), 1, 4) }, { mind: oneOf(MINDS), habits: list(oneOf(['restless', 'careful', 'trickster']), 0, 3) }),
   areas: shape({ id, name: texts, sky, map: list((v, path, c) => (typeof v === 'string' && v.length > 0 && v.length <= LIMITS.side) || bad(c, path, 'mapSize', { n: LIMITS.side }), 3, LIMITS.side), legend: (v, path, c) => { if (!isObject(v)) return bad(c, path, 'needObject'); for (const [char, thing] of Object.entries(v)) (String(thing).includes(':') ? ref('creatures', 'people', 'gifts') : oneOf([...OPEN, ...SHUT]))(thing, `${path}.${char}`, c); }, level: list(level, 2, 2) },
-    { ground: shape({}, GROUND), mist, style: oneOf(STYLES), light, link: shape({ from: ref('areas'), side: oneOf(['north', 'south', 'east', 'west']) }, { after: ref('quests') }), signs: list(texts, 0, 12), clock: texts, changes: list(shape({ if: flags }, { sky, ground: shape({}, GROUND), mist, light, clock: texts, going: yes }), 0, 6),
+    { ground: shape({}, GROUND), mist, style: oneOf(STYLES), light: sunlight, link: shape({ from: ref('areas'), side: oneOf(['north', 'south', 'east', 'west']) }, { after: ref('quests') }), signs: list(texts, 0, 12), clock: texts, changes: list(shape({ if: flags }, { sky, ground: shape({}, GROUND), mist, light: sunlight, clock: texts, going: yes }), 0, 6),
       only: (v, path, c) => { if (!isObject(v)) return bad(c, path, 'needObject'); for (const [char, one] of Object.entries(v)) flags(one, `${path}.${char}`, c); } }, mapWorks),
   quests: shape({ id, name: texts, start: until, steps: list(step, 1, 80) }),
   phases: shape({ id, name: texts, areas: list(ref('areas'), 1, 12), quests: list(ref('quests'), 0, 24) }, { after: ref('phases') }),
