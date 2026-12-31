@@ -125,6 +125,7 @@ test('two packs that set one thing: the later wins, and it is said', () => {
   const twice = patch('set', 'stats.hp', 50); twice.patches.push(twice.patches[0]); assert.deepEqual(base(twice).clashes, [], 'a pack can’t clash with itself');
 });
 test('old names lead to new ones, for your own things only', () => {
+  const lit = { sun: '#112233', strong: 2, high: 0, side: -1, air: '#112233', soft: 0.5, glow: 1, night: true }, dressed = base(pack({ areas: [AREA], patches: [{ target: 'moss:glade', op: 'set', path: 'style', value: 'town' }, { target: 'moss:glade', op: 'set', path: 'light', value: lit }] })), glade = find(dressed.content, 'areas', 'moss:glade'); assert.deepEqual([glade.style, glade.light], ['town', lit]);
   const r = base(pack({ aliases: { 'moss:old': 'moss:mossling' }, patches: [{ target: 'moss:old', op: 'set', path: 'stats.hp', value: 55 }] })); assert.equal(find(r.content, 'creatures', 'moss:old').stats.hp, 55);
   assert.deepEqual(problems(pack({ aliases: { 'base:old': 'moss:mossling' } })), ['aliases.base:old notOwn']); assert.deepEqual(problems(pack({ aliases: { 'moss:old': 'moss:mosling' } })), ['aliases.moss:old notFound moss:mossling']);
 });
