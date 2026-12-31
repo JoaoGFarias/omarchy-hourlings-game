@@ -819,7 +819,7 @@ function startRival({ rival }, picked) {
   );
 }
 
-// ---- A match on screen. m.state is the truth; m.seen is what has been shown of it so far.
+// ---- A match on screen. bout.state is the truth; bout.seen is what has been shown of it so far.
 let bout = null;
 function startMatch(options, made, teams) {
   bout = {
