@@ -2895,8 +2895,9 @@ function change(next, { target, op, path: field, value }, path, c, met) {
   if (!LOOKS.test(field)) next.touched.set(key, [...next.touched.get(key) ?? [], c.pack]);
   next[kind].set(key, item);
   const tried = { ...c, pack: key.split(':')[0], errors: [], warnings: [] };
-  CHECKS[kind](item, '', tried);
+  CHECKS[kind](item, path, tried);
   for (const e of tried.errors) bad(c, `${path}.value`, e.key, e.gaps, e.hint);
+  for (const w of tried.warnings) c.warnings.push({ ...w, path: `${path}.value` });
 }
 // What a pack touches, worked out here rather than believed: matches, the world, or only looks.
 function affectsOf(pack) {
