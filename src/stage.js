@@ -212,6 +212,8 @@ function figure(open_, shut_ = null, size = 1.9, idle = { kind: 'breathe', speed
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; shadow.scale.setScalar(size * 0.72); group.add(shadow, paper_); scene.add(group);
   return { group, paper: paper_, shadow, size, idle, face: 1, faceNow: 1, phase: Math.random() * 6, blink: 2 + Math.random() * 3, hit: 0, lunge: 0, hop: 0, doze: false, flash: 0, open: open_, shut: shut_ };
 }
+// A faint copy of a figure, seen only where something stands in front of it.
+function seenThrough(f) { const m = new THREE.Mesh(_sheet, new THREE.MeshBasicMaterial({ map: f.paper.material.map, alphaTest: 0.2, opacity: 0.55, transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth, side: THREE.DoubleSide, fog: false })); m.renderOrder = 9; f.paper.add(m); return m; }
 function drop(f) { scene.remove(f.group); f.paper.material.dispose(); f.shadow.geometry.dispose(); f.shadow.material.dispose(); }
 const _paperTone = new THREE.Color('#e9e6ef'), _hitTone = new THREE.Color('#ff9a8a');
 function animate(f, t, dt, moving = false) {

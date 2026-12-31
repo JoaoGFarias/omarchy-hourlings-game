@@ -2,7 +2,7 @@
 
 A colourful creature-collecting game for [Omarchy](https://omarchy.org) Game Vibes. The day has broken into pieces, and each valley is stuck at one hour. You mend clocks. Should the day move again, and who decides?
 
-![The mill and the clock of Dawn Valley](screenshot.png)
+![The Night Market, which would be gone at sunrise](screenshot.png)
 
 Six regions and the place where they meet, seven chapters, 30 Hourlings, and an ending that each region answers for itself, from what you did there. If somebody trusts you, you may ask for a third answer.
 

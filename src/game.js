@@ -2,7 +2,7 @@
 // reset for each start, update 120 times a second while playing, and draw on every picture.
 const BASE_PACK = new TextDecoder().decode(Uint8Array.from(atob('@file base-pack.json'), c => c.charCodeAt(0)));
 const VIEW = { up: 5, back: 8.8, ahead: 5 }, SPEED = 4.3, LAYERS = ['talk', 'match', 'pick', 'turn', 'book'], roll = n => Math.floor(random() * n);
-let g = null, world = null, layer = null, clock_ = 0, me_ = null, folk = new Map(), way = null, goal_ = null, saveIn = 0, moving_ = false, back_ = false, waitExit = 0, spot_ = 0, wantBook = null, wantNew = false, resume_ = false, begun_ = false, finished = null, fast = false;
+let behind_ = null, g = null, world = null, layer = null, clock_ = 0, me_ = null, folk = new Map(), way = null, goal_ = null, saveIn = 0, moving_ = false, back_ = false, waitExit = 0, spot_ = 0, wantBook = null, wantNew = false, resume_ = false, begun_ = false, finished = null, fast = false;
 const inWords = t => t[LANG] ?? t.en, nameOf = (kind, id) => { const one = find(world.content, kind, id); return one ? inWords(one.name) : id; }, called = one => one.nick || nameOf('creatures', one.id ?? one.creature), typeWord = type => say(`type_${type}`), typesOf = id => find(world.content, 'creatures', id).types.map(t => t.split(':')[1]);
 const skill = () => saved.get('skill', 'normal'), count_ = id => g.gifts[id] ?? 0;
 
@@ -47,7 +47,7 @@ function build() {
     if (event.repeat && layer && ['Enter', 'Space'].includes(event.code)) { event.stopImmediatePropagation(); event.preventDefault(); }
   }, true);
   addEventListener('pagehide', () => { if (state !== 'title') keep(); }); addEventListener('blur', () => { if (state === 'playing' && !window.T) show('paused'); });
-  me_ = figure(menderPicture(false), null, 2);
+  me_ = figure(menderPicture(false), null, 2); behind_ = seenThrough(me_);
 }
 function freshStart() { if (saved.get('game', null) && $('fresh').dataset.sure !== 'yes') { $('fresh').dataset.sure = 'yes'; fill($('fresh'), 'newSure'); tell(spoken('newSure')); return; } wantNew = true; startRound(); }
 const screenInput = key => key === 'n' ? (freshStart(), true) : false;
@@ -275,7 +275,7 @@ let _told = 0, _shadowAt = '', reached;
 function draw(dt) {
   const live = state === 'playing', t = clock_ += live || state === 'title' ? dt : 0; document.body.classList.toggle('playing', live); document.body.classList.toggle('inmatch', !!m);
   if (!g) return;
-  const face_ = menderPicture(back_ && moving_ || (back_ && !layer)); me_.open = face_; me_.group.position.set(g.x, 0, g.y); animate(me_, t, dt, moving_ && live);
+  const face_ = menderPicture(back_ && moving_ || (back_ && !layer)); me_.open = face_; me_.group.position.set(g.x, 0, g.y); animate(me_, t, dt, moving_ && live); behind_.material.map = me_.paper.material.map;
   for (const { f, thing } of folk.values()) { const far = Math.hypot(thing.x - g.x, thing.y - g.y); if (thing.kind !== 'gifts' && far < 5 && Math.abs(g.x - thing.x) > 0.3) f.face = Math.sign(g.x - thing.x); if (thing.kind === 'creatures' && !calm()) f.group.position.set(thing.x + Math.sin(t * 0.5 + f.phase) * 0.3, 0, thing.y + Math.cos(t * 0.37 + f.phase) * 0.2); if (far < 22) animate(f, t, dt); }
   if (m) for (const f of m.figs) if (f) animate(f, t, dt);
   lookAt(false, dt); moveBits(dt); moveWorld(t); const mark = `${Math.round(lookAt.to.x)} ${Math.round(lookAt.to.z)} ${_turning.length}`; if (mark !== _shadowAt) { _shadowAt = mark; renderer.shadowMap.needsUpdate = true; }
