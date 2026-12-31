@@ -102,3 +102,10 @@ test('a forged code: how many packs and creatures, and what they are called', ()
   assert.equal(reading(b => { b[3] = 33; }), 'codeBroken'); assert.equal(reading(b => { b[3] = 32; }), 'codeNeedsPack'); assert.equal(reading(b => [...b.slice(0, HEAD), 0]), 'codeBroken', 'nobody at all');
   assert.deepEqual(read(forged(b => { b.splice(4, 5, 30, ...Array(30).fill(120)); })).error, { key: 'codeNeedsPack', gaps: { id: 'x'.repeat(24), version: '1.1' } });
 });
+
+test('only a creature with a single form is small until level 12, not the last form of a pair', () => {
+  const creature = (id, more) => [id, { id, types: ['base:x'], stats: { hp: 100, might: 100, guard: 100, speed: 100 }, ...more }];
+  const c = { ...content, creatures: new Map([creature('a:young', { grows: { to: 'a:last', level: 5 } }), creature('a:last'), creature('a:alone')]) };
+  const might = (id, level) => fighterOf(c, { id, level, moves: [], training: [] }).might;
+  assert.equal(might('a:young', 11), might('a:last', 11)); assert.ok(might('a:alone', 11) < might('a:last', 11)); assert.equal(might('a:alone', 12), might('a:last', 12));
+});
