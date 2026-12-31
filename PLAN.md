@@ -84,15 +84,15 @@ Single forms, 14 creatures, which come with their regions:
 Steps: 1 engine and opponents. 2 packs. 3 team codes. 4 Dawn Valley, playable. **Stop and play it.** 5 A workshop screen for pack authors. 6 The other five regions with their 14 creatures. 7 Inside the Dial. 8 Release and accessibility ticket.
 
 ## Where it stands (31 December 2026)
-**Done:** steps 1 to 4, and phase 2: Morning Terraces and Noon Town with their quests (`falling`, `vote`), side quests (`soup`, `borrowed`, `nine_names`) and choices. All 14 single creatures are in the pack and balanced; those of later regions have no home yet. The pack format has light, style, clock, people who come and go, and roads that open after a quest. `src/stage.js` already draws the shapes of all seven styles, `brick`, `city`, `market` and `dial` too, but nobody has looked at those four. Old saves go on.
+**The story is complete**, from Dawn Valley to the end Inside the Dial: seven maps, 13 quests, 13 people, 9 rivals, in six languages. A test bot plays it to the end with every kind of choice, with real matches, and needs 50 to 90 of them. Each region's answer comes from its flags (`dawn_wound` or `dawn_still`, and so on); where the side quest is done (`valley_friend`, `terrace_friend`, `noon_friend`, `kiln_friend`, `dusk_friend`, `market_friend`) a shared hour (`…_shared`) may be asked for. `dial_open` takes six people from home, `home` brings them back.
 
-**Not yet checked:** the browser was not free, so nobody has seen the two new regions or the 14 new creatures drawn, and the browser checks have not run since. Do that first: `scripts/browser.sh`, then look at both regions before and after their choices, in dark and light.
+**Not yet checked:** nobody has looked at the regions after Dawn Valley in pictures, in dark and light. No native speaker has read the translations.
 
-**Next, in this order:**
-1. Phase 3, Kiln Quarter (east of Noon Town, `after` `base:vote`) and Dusk City; then the Night Market and Inside the Dial. Wild levels about 12-15, 15-18, 18-21, 21-25.
-2. The ending. Each region answers from its flags: `dawn_wound`/`dawn_still`, `terrace_wound`/`terrace_still`, `noon_back`/`noon_dusk`. Where the side quest is done (`valley_friend`, `terrace_friend`, `noon_friend`) you may ask for a shared hour. `corin_stays`/`corin_comes` decides whether Corin walks with you. The Night Market is undecided and hears you.
-3. The workshop screen, then the mutation run (`battle.js`, `packs.js`, `tale.js`, `team.js` have changed since the last one), README, accessibility ticket, a new screenshot.
+**Next:**
+1. Look at all seven maps and the 14 newer creatures. Mutation run (`scripts/mutation-current.mjs` says what is due).
+2. Release: screenshot, accessibility ticket, public repository.
+3. The workshop screen for pack authors (step 5). Until then `npm run check-pack` does that work.
 
-**Facts the story keeps to:** the day stopped twelve years ago. That night nine people from Noon Town went missing on the cliff road; they have lived in the Night Market since and could go home if the sun rose. Marisol carries a letter without a sender, from Hale to Bastian in Dusk City. Hale stopped the day to give Bastian's wife Ines one more evening.
+**Facts the story keeps to:** the day stopped twelve years ago, because Hale pulled a pin to give Ines Orrel a morning she would not have to miss. She was ten minutes late. Nine people from Noon Town were on the cliff road that night and ended up in the Night Market.
 
 **Tests that help:** `testlib/journey.js` is a plain player who follows any quest to its end. New regions are played by it without further work.

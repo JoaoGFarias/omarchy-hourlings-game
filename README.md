@@ -4,7 +4,7 @@ A colourful creature-collecting game for [Omarchy](https://omarchy.org) Game Vib
 
 ![The mill and the clock of Dawn Valley](screenshot.png)
 
-This first version has one region, **Dawn Valley**, with one chapter of the story.
+Six regions and the place where they meet, seven chapters, 30 Hourlings, and an ending that each region answers for itself, from what you did there. If somebody trusts you, you may ask for a third answer.
 
 - Walk through a valley where the sun is always about to rise. Meet five kinds of creature there, out of 16 in the game.
 - Creatures join because they trust you. The bar shows how far you are, and at 100 they always say yes. Nothing is caught and nothing is left to chance.

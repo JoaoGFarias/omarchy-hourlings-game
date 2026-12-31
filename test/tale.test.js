@@ -62,6 +62,20 @@ test('the whole story can be played to its end without a hand being held, whatev
     for (const { id } of content.quests.values()) assert.ok(isDone(content, g, id), `${id} is not done`); for (const { id } of content.rivals.values()) assert.ok(g.won.includes(id), id); assert.deepEqual([...new Set([HOME, ...log.path])].sort(), [...content.areas.keys()].sort());
   }
 });
+test('the ending: every region has one answer, everybody is home again, and a shared hour needs a friend', () => {
+  const REGIONS = { dawn: ['wound', 'still'], terrace: ['wound', 'still'], noon: ['back', 'dusk'], kiln: ['wound', 'still'], dusk: ['wound', 'still'], market: ['wound', 'still'] }, steps = content.quests.get('base:six_hands').steps, last = steps.findIndex(s => s.set === 'base:home');
+  for (const pick of [0, 1, 2]) {
+    const { g, log } = journey(content, { real: false, choose: (_, all) => Math.min(pick, all.length - 1) }), said = log.seen.filter(s => s.text), has = f => g.flags.includes(`base:${f}`);
+    for (const [region, ways_] of Object.entries(REGIONS)) {
+      const ends = steps.slice(last).filter(s => s.say && s.if && [s.if].flat().some(f => f.startsWith(`base:${region}_`))); assert.equal(ends.length, 3, region); assert.equal(ends.filter(s => said.some(one => one.text.en === s.say.en)).length, 1, `${region} ${pick}`);
+      assert.equal(ways_.filter(w => has(`${region}_${w}`)).length, region === 'market' && pick === 2 ? 0 : 1, region); assert.equal(has(`${region}_shared`), region === 'market' ? pick === 2 : pick === 0, region);
+    }
+    const at = (area, id) => things(content, { ...g, area: `base:${area}` }).filter(t => t.id === `base:${id}`).length;
+    for (const [area, id] of [['dawn_valley', 'wenna'], ['terraces', 'odile'], ['noon_town', 'perpetua'], ['kiln_quarter', 'magda'], ['dusk_city', 'bastian'], ['dusk_city', 'hale']]) { assert.equal(at(area, id), 1, id); assert.equal(at('dial', id), 0, id); }
+    assert.equal(at('night_market', 'tamsin'), has('market_wound') ? 0 : 1); assert.equal(!!mood(content, { ...g, area: 'base:night_market' }).light.night, !has('market_wound'));
+  }
+  const g = newGame(content); assert.deepEqual(things(content, { ...g, area: 'base:dawn_valley' }).filter(t => t.id === 'base:wenna').length, 1); g.flags.push('base:dial_open'); assert.equal(things(content, { ...g, area: 'base:dawn_valley' }).filter(t => t.id === 'base:wenna').length, 0);
+});
 test('the story asks for no grinding: a plain player gets through it, and loses now and then', () => {
   const runs = [1, 2, 3, 4].map(seed => journey(content, { seed, choose: quest => (seed >> quest.length % 2) & 1 }).log), mean = runs.reduce((sum, log) => sum + log.matches, 0) / runs.length, rivals = content.rivals.size;
   assert.ok(mean < rivals * 9, `${mean} matches for ${rivals} rivals`); if (process.env.SHOW) console.log(runs.map(({ matches, lost }) => [matches, lost]));
