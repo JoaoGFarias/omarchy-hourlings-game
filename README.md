@@ -29,7 +29,7 @@ This first version has one region, **Dawn Valley**, with one chapter of the stor
 | Esc or P | Close the book, pause, resume, or go back to the list |
 | M | Sound on or off |
 
-With a gamepad, the stick or the cross stands for the arrows. A chooses, B closes, X opens the journal, Y the places, the bumpers the team and the packs, Back shows the controls, Start pauses.
+With a gamepad, the stick or the cross stands for the arrows. A chooses, B closes, X opens the journal, Y the places, the bumpers the team and the packs, Back shows the controls, Start pauses. On the title, pause, end and options screens the stick or the cross goes from button to button, A presses and B goes back.
 
 The game saves by itself.
 

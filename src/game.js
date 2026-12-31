@@ -12,8 +12,9 @@ function make(tag, props = {}, ...kids) {
   for (const [k, v] of Object.entries(props)) if (k === 'class') el.className = v; else if (k === 'label') el.setAttribute('aria-label', v); else if (k === 'pressed') { el.setAttribute('aria-pressed', v); el.classList.toggle('on', v); } else if (k === 'css') Object.assign(el.style, v); else if (v !== undefined) el[k] = v;
   el.append(...kids.filter(kid => kid !== null && kid !== undefined && kid !== false)); return el;
 }
-function icon(type, size = 20) {
-  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'hour');
+// named: the hour is told by this sign alone, so it needs its word.
+function icon(type, size = 20, named = false) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size); svg.setAttribute('height', size); if (named) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', typeWord(type)); } else svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'hour');
   path.setAttribute('d', HOURS[type][1]); path.setAttribute('fill', readable(HOURS[type][0], PALETTE.background, 3)); svg.append(path); return svg;
 }
 const typeTag = type => make('span', { class: 'type' }, icon(type), typeWord(type)), picture = (canvas, size, dark = false) => { const c = make('canvas', { width: size * 2, height: size * 2, class: dark ? 'dark' : '' }); c.style.width = c.style.height = `${size}px`; c.setAttribute('aria-hidden', 'true'); c.getContext('2d').drawImage(canvas, 0, 0, size * 2, size * 2); return c; };
@@ -101,6 +102,9 @@ function nextShow() {
 const showAll = list_ => { queue.push(...list_); nextShow(); };
 
 // ---- Walking about
+// What a box says, one line for each of its lines, with the pieces of a line kept apart.
+const pieces = el => el.nodeType === 3 ? [el.textContent.trim()] : el.nodeType !== 1 || el.type === 'file' ? [] : el.hasAttribute('aria-label') ? [el.getAttribute('aria-label')] : [...el.childNodes].flatMap(pieces).filter(Boolean);
+function readOut(el) { return el.disabled ? [] : el.matches('button, p, h2, h3, li, [aria-label]') || !el.querySelector('div, button, p, h2, h3, ul, textarea, input') ? [listed(pieces(el), LANG)].filter(Boolean) : [...el.children].flatMap(readOut); }
 const steps = n => say('steps', { n: Math.max(1, Math.round(n)) }), thingName = t => ['creatures', 'people', 'gifts'].includes(t.kind) ? nameOf(t.kind, t.id) : say(`thing_${t.kind}`), whereIs = t => say('whereIs', { what: thingName(t), where: say(`to_${heading(t.x - g.x, t.y - g.y)}`), far: steps(t.far) });
 function standing() { const now = goals(world.content, g).at(-1), near = nearby(world.content, g).slice(0, 4); return sentences([inWords(world.content.areas.get(g.area).name), now && inWords(now.text), ...near.map(whereIs)], LANG); }
 function describe() { const near = nearby(world.content, g); spot_ = clamp(spot_, 0, Math.max(0, near.length - 1)); mirror(say('places'), near.map(whereIs), spot_, i => goTo(near[i])); }
@@ -122,7 +126,7 @@ function leaveBy(side) {
 function update(dt) {
   g.time += dt; waitExit -= dt;
   const right = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0), down = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0), act = wasPressed('action');
-  if (wasPressed('info')) urge(layer === 'match' ? matchStands() : layer ? $(layer).textContent.slice(0, 600) : standing());
+  if (wasPressed('info')) urge(layer === 'match' ? matchStands() : layer === 'book' ? sentences([say(`tab_${book.tab}`), ...readOut($('book').querySelector('.page'))], LANG) : layer ? sentences(readOut($(layer)), LANG) : standing());
   if (layer) {
     if (!$('mirror').inert) for (const id of ['hud', 'panel', 'mirror']) $(id).inert = true;
     const on = document.activeElement, held_ = $(layer).contains(on); moving_ = false; if (layer === 'match') matchTicks(dt, act);
@@ -246,7 +250,7 @@ function drawMatch() {
     else {
       if (!s.need[mine]) buttons.push(make('div', { class: 'grid moves' }, ...me.moves.map((move, n) => { const cost = costOf(me, move), short = Math.max(0, cost - me.breath), much = strength(multiplier(move.type, foe.types)), about = sentences([moveText(move), short && short <= OVERREACH ? say('overreachBy', { n: Math.round(me.max * 0.08 * short) }) : ''], LANG); const b = make('button', { disabled: !allowed(s, mine, { do: 'move', n }), onclick: () => choose({ do: 'move', n }), label: sentences([nameOf('moves', move.id), typeWord(move.type), say('costs', { n: cost }), move.power ? say(much) : '', about], LANG), ...tell_(about) }, make('span', { class: 'name' }, icon(move.type), nameOf('moves', move.id)), make('span', { class: `small ${short ? 'short' : ''}` }, say('costs', { n: cost }), move.power ? make('em', { class: much, textContent: `${{ strong: '▲ ', even: '', weak: '▼ ' }[much]}${say(much)}` }) : null)); b.dataset.move = n; return b; })));
       const bench = s.sides[mine].team.map((f, to) => ({ f, to })).filter(({ to }) => to !== s.sides[mine].at), wild = s.wild && !s.need[0];
-      buttons.push(make('div', { class: 'grid' }, ...bench.map(({ f, to }) => make('button', { disabled: !allowed(s, mine, { do: 'switch', to }), onclick: () => choose({ do: 'switch', to }), ...tell_(listed([say('healthOf', { n: f.hp, max: f.max }), say('breathOf', { n: f.breath }), f.types.map(typeWord).join(' / ')], LANG)) }, make('span', { class: 'name' }, ...f.types.map(t => icon(t)), say('switchTo', { who: called(m.teams[mine][to]) })), make('span', { class: 'small', textContent: f.hp ? say('healthOf', { n: f.hp, max: f.max }) : say('dozing') }))),
+      buttons.push(make('div', { class: 'grid' }, ...bench.map(({ f, to }) => make('button', { disabled: !allowed(s, mine, { do: 'switch', to }), onclick: () => choose({ do: 'switch', to }), ...tell_(listed([say('healthOf', { n: f.hp, max: f.max }), say('breathOf', { n: f.breath }), f.types.map(typeWord).join(' / ')], LANG)) }, make('span', { class: 'name' }, ...f.types.map(t => icon(t, 20, true)), say('switchTo', { who: called(m.teams[mine][to]) })), make('span', { class: 'small', textContent: f.hp ? say('healthOf', { n: f.hp, max: f.max }) : say('dozing') }))),
         s.need[mine] ? null : make('button', { textContent: say('rest'), onclick: () => choose({ do: 'rest' }), ...tell_(say('restSays')) }), wild ? make('button', { textContent: say('giveGift'), disabled: !Object.keys(g.gifts).some(id => count_(id) > 0 && find(world.content, 'gifts', id)), onclick: () => { m.menu = 'gift'; drawMatch(); aimLayer(); }, ...tell_(say('giftSays')) }) : null, wild ? make('button', { class: s.wild.trust >= 100 ? 'ripe' : '', textContent: say('invite'), disabled: s.wild.trust < 100, onclick: () => choose({ do: 'invite' }), ...tell_(say('inviteSays')) }) : null, wild ? make('button', { textContent: say('goodbyeWord'), onclick: () => choose({ do: 'leave' }), ...tell_(say('leaveSays')) }) : null));
       if (!s.need[mine]) { const [a, b] = [pace(me), pace(foe)]; note_.textContent = a === b ? say('sameSpeed') : say('fasterIs', { who: a > b ? called(m.teams[mine][m.seen[mine].at]) : fighterName(1 - mine) }); }
     }
@@ -263,7 +267,7 @@ function lookAt(now = false, dt = 0) {
   const p = camera.position; p.set(p.x + (at[0] - p.x) * k, p.y + (at[1] - p.y) * k, p.z + (at[2] - p.z) * k); lookAt.to = (lookAt.to ?? new THREE.Vector3()).lerp(new THREE.Vector3(at[3], at[4], at[5]), k); camera.lookAt(lookAt.to);
   sun.target.position.set(lookAt.to.x, 0, lookAt.to.z); sun.target.updateMatrixWorld(); sun.position.set(lookAt.to.x + 9, 14, lookAt.to.z + 5);
 }
-let _told = 0, _shadowAt = '';
+let _told = 0, _shadowAt = '', reached;
 function draw(dt) {
   const live = state === 'playing', t = clock_ += live || state === 'title' ? dt : 0; document.body.classList.toggle('playing', live); document.body.classList.toggle('inmatch', !!m);
   if (!g) return;
@@ -271,7 +275,8 @@ function draw(dt) {
   for (const { f, thing } of folk.values()) { const far = Math.hypot(thing.x - g.x, thing.y - g.y); if (thing.kind !== 'gifts' && far < 5 && Math.abs(g.x - thing.x) > 0.3) f.face = Math.sign(g.x - thing.x); if (thing.kind === 'creatures' && !calm()) f.group.position.set(thing.x + Math.sin(t * 0.5 + f.phase) * 0.3, 0, thing.y + Math.cos(t * 0.37 + f.phase) * 0.2); if (far < 22) animate(f, t, dt); }
   if (m) for (const f of m.figs) if (f) animate(f, t, dt);
   lookAt(false, dt); moveBits(dt); moveWorld(t); const mark = `${Math.round(lookAt.to.x)} ${Math.round(lookAt.to.z)} ${_turning.length}`; if (mark !== _shadowAt) { _shadowAt = mark; renderer.shadowMap.needsUpdate = true; }
-  if (live && !layer) { const near = inReach(world.content, g); put_('tip', near ? say(`do_${near.kind}`, { who: thingName(near) }) : say('tip')); $('tip').classList.toggle('near', !!near); if ((_told -= dt) < 0) { _told = 0.5; meetFolk(); describe(); } }
+  // The tip is also read out, once, as a person or a thing comes within reach.
+  if (live && !layer) { const near = inReach(world.content, g), tip = near ? say(`do_${near.kind}`, { who: thingName(near) }) : say('tip'); put_('tip', tip); $('tip').classList.toggle('near', !!near); if (near?.key !== reached) { reached = near?.key; if (near && !way) tell(tip); } if ((_told -= dt) < 0) { _told = 0.5; meetFolk(); describe(); } }
   music(layer === 'match' ? 220 : 196, [0, 2, 4, 7, 9], !!m && m.kind !== 'wild', live && saved_music());
 }
 const saved_music = () => comfort.music !== false;
