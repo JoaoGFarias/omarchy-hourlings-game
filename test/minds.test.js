@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { active, beginMatch, choices, makeFighter, play } from '../src/battle.js';
-import { MINDS, decide, settleOn, view } from '../src/minds.js';
+import { active, beginMatch, blow, choices, makeFighter, play } from '../src/battle.js';
+import { MINDS, ahead, decide, settleOn, standing_, view, worth } from '../src/minds.js';
 import { dice } from '../testlib/balance.js';
 
 const move = more => ({ id: more.id ?? more.type, type: 'dew', power: 60, breath: 4, priority: 0, effects: [], ...more }), use = n => ({ do: 'move', n }), rest = { do: 'rest' };
@@ -61,3 +61,48 @@ test('hard sees a finish, from either side, and looks past creatures that doze',
 });
 
 test('every match of the simulation ends', () => { const pick = dice(5); let s = match([one(['dew'], [{}])], [one(['hush'], [{ type: 'hush' }])]); while (!s.over) s = play(s, decide(s, 0, 'normal', pick), decide(s, 1, 'normal', pick)).state; assert.ok(s.turn < 30); });
+
+// ---- Exact numbers
+const near = (a, b, why) => assert.ok(Math.abs(a - b) < 1e-9, `${why ?? ''} ${a}, not ${b}`), to = n => ({ do: 'switch', to: n });
+test('the three opponents, and what a guess looks like', () => {
+  assert.deepEqual(MINDS, ['gentle', 'normal', 'hard']); const s = match([one(['bloom', 'dew'], [{ id: 'a', type: 'bloom' }, {}])], [one(['kiln'], [{}])]), seen = active(view(s, 1, zero), 0), guess = type => ({ id: null, type, power: 50, breath: 3, priority: 0, effects: [] });
+  assert.deepEqual(seen.moves, [guess('bloom'), guess('dew')]); assert.deepEqual(seen.shown, [true, true]);
+});
+test('gentle spends its last Breath but does not overreach', () => {
+  const s = match([one(['dew'], [{ breath: 4, type: 'blaze' }])], [one(['hush'], [{}])]); active(s, 0).breath = 4; assert.deepEqual(decide(s, 0, 'gentle', zero), use(0)); active(s, 0).breath = 2; assert.deepEqual(decide(s, 0, 'gentle', zero), rest);
+  s.sides[0].team.push(one(['dew'], [{}])); assert.deepEqual(decide(s, 0, 'gentle', zero), rest);
+});
+test('who is sent in: best hours, then health, then the first', () => {
+  const sent = (...team) => { const s = match([one(['dew'], [{}]), ...team], [one(['dew', 'hush'], [{}])]); s.need = [true, false]; return decide(s, 0, 'normal', zero).to; }, by = (types, moves, hp = 70) => Object.assign(one(types, moves.map(m => ({ type: types[0], ...m }))), { hp });
+  assert.equal(sent(by(['kiln'], [{}]), by(['kiln'], [{}])), 1, 'the first of two alike'); assert.equal(sent(by(['kiln'], [{}], 30), by(['kiln'], [{}], 40)), 2);
+  assert.equal(sent(by(['kiln'], [{ type: 'bloom' }, { type: 'blaze' }]), by(['kiln'], [{ type: 'gloam' }, { type: 'blaze' }])), 2, 'its best move counts'); assert.equal(sent(by(['kiln'], [{}], 70), by(['bloom'], [{ type: 'kiln' }], 70)), 1, 'and the best against it');
+  assert.equal(sent(by(['kiln'], [{ type: 'gloam', power: 0 }]), by(['kiln'], [{ type: 'bloom' }])), 2, 'a quiet move is no hour');
+});
+test('normal: what each choice is worth', () => {
+  const heal = { do: 'heal', amount: 40 }, s = match([one(['dew'], [{ power: 40, breath: 2, type: 'blaze' }, { power: 40, breath: 6 }, { power: 0, effects: [heal] }, { power: 0, effects: [{ do: 'shield' }] }, { power: 0, effects: [{ do: 'charge' }] }, { power: 0, effects: [{ do: 'status', to: 'foe', status: 'soaked', turns: 2 }] }, { power: 0, effects: [{ do: 'status', to: 'self', status: 'soaked', turns: 2 }] }, { power: 0, effects: [{ do: 'tire', amount: 5 }] }]), one(['kiln'], [{ type: 'kiln' }])], [one(['hush'], [{}])]);
+  const me = active(s, 0), foe = active(s, 1), w = (c, habits = []) => worth(s, 0, c, habits), hit = n => blow(me, foe, me.moves[n]) / foe.max;
+  near(w(rest), 0); me.breath = 3; near(w(rest), 0); me.breath = 2; near(w(rest), 25); me.breath = 5;
+  near(w(use(0)), hit(0) * 100 - 2, 'a plain hit'); near(w(use(1)), hit(1) * 100 - 6 - 30 - 12, 'weak and one short'); near(w(use(1), ['careful']), hit(1) * 100 - 6 - 30 - 25); me.breath = 10; near(w(use(1)), hit(1) * 100 - 36);
+  foe.hp = foe.max / 10; near(w(use(0)), 10 + 50 - 2, 'enough to finish it'); foe.hp = blow(me, foe, me.moves[0]); near(w(use(0)), hit(0) * 100 + 48, 'just enough'); foe.hp = foe.max;
+  near(w(use(2)), -4); me.hp = me.max * 0.9; near(w(use(2)), 10 - 4); me.hp = me.max / 10; near(w(use(2)), 40 - 4); me.hp = me.max;
+  near(w(use(3)), 11); me.shield = true; near(w(use(3)), -4); near(w(use(4)), 11); me.charged = true; near(w(use(4)), -4); me.shield = me.charged = false;
+  near(w(use(5)), 16); near(w(use(5), ['trickster']), 31); near(w(use(6)), -4); near(w(use(6), ['trickster']), -4); near(w(use(7)), -4); foe.status = 'soaked'; near(w(use(5), ['trickster']), -4);
+  me.moves = [me.moves[0]]; me.hp = me.max / 2; near(w(to(1)), ((1.4 - 0.75 + 0.5) - (1 - 1.4 + 0.25)) * 30 - 10, 'a swap'); near(w(to(1), ['restless']), ((1.4 - 0.75 + 0.5) - (1 - 1.4 + 0.25)) * 30 + 5);
+});
+test('normal picks between the best two, if they are close', () => {
+  const quiet = effects => ({ power: 0, breath: 0, effects }), near_ = moves => { const s = match([one(['dew'], moves)], [one(['dew'], [{}])]), asked = [], got = decide(s, 0, 'normal', n => { asked.push(n); return n - 1; }); return [...asked, got.n ?? got.do]; }, shield = { do: 'shield' }, charge = { do: 'charge' };
+  assert.deepEqual(near_([quiet([shield])]), [1, 0], 'fifteen apart is not close'); assert.deepEqual(near_([quiet([]), quiet([shield]), quiet([shield, charge])]), [1, 2], 'the best comes first'); assert.deepEqual(near_([quiet([shield]), quiet([charge]), quiet([shield])]), [2, 1], 'two at most');
+});
+test('hard: how a position stands', () => {
+  const s = match([one(['dew'], [{}]), one(['hush'], [{}])], [one(['kiln', 'dew'], [{}])]), a = active(s, 0), b = active(s, 1), stands = side => standing_(s, side), full = 0.4 + 1 + 0.12;
+  near(stands(0), full + (1 - 1) * 0.12, 'even hours'); near(stands(1), -stands(0)); b.types = ['gloam', 'dew']; near(stands(0), full + (0.75 - 1.4) * 0.12); b.types = ['bloom', 'hush']; near(stands(0), full + (1.4 - 1.4) * 0.12, 'its best hour counts'); b.types = ['dew'];
+  a.breath = 5; near(stands(0), full - 0.06); a.status = 'soaked'; near(stands(0), full - 0.13); a.shield = true; near(stands(0), full - 0.05); a.charged = true; near(stands(0), full - 0.05); a.shield = false; near(stands(0), full - 0.05); Object.assign(a, { breath: 10, status: null, charged: false });
+  b.types = ['bloom']; near(stands(0), full + (1.4 - 0.75) * 0.12); a.hp = 0; near(stands(0), 0, 'nobody meets a sleeper'); a.hp = a.max; b.hp = 0; near(stands(0), 2 * full + 2); near(stands(1), -2 * full - 2);
+});
+test('hard looks as many turns on as it says', () => {
+  const s = match([one(['dew'], [{ breath: 13 }])], [one(['dew'], [{ breath: 13 }])]); active(s, 0).breath = 0; assert.deepEqual([1, 2].map(depth => ahead(s, 0, depth, 40).value.toFixed(3)), ['-0.060', '0.000']); assert.equal(ahead(s, 1, 1, 40).value.toFixed(3), '0.060');
+  assert.deepEqual(ahead(s, 0, 1, 40).mix, [1]); const end = match([one(['dew'], [{ power: 85 }])], [one(['dew'], [{}])]); active(end, 1).hp = 1; const { mix, value } = ahead(end, 0, 2, 400); assert.deepEqual(mix, [1, 0]); assert.ok(value > 2);
+});
+test('hard follows its mix to the letter', () => {
+  const s = match([one(['dew'], [{ power: 0 }, { power: 85 }])], [one(['dew'], [{}])]); active(s, 1).hp = 1; const { mix } = ahead(s, 0, 2, 400); assert.equal(mix[0], 1 / 400); assert.deepEqual(decide(s, 0, 'hard', () => 2.4), use(0)); assert.deepEqual(decide(s, 0, 'hard', () => 2.5), use(1));
+});

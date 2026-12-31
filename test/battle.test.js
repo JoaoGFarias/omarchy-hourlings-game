@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DIAL, LEAVES, active, against, allowed, awake, beginMatch, choices, costOf, growth, makeFighter, multiplier, pace, play, strength } from '../src/battle.js';
+import { DIAL, EFFECTS, LEAVES, STATUSES, active, against, allowed, awake, beginMatch, blow, choices, costOf, growth, makeFighter, multiplier, pace, play, strength } from '../src/battle.js';
 
 const MOVE = { id: 'tap', type: 'dew', power: 40, breath: 2, priority: 0, effects: [] }, rest = { do: 'rest' }, use = n => ({ do: 'move', n }), to = n => ({ do: 'switch', to: n });
 const one = (types = ['dew'], moves = [MOVE], more = {}) => makeFighter({ creature: more.name ?? types[0], types, level: more.level ?? 1, moves: moves.map(m => ({ ...MOVE, ...m })), stats: { hp: 100, might: 60, guard: 60, speed: 60, ...more.stats }, trait: more.trait });
@@ -176,4 +176,68 @@ test('every like can be met, and only by what it says', () => {
 test('a like can ask for more than once, and counts only once in all', () => {
   const likes = [{ when: 'waited', times: 2 }, { when: 'no_attack' }], one_ = wild(likes.slice(0, 1)), r = play(one_, rest, rest); assert.deepEqual(trust(r), [['calm', 10]]); assert.deepEqual(trust(play(r.state, rest, rest)), [['like', 35], ['calm', 10]]);
   assert.deepEqual(trust(play(wild([likes[1], likes[1]]), rest, rest)), [['like', 35], ['calm', 10]]);
+});
+
+// ---- Exactly what is told, in order
+const status = (status, turns = 3) => ({ do: 'status', to: 'foe', status, turns }), HUGE = { stats: { hp: 900 } };
+test('the words of the rules', () => {
+  assert.deepEqual(DIAL, ['dew', 'bloom', 'blaze', 'kiln', 'gloam', 'hush']); assert.deepEqual(LEAVES, { dew: 'soaked', bloom: 'tangled', blaze: 'dazzled', kiln: 'smoulder', gloam: 'muddled', hush: 'drowsy' });
+  assert.deepEqual(STATUSES, Object.values(LEAVES)); assert.deepEqual(EFFECTS, ['status', 'heal', 'drain', 'breath', 'shield', 'charge', 'cleanse', 'tire']);
+});
+test('a match begins with nothing decided', () => {
+  const s = match(one(), one()); assert.deepEqual([s.turn, s.seed, s.need, s.over, s.wild], [0, 7, [false, false], null, null]); assert.deepEqual(active(s, 0).shown, [false]); assert.deepEqual(wild([{ when: 'waited' }]).wild, { likes: [{ when: 'waited' }], gift: 'cake', trust: 0, liked: false, half: false, gifted: false, counts: [0] });
+});
+test('what may be chosen: every move, everyone else awake, and waiting', () => {
+  const s = match([one(['dew'], [MOVE, MOVE]), one(), one()], one()); assert.deepEqual(choices(s, 0), [use(0), use(1), to(1), to(2), rest]); s.sides[0].team[1].hp = 0; assert.deepEqual(choices(s, 0), [use(0), use(1), to(2), rest]);
+  for (const n of [0, 1, 3]) assert.equal(allowed(s, 0, to(n)), false, `${n}`); s.need = [false, true]; assert.equal(allowed(s, 0, rest), false); assert.equal(allowed(s, 0, null), true); s.need = [true, false]; assert.deepEqual([choices(s, 0), choices(s, 1)], [[to(2)], [null]]);
+});
+test('luck: the same dice everywhere, from the seed alone', () => {
+  const hits = [], s = match(one(['dew'], [{}], { stats: { might: 6e7 } }), one(['dew'], [{}], { stats: { hp: 1e9 } })); let now = s; for (let i = 0; i < 4; i++) { const r = play(now, use(0), rest); now = r.state; now.sides[0].team[0].breath = 10; hits.push(hurtBy(r.events, 1)); }
+  assert.deepEqual([...hits, now.seed], [10044360, 10097428, 11063614, 10770174, 3031295963]);      // 0.24 × 40 × 1.1 × a million, 5% either way
+});
+test('a hit, told from start to end', () => {
+  const s = match(one(['hush'], [{ id: 'chime', type: 'hush', effects: [{ do: 'breath', to: 'foe', amount: -4 }, { do: 'shield' }, { do: 'charge' }] }], { name: 'a' }), one(['dew'], [{ id: 'splash', effects: [{ do: 'heal', to: 'self', amount: 5 }] }], { name: 'b', ...HUGE })); active(s, 1).hp = 890;
+  assert.deepEqual(play(s, use(0), use(0)).events, [
+    { type: 'move', side: 1, move: 'splash', again: false }, { type: 'hurt', side: 0, amount: 8, hp: 92, how: 'hit', strength: 'weak', move: 'dew' }, { type: 'heal', side: 1, amount: 10, hp: 900 },
+    { type: 'move', side: 0, move: 'chime', again: false }, { type: 'hurt', side: 1, amount: 15, hp: 885, how: 'hit', strength: 'strong', move: 'hush' }, { type: 'status', side: 1, status: 'drowsy' }, { type: 'breath', side: 1, amount: -4 }, { type: 'shield', side: 0 }, { type: 'charge', side: 0 },
+  ]);
+});
+test('swaps, waits, gifts and the end, told from start to end', () => {
+  const chime = { id: 't', hook: 'enter', effects: [{ do: 'breath', to: 'self', amount: -1 }] }, s = match([one(), one(['hush'], [MOVE], { trait: chime })], one());
+  assert.deepEqual(play(s, to(1), rest).events, [{ type: 'leaves', side: 0, creature: 'dew' }, { type: 'enters', side: 0, creature: 'hush' }, { type: 'trait', side: 0, trait: 't' }, { type: 'breath', side: 0, amount: -1 }, { type: 'rest', side: 1 }]);
+  const w = wild([]), told = play(w, { do: 'gift', gift: 'cake' }, rest).events; assert.deepEqual(told.filter(e => e.type !== 'rest'), [{ type: 'gift', gift: 'cake', liked: true }, { type: 'trust', amount: 30, trust: 30, why: 'gift' }, { type: 'trust', amount: 10, trust: 40, why: 'calm' }]);
+  assert.deepEqual(play(w, { do: 'leave' }, rest).events, [{ type: 'over', winner: null, how: 'left' }]);
+  const ill = match(one(), one()); Object.assign(active(ill, 0), { hp: 50, status: 'smoulder', turns: 1 }); assert.deepEqual(play(ill, rest, rest).events.slice(2), [{ type: 'hurt', side: 0, amount: 6, hp: 44, how: 'smoulder' }, { type: 'clear', side: 0, status: 'smoulder' }]);
+});
+test('once a match is decided the turn does not go on', () => {
+  const s = match(one(['dew'], [{ power: 85 }]), one()); Object.assign(active(s, 0), { status: 'smoulder', turns: 3 }); active(s, 1).hp = 1; const r = play(s, use(0), rest); assert.equal(active(r.state, 0).hp, 100); assert.equal(active(r.state, 0).breath, 8);
+  const w = wild([], undefined, undefined, 100); Object.assign(active(w, 0), { status: 'smoulder', turns: 3 }); assert.deepEqual(play(w, { do: 'invite' }, rest).events, [{ type: 'over', winner: 0, how: 'joined' }]);
+});
+test('someone already dozing takes nothing and gets nothing', () => {
+  const s = match([one(['dew'], [{ type: 'bloom', effects: [{ do: 'shield', to: 'foe' }, { do: 'breath', to: 'foe', amount: 1 }] }], { stats: { speed: 10 } })], [one(['kiln'], [{ breath: 6, power: 0 }]), one()]); active(s, 0).charged = true; Object.assign(active(s, 1), { hp: 1, breath: 4 });
+  const r = play(s, use(0), use(0)); assert.deepEqual(r.events.map(e => e.type), ['move', 'hurt', 'dozes', 'move']); assert.equal(active(r.state, 0).charged, true); assert.equal(active(r.state, 1).shield, false);
+});
+test('dozing ends a trouble with nothing more to say, and no trait speaks', () => {
+  const s = match([one(['dew'], [MOVE], { trait: { id: 't', hook: 'turn', effects: [] } }), one()], one()); Object.assign(active(s, 0), { hp: 3, status: 'smoulder', turns: 1 }); assert.deepEqual(play(s, rest, rest).events.slice(2), [{ type: 'hurt', side: 0, amount: 3, hp: 0, how: 'smoulder' }, { type: 'dozes', side: 0, creature: 'dew' }]);
+  const calm = play(match(one(), one()), rest, rest).state; assert.equal(active(calm, 0).turns, 0);
+});
+test('a strong hit marks either side, unless its trait won’t have it', () => {
+  const trait = immune => ({ id: 't', hook: 'enter', effects: [], immune }), by = immune => play(match(one(['bloom'], [MOVE], { trait: trait(immune) }), one(['dew'], [{}])), rest, use(0)); assert.equal(active(by().state, 0).status, 'soaked'); assert.deepEqual(has(by(['soaked']).events, 'immune'), [{ type: 'immune', side: 0, status: 'soaked' }]); assert.equal(active(by(['drowsy']).state, 0).status, 'soaked');
+});
+test('low means under half: not at it, and not above', () => {
+  const by = amount => has(play(match(one(['dew'], [MOVE], { trait: { id: 't', hook: 'low', effects: [] } }), one(['dew'], [effect({ do: 'tire', to: 'foe', amount })])), rest, use(0)).events, 'trait').length; assert.deepEqual([10, 40, 50, 51].map(by), [0, 0, 0, 1]);
+});
+test('trust: exactly half is not below half, and only your own repeats count', () => {
+  const tire = amount => one(['dew'], [effect({ do: 'tire', to: 'foe', amount }), MOVE]), half = amount => trust(play(wild([], tire(amount), one()), use(0), rest)); assert.deepEqual(half(50), [['calm', 10]]); assert.deepEqual(half(51), [['half', 25], ['calm', 10]]);
+  const fast = () => one(['dew'], [{ breath: 1 }], { stats: { hp: 900, speed: 90 } }), s = play(wild([], one(['dew'], [{ breath: 1 }, { breath: 1 }], HUGE), fast()), use(0), use(0)).state; s.wild.trust = 50;
+  assert.deepEqual(trust(play(s, use(1), use(0))), []); const mine = play(s, use(1), rest).state; assert.deepEqual(trust(play(mine, use(1), use(0))), [['again', -10]]);
+});
+test('likes look at the whole move, and at hits that were taken standing', () => {
+  const both = effect({ do: 'heal', amount: 5 }, status('soaked')), liked = (when, move, foe = rest, me = {}) => trust(play(wild([{ when }], Object.assign(one(['dew'], [move], { stats: { speed: 90 } }), me), one(['dew'], [MOVE, effect(status('soaked'))], HUGE)), use(0), foe)).some(([why]) => why === 'like');
+  for (const when of ['healed', 'status_move']) assert.equal(liked(when, both), true, when); assert.equal(liked('shielded', both), false); assert.equal(liked('healed', effect(status('soaked'))), false); assert.equal(liked('status_move', effect({ do: 'heal', amount: 5 })), false);
+  assert.equal(liked('took_hit', MOVE), false, 'giving one is not taking one'); assert.equal(liked('took_hit', { breath: 6 }, rest, { breath: 4 }), false, 'nor is overreaching'); assert.equal(liked('took_hit', MOVE, use(0)), true); assert.equal(liked('took_hit', MOVE, use(1)), false); assert.equal(liked('took_hit', MOVE, use(0), { hp: 1 }), false, 'nor is dozing');
+});
+test('blow: everything that makes a hit larger or smaller', () => {
+  const me = one(['dew'], [MOVE], { level: 21, stats: { might: 90 } }), foe = one(['gloam', 'kiln'], [MOVE], { stats: { guard: 45 } }), near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ${b}`), plain = 0.24 * 40 * 2 * 2;
+  near(blow(me, foe, MOVE), plain * 0.75 * 1.1); near(blow(me, foe, { ...MOVE, type: 'kiln' }), plain * 1.4); near(blow({ ...me, status: 'dazzled' }, foe, { ...MOVE, type: 'kiln' }), plain * 1.4 * 0.7); near(blow({ ...me, charged: true }, { ...foe, shield: true }, { ...MOVE, type: 'kiln' }), plain * 1.4 * 1.5 * 0.5);
 });

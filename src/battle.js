@@ -28,7 +28,7 @@ export const pace = f => f.speed * (f.status === 'soaked' ? 0.5 : 1);
 
 const canEnter = (s, side, to) => to !== s.sides[side].at && s.sides[side].team[to]?.hp > 0;
 export function allowed(s, side, choice) {
-  if (s.need[0] || s.need[1]) return s.need[side] ? choice?.do === 'switch' && canEnter(s, side, choice.to) : choice === null;
+  if (s.need.includes(true)) return s.need[side] ? choice?.do === 'switch' && canEnter(s, side, choice.to) : choice === null;
   const me = active(s, side);
   switch (choice?.do) {
     case 'move': return !!me.moves[choice.n] && costOf(me, me.moves[choice.n]) <= me.breath + OVERREACH;
@@ -41,7 +41,7 @@ export function allowed(s, side, choice) {
 }
 // Everything a side may choose, without the things only a player meeting a creature can do.
 export function choices(s, side) {
-  if ((s.need[0] || s.need[1]) && !s.need[side]) return [null];
+  if (s.need.includes(true) && !s.need[side]) return [null];
   const me = active(s, side), all = [...me.moves.map((_, n) => ({ do: 'move', n })), ...s.sides[side].team.map((_, to) => ({ do: 'switch', to })), { do: 'rest' }];
   return all.filter(choice => allowed(s, side, choice));
 }
@@ -60,11 +60,11 @@ export function play(state, a, b) {
   if (state.over) throw Error('this match is over');
   for (const i of [0, 1]) if (!allowed(state, i, picks[i])) throw Error(`side ${i} can't choose ${JSON.stringify(picks[i])}`);
   return changed(state, (s, out) => {
-    if (s.need[0] || s.need[1]) { for (const i of [0, 1]) if (s.need[i]) comeIn(s, i, picks[i].to, out); s.need = [false, false]; return; }
+    if (s.need.includes(true)) { for (const i of [0, 1]) if (s.need[i]) comeIn(s, i, picks[i].to, out); s.need = [false, false]; return; }
     s.turn++;
-    const order = inOrder(s, picks), hit = [0, 0];
-    for (const i of order) if (!s.over && active(s, i).hp > 0) act(s, i, picks[i], hit, out);
-    if (s.wild && !s.over) warm(s, picks[0], order[0] === 0, hit[0], out);
+    const order = inOrder(s, picks);
+    for (const i of order) if (!s.over && active(s, i).hp > 0) act(s, i, picks[i], out);
+    if (s.wild && !s.over) warm(s, picks[0], order[0] === 0, out);
     settle(s);
     if (!s.over) turnEnds(s, out);
     if (s.over) out.push({ type: 'over', ...s.over });
@@ -77,11 +77,12 @@ const RANK = { leave: 9, invite: 9, switch: 8, gift: 7, rest: 7 };
 function inOrder(s, picks) {
   const [one, two] = picks.map((choice, i) => [RANK[choice.do] ?? active(s, i).moves[choice.n].priority, pace(active(s, i))]);
   const ahead = one[0] - two[0] || one[1] - two[1] || luck(s) - 0.5;
+  // Stryker disable next-line EqualityOperator: luck is exactly a half once in four thousand million
   return ahead > 0 ? [0, 1] : [1, 0];
 }
-function act(s, i, choice, hit, out) {
+function act(s, i, choice, out) {
   const me = active(s, i);
-  if (choice.do === 'move') { useMove(s, i, choice.n, hit, out); return; }
+  if (choice.do === 'move') { useMove(s, i, choice.n, out); return; }
   me.last = null;
   if (choice.do === 'switch') {
     out.push({ type: 'leaves', side: i, creature: me.creature }); react(s, i, 'leave', out);
@@ -95,22 +96,25 @@ function act(s, i, choice, hit, out) {
 const breathe = (f, n) => { f.breath = Math.min(BREATH, Math.max(0, f.breath + n)); };
 function comeIn(s, i, to, out) { s.sides[i].at = to; out.push({ type: 'enters', side: i, creature: active(s, i).creature }); react(s, i, 'enter', out); }
 
-function useMove(s, i, n, hit, out) {
+// What a hit takes, before luck.
+export const blow = (me, foe, move) => 0.24 * move.power * me.might / foe.guard * growth(me.level) * multiplier(move.type, foe.types)
+  * (me.types.includes(move.type) ? 1.1 : 1) * (me.status === 'dazzled' ? 0.7 : 1) * (me.charged ? 1.5 : 1) * (foe.shield ? 0.5 : 1);
+function useMove(s, i, n, out) {
   const me = active(s, i), foe = active(s, 1 - i), move = me.moves[n], short = Math.max(0, costOf(me, move) - me.breath);
   me.shown[n] = true; me.breath = Math.max(0, me.breath - costOf(me, move));
   out.push({ type: 'move', side: i, move: move.id, again: me.last === n }); me.last = n;
   let dealt = 0;
   if (move.power && foe.hp > 0) {
-    const m = multiplier(move.type, foe.types), scale = (me.types.includes(move.type) ? 1.1 : 1) * (me.status === 'dazzled' ? 0.7 : 1) * (me.charged ? 1.5 : 1) * (foe.shield ? 0.5 : 1);
-    dealt = Math.min(foe.hp, Math.max(1, Math.round(0.24 * move.power * me.might / foe.guard * growth(me.level) * m * scale * (0.95 + luck(s) * 0.1))));
+    const how = strength(multiplier(move.type, foe.types));
+    dealt = Math.min(foe.hp, Math.max(1, Math.round(blow(me, foe, move) * (0.95 + luck(s) * 0.1))));
     if (me.status === 'dazzled') clear(s, i, out);
-    me.charged = foe.shield = false; hit[1 - i] = dealt;
-    hurt(s, 1 - i, dealt, { how: 'hit', strength: strength(m), move: move.type }, out);
-    if (strength(m) === 'strong') afflict(s, 1 - i, LEAVES[move.type], 2, out);
+    me.charged = foe.shield = false;
+    hurt(s, 1 - i, dealt, { how: 'hit', strength: how, move: move.type }, out);
+    if (how === 'strong') afflict(s, 1 - i, LEAVES[move.type], 2, out);
     if (foe.hp > 0) react(s, 1 - i, 'struck', out);
   }
   effects(s, i, move.effects, dealt, out);
-  if (short) hurt(s, i, Math.round(me.max * 0.08 * short), { how: 'overreach' }, out);
+  hurt(s, i, Math.round(me.max * 0.08 * short), { how: 'overreach' }, out);
 }
 function hurt(s, i, amount, why, out) {
   const f = active(s, i), lost = Math.min(f.hp, amount);
@@ -151,7 +155,6 @@ function effects(s, i, list, dealt, out) {
 function heal(f, side, amount, out) { const got = Math.min(f.max - f.hp, Math.round(amount)); if (got) { f.hp += got; out.push({ type: 'heal', side, amount: got, hp: f.hp }); } }
 
 function settle(s) {
-  if (s.over) return;
   const down = [0, 1].map(i => !awake(s, i));
   if (down[0] || down[1]) s.over = { winner: down[0] && down[1] ? null : down[0] ? 1 : 0, how: 'dozed' };
 }
@@ -171,11 +174,11 @@ function turnEnds(s, out) {
 function trusts(s, amount, why, out) { const before = s.wild.trust; s.wild.trust = Math.min(100, Math.max(0, before + amount)); out.push({ type: 'trust', amount: s.wild.trust - before, trust: s.wild.trust, why }); }
 export const LIKES = {
   healed: t => t.move?.effects.some(e => e.do === 'heal'), acted_first: t => t.first && !!t.move, no_attack: t => !t.move?.power, light_move: t => t.move?.breath <= 2,
-  no_heavy: t => !(t.move?.breath >= 6), took_hit: t => t.hit > 0 && t.choice.do !== 'switch' && t.up, switched: t => t.choice.do === 'switch', waited: t => t.choice.do === 'rest',
+  no_heavy: t => !(t.move?.breath >= 6), took_hit: t => t.hit && t.choice.do !== 'switch' && t.up, switched: t => t.choice.do === 'switch', waited: t => t.choice.do === 'rest',
   move_type: (t, like) => t.move?.type === like.type, shielded: t => t.move?.effects.some(e => e.do === 'shield'), status_move: t => t.move?.effects.some(e => e.do === 'status'), any_gift: t => t.choice.do === 'gift',
 };
-function warm(s, choice, first, hit, out) {
-  const me = active(s, 0), it = active(s, 1), w = s.wild, move = choice.do === 'move' ? me.moves[choice.n] : null, turn = { choice, move, first, hit, up: me.hp > 0 };
+function warm(s, choice, first, out) {
+  const me = active(s, 0), it = active(s, 1), w = s.wild, move = me.moves[choice.n], turn = { choice, move, first, hit: out.some(e => e.how === 'hit' && e.side === 0), up: me.hp > 0 };
   if (!it.hp) return;
   if (!w.half && it.hp * 2 < it.max) { w.half = true; trusts(s, 25, 'half', out); }
   w.likes.forEach((like, n) => { if (LIKES[like.when](turn, like)) w.counts[n]++; if (!w.liked && w.counts[n] >= (like.times ?? 1)) { w.liked = true; trusts(s, 35, 'like', out); } });
