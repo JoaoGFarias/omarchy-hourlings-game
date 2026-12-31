@@ -1139,7 +1139,8 @@ const WORDS = {
     training: 'Entraînement',
     trainingSays: 'Places ouvertes : {n} sur 3. Vous pouvez en changer à tout moment.',
     trainAt: 'Dès le niveau {n}',
-    packsSay: 'Les packs ajoutent des créatures, des lieux et des histoires. Ils ne contiennent que des données, jamais de programmes. Le jeu vérifie chacun.',
+    packsSay:
+      'Les packs ajoutent des créatures, des lieux et des histoires. Ils ne contiennent que des données, jamais de programmes. Le jeu vérifie chacun.',
     pack_on: 'activé',
     pack_off: 'désactivé',
     pack_broken: 'inutilisable',
