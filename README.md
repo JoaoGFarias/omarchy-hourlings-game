@@ -29,6 +29,8 @@ This first version has one region, **Dawn Valley**, with one chapter of the stor
 | Esc or P | Close the book, pause, resume, or go back to the list |
 | M | Sound on or off |
 
+Every key and every gamepad button can be changed, in the options (`O`) under Controls: two keys and one button for each action. If something else already had the key, the two swap. Button names follow the gamepad: PlayStation, Xbox, Nintendo, or numbers for any other. `Esc` always pauses.
+
 With a gamepad, the stick or the cross stands for the arrows. A chooses, B closes, X opens the journal, Y the places, the bumpers the team and the packs, Back shows the controls, Start pauses. On the title, pause, end and options screens the stick or the cross goes from button to button, A presses and B goes back.
 
 The game saves by itself.
