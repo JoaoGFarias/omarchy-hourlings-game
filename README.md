@@ -16,6 +16,12 @@ Six regions and the place where they meet, seven chapters, 30 Hourlings, and an 
 
 The [story](docs/STORY.md) and the [walkthrough](docs/WALKTHROUGH.md) give everything away. [TECHNICAL.md](docs/TECHNICAL.md) says how it is built.
 
+## Install
+
+```bash
+omarchy games vibes install https://github.com/JoaoGFarias/omarchy-hourlings-game.git
+```
+
 ## Play
 
 | Key | What it does |

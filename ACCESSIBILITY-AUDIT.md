@@ -4,11 +4,11 @@ This is a job for a person. You do not need to know the game or its code. Work t
 
 ## The game
 
-A creature-collecting story. In Dawn Valley the sun is always about to rise. You walk around, talk to people, pick up gifts and meet creatures called Hourlings. In a match each side picks at the same moment: a move, a swap, or a wait. There are six "hours" (types) on a dial, and each beats the next two. A creature you meet joins you if you win its trust (100) within ten turns. One chapter: you decide whether to wind the valley clock. You can add packs (files with new creatures and places) and swap team codes to play someone's team. Nothing is timed.
+A creature-collecting story. In Dawn Valley the sun is always about to rise. You walk around, talk to people, pick up gifts and meet creatures called Hourlings. In a match each side picks at the same moment: a move, a swap, or a wait. There are six "hours" (types) on a dial, and each beats the next two. A creature you meet joins you if you win its trust (100) within ten turns. Seven chapters in seven places; the steps below use the first one, where you decide whether to wind the valley clock. You can add packs (files with new creatures and places) and swap team codes to play someone's team. Nothing is timed.
 
 ## Install and start
 
-You already have the game in Game Vibes. Start it from the app launcher (Game Vibes) or with `omarchy games vibes launch hourlings`. It saves by itself.
+Install it with `omarchy games vibes install https://github.com/JoaoGFarias/omarchy-hourlings-game.git`. Start it from the app launcher (Game Vibes) or with `omarchy games vibes launch hourlings`. It saves by itself.
 
 - **Title:** Space begins or continues; **Opponents** (Gentle, Normal, Hard); **Packs**; **Codes**; **New game** (press twice).
 - **Options:** press **O** on the title or pause screen. **Language**, **Movement** (As the system says, Less, Full), **Glow** (On, Off; dark themes only), **Sound**, **Music**, **Log**. **Esc** goes back. Changing the language reloads the game.
