@@ -46,7 +46,7 @@ export function fighterOf(content, { id, level, moves, training }) {
 // The same creature as it stands in a level 20 match.
 export function forMatch(content, { id, moves, match, training, nick }) {
   const at = grown(content, id, MATCH_LEVEL), can = learnable(content, at, MATCH_LEVEL), mine = (match ?? moves).filter(m => can.includes(m));
-  return { id: at, level: MATCH_LEVEL, moves: uniq([...mine, ...match && mine.length ? [] : can.slice(-4).reverse()]).slice(0, 4), training: training.slice(0, 3), nick };
+  return { id: at, level: MATCH_LEVEL, moves: uniq([...mine, ...match && mine.length ? [] : can.reverse()]).slice(0, 4), training: training.slice(0, 3), nick };
 }
 export const cleanNick = text => [...text.replace(/[\p{C}<>]/gu, '').trim()].slice(0, 12).join('');
 
@@ -68,8 +68,7 @@ export function encodeTeam(content, packs, team) {
 export function decodeTeam(content, packs, text) {
   const no = (key, gaps = {}) => ({ error: { key, gaps } }), code = text.replace(/\s/g, ''), inner = /^HL1\.([\w-]+)$/.exec(code)?.[1];
   if (/^HL([2-9]|\d\d)\./.test(code)) return no('codeNewer');
-  if (!inner) return no('codeCut');
-  let bytes;
+  let bytes;                                          // nothing between HL1. and the end is caught here too
   try { bytes = [...atob(inner.replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)); } catch { return no('codeCut'); }
   const body = bytes.slice(0, -4), sum = bytes.slice(-4).reduce((all, b) => all * 256 + b, 0);
   if (!body.length || crc32(body) !== sum) return no('codeCut');

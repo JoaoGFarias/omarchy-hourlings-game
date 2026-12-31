@@ -42,7 +42,7 @@ test('a team goes into a code and comes out the same', () => {
 test('a code names the packs it uses, and only those', () => {
   const both = loadPacks([baseText, marsh]), bird = newOwned(both.content, 2, 'moonmarsh:bitternight', 5), code = coded([bird], both.content, both.packs); assert.equal(read(code, both.content, both.packs).team[0].id, 'moonmarsh:bitternight');
   assert.deepEqual(read(code).error, { key: 'codeNeedsPack', gaps: { id: 'moonmarsh', version: '1.0' } }); assert.ok(read(coded(team(), both.content, both.packs)).team, 'a pack you have but don’t use doesn’t matter');
-  const changed = JSON.parse(marsh); changed.creatures[0].stats.hp--; const other = loadPacks([baseText, JSON.stringify(changed)]); assert.deepEqual(read(code, other.content, other.packs).error.key, 'codeOtherPack');
+  const changed = JSON.parse(marsh); changed.creatures[0].stats.hp--; const other = loadPacks([baseText, JSON.stringify(changed)]); assert.deepEqual(read(code, other.content, other.packs).error, { key: 'codeOtherPack', gaps: { id: 'moonmarsh', version: '1.0', mine: both.packs[1].version } });
   const tweak = loadPacks([baseText, JSON.stringify({ format: 1, id: 'tweak', version: '2.1.0', name: { en: 'T' }, authors: ['A'], license: 'CC0-1.0', patches: [{ target: 'base:brockiln', op: 'add', path: 'stats.hp', value: -9 }] })]); assert.equal(read(coded(team(), tweak.content, tweak.packs)).error.gaps.id, 'tweak');
   const off = loadPacks([baseText, marsh], ['moonmarsh']); assert.equal(read(code, off.content, off.packs).error.key, 'codeNeedsPack');
 });
@@ -96,4 +96,9 @@ test('a forged code: which creature is wrong, and how many moves are right', () 
   const at = HEAD + 1, which = change => read(forged(change)).error; assert.deepEqual(which(b => { b[at + 1] = 99; }), { key: 'codeIllegal', gaps: { n: 1 } }); const one = b => at + 4 + 2 * b[at + 3] + 2; assert.deepEqual(which(b => { b[one(b) + 1] = 99; }), { key: 'codeIllegal', gaps: { n: 2 } });
   assert.equal(reading(b => { b.splice(at + 4, 2 * b[at + 3]); b[at + 3] = 0; }), 'codeIllegal', 'no moves at all'); assert.equal(reading(b => { b.splice(at + 4, 6); b[at + 3] = 1; }), undefined, 'one is enough');
   const five = learnable(content, 'base:brockiln', 20).slice(0, 5).map(m => content.moves.get(m).num); assert.equal(reading(b => { b.splice(at + 4, 8, ...five.flatMap(n => [0, n])); b[at + 3] = 5; }), 'codeIllegal', 'five are too many'); assert.equal(reading(b => { b.splice(at + 4, 8, ...five.slice(1).flatMap(n => [0, n])); }), undefined);
+});
+
+test('a forged code: how many packs and creatures, and what they are called', () => {
+  assert.equal(reading(b => { b[3] = 33; }), 'codeBroken'); assert.equal(reading(b => { b[3] = 32; }), 'codeNeedsPack'); assert.equal(reading(b => [...b.slice(0, HEAD), 0]), 'codeBroken', 'nobody at all');
+  assert.deepEqual(read(forged(b => { b.splice(4, 5, 30, ...Array(30).fill(120)); })).error, { key: 'codeNeedsPack', gaps: { id: 'x'.repeat(24), version: '1.0' } });
 });
