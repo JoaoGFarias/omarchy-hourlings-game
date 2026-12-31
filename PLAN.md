@@ -86,12 +86,10 @@ Steps: 1 engine and opponents. 2 packs. 3 team codes. 4 Dawn Valley, playable. *
 ## Where it stands (31 December 2026)
 **The story is complete**, from Dawn Valley to the end Inside the Dial: seven maps, 13 quests, 17 people, 9 rivals, in six languages. A test bot plays it to the end with every kind of choice, with real matches, and needs 50 to 90 of them. Each region's answer comes from its flags (`dawn_wound` or `dawn_still`, and so on); where the side quest is done (`valley_friend`, `terrace_friend`, `noon_friend`, `kiln_friend`, `dusk_friend`, `market_friend`) a shared hour (`…_shared`) may be asked for. `dial_open` takes six people from home, `home` brings them back.
 
-**Not yet checked:** nobody has looked at the regions after Dawn Valley in pictures, in dark and light. No native speaker has read the translations.
+**Not yet checked:** no person has played it from start to end. No native speaker has read the translations.
 
 **Next:**
-1. Look at all seven maps and the 14 newer creatures. Mutation run (`scripts/mutation-current.mjs` says what is due).
-2. Release: screenshot, accessibility ticket, public repository.
-3. The workshop screen for pack authors (step 5). Until then `npm run check-pack` does that work.
+1. The workshop screen for pack authors (step 5). Until then `npm run check-pack` does that work.
 
 **Facts the story keeps to:** the day stopped twelve years ago, because Hale pulled a pin to give Ines Orrel a morning she would not have to miss. She was ten minutes late. Nine people from Noon Town were on the cliff road that night and ended up in the Night Market.
 

@@ -14,6 +14,8 @@ Six regions and the place where they meet, seven chapters, 30 Hourlings, and an 
 - **Packs** add creatures, places and quests from a file. [PACKS.md](PACKS.md) says how to make one.
 - **Team codes**: swap a line of text with someone and play their team, run by the computer, or play two at one computer.
 
+The [story](docs/STORY.md) and the [walkthrough](docs/WALKTHROUGH.md) give everything away. [TECHNICAL.md](docs/TECHNICAL.md) says how it is built.
+
 ## Play
 
 | Key | What it does |
