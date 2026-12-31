@@ -106,4 +106,4 @@ async () => {
   T.show('title');
   localStorage.clear();
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), out, errs });
-};
+}

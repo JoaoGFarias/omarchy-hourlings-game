@@ -67,4 +67,4 @@ async () => {
     live: live.slice(-4),
     errs,
   });
-};
+}

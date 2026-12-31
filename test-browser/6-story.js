@@ -69,4 +69,4 @@ async () => {
   localStorage.clear();
   if (!still) localStorage.setItem('still', 'yes');
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), still, out, state: T.state, errs });
-};
+}

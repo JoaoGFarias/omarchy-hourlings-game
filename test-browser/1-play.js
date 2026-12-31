@@ -89,4 +89,4 @@ async () => {
   dispatchEvent(new Event('pagehide'));
   localStorage.setItem('was', JSON.stringify({ team: T.g.team.length, x: T.g.x, level: T.g.team[0].level }));
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), out, turns, errs });
-};
+}
