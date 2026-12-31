@@ -45,7 +45,7 @@ A field the game doesn't know is only a note, not a problem.
 | `gifts` | `id`, `name`, `about` |
 | `people` | `id`, `name`, `look`, `lines` (the first whose `if` flag is set, or that has none, is said) |
 | `rivals` | `id`, `person`, `team`, `mind` (`gentle`, `normal`, `hard`), `habits` |
-| `areas` | `id`, `name`, `sky`, `map`, `legend`, `level`; may have `link`, `ground`, `mist`, `signs`, `changes` |
+| `areas` | `id`, `name`, `sky`, `map`, `legend`, `level`; may have `link`, `ground`, `mist`, `style`, `light`, `signs`, `clock`, `only`, `changes` |
 | `quests` | `id`, `name`, `start`, `steps` |
 | `phases` | `id`, `name`, `areas`, `quests`, `after` |
 
@@ -56,7 +56,7 @@ A field the game doesn't know is only a note, not a problem.
 ### Creatures
 - Each stat is 30 to 110, and their sum has a limit, so no pack can add a creature that outgrows the rest.
 - At least one move must come at level 1.
-- `likes` says what fills the trust bar: `healed`, `acted_first`, `no_attack`, `light_move`, `no_heavy`, `took_hit`, `switched`, `waited`, `move_type` (with `type`), `shielded`, `status_move`, `any_gift`. `times` asks for it more than once.
+- `likes` says what fills the trust bar: `healed`, `acted_first`, `no_attack`, `light_move`, `no_heavy`, `took_hit`, `switched`, `waited`, `move_type` (with `type`), `shielded`, `status_move`, `any_gift`, `stayed` (no change of creature), `new_move` (not the move before). `times` asks for it more than once.
 - `look` is a recipe, not a picture: a `plan`, a `palette` of 3 to 5 colours, `parts`, a `pattern`, and an `idle`.
 
 | Field | Choices |
@@ -91,6 +91,15 @@ A move may do as much as its Breath pays for: 20, 40, 50, 60, 72 or 85 points fo
 
 ### Areas
 `map` is a list of rows, all equally long, at most 64 by 64. `legend` says what each sign is: a kind of ground, or the id of a creature, person or gift.
+
+- `style` gives the area its buildings, trees and hills: `village`, `terrace`, `town`, `brick`, `city`, `market` or `dial`.
+- `light` may have `sun` and `air` (colours), `strong` and `soft` (their strength, 0 to 2), `high` (0 to 1) and `side` (-1 west to 1 east) for where the sun stands, `glow` (0 to 1) for how lamps shine, and `night: true` for stars and a moon.
+- `clock` is what the area's clock says. In `changes`, `going: true` starts its hands.
+- `only` shows a person, creature or gift while a flag holds: `{ "I": "!mypack:gone" }`.
+- `link.after` keeps the road there shut until a quest is finished.
+- Every `if` takes one flag or a list of up to four that must all hold. `!` in front means: not set.
+
+A creature that never grows has 82 % of its stats until level 12, like the young ones around it.
 
 - To walk on: `grass`, `path`, `flowers`, `reeds`, `bridge`, `sand`, `camp`.
 - In the way: `water`, `trees`, `rock`, `fence`, `house`, `mill`, `barley`, `sign`, `clock`, `lamp`, `hill`.

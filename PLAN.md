@@ -82,3 +82,15 @@ Single forms, 14 creatures, which come with their regions:
 | `src/base-pack.json` | The base game, as a pack |
 
 Steps: 1 engine and opponents. 2 packs. 3 team codes. 4 Dawn Valley, playable. **Stop and play it.** 5 A workshop screen for pack authors. 6 The other five regions with their 14 creatures. 7 Inside the Dial. 8 Release and accessibility ticket.
+
+## Where it stands (31 December 2026)
+**Done:** steps 1 to 4, and phase 2: Morning Terraces and Noon Town with their quests (`falling`, `vote`), side quests (`soup`, `borrowed`, `nine_names`) and choices. All 14 single creatures are in the pack and balanced; those of later regions have no home yet. The pack format has light, style, clock, people who come and go, and roads that open after a quest. `src/stage.js` already draws the shapes of all seven styles, `brick`, `city`, `market` and `dial` too, but nobody has looked at those four. Old saves go on.
+
+**Next, in this order:**
+1. Phase 3, Kiln Quarter (east of Noon Town, `after` `base:vote`) and Dusk City; then the Night Market and Inside the Dial. Wild levels about 12-15, 15-18, 18-21, 21-25.
+2. The ending. Each region answers from its flags: `dawn_wound`/`dawn_still`, `terrace_wound`/`terrace_still`, `noon_back`/`noon_dusk`. Where the side quest is done (`valley_friend`, `terrace_friend`, `noon_friend`) you may ask for a shared hour. `corin_stays`/`corin_comes` decides whether Corin walks with you. The Night Market is undecided and hears you.
+3. The workshop screen, then the mutation run (`battle.js`, `packs.js`, `tale.js`, `team.js` have changed since the last one), README, accessibility ticket, a new screenshot.
+
+**Facts the story keeps to:** the day stopped twelve years ago. That night nine people from Noon Town went missing on the cliff road; they have lived in the Night Market since and could go home if the sun rose. Marisol carries a letter without a sender, from Hale to Bastian in Dusk City. Hale stopped the day to give Bastian's wife Ines one more evening.
+
+**Tests that help:** `testlib/journey.js` is a plain player who follows any quest to its end. New regions are played by it without further work.

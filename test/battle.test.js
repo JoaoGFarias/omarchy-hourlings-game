@@ -162,12 +162,16 @@ test('a creature that dozes gives no more trust, and one that waits ten turns go
   let t = wild([]); for (let i = 0; i < 10; i++) { assert.equal(t.over, null); t = play(t, rest, rest).state; } assert.deepEqual(t.over, { winner: null, how: 'gone' });
   const last = wild([]); last.turn = 9; last.sides[0].team[1].hp = 0; Object.assign(active(last, 0), { hp: 1, status: 'smoulder', turns: 2 }); assert.equal(play(last, rest, rest).state.over.how, 'dozed');
 });
+test('a different move each time: the same one again doesn’t count', () => {
+  const me = one(['dew'], [effect({ do: 'heal', amount: 5 }), { breath: 2 }], { stats: { speed: 90 } }), start = wild([{ when: 'new_move', times: 2 }], me), after = (...moves) => moves.reduce((s, n) => play(s, use(n), rest).state, start).wild.liked;
+  assert.equal(after(0, 0), false); assert.equal(after(0, 1), true);
+});
 test('every like can be met, and only by what it says', () => {
   const quiet = effect(), moves = { healed: effect({ do: 'heal', amount: 5 }), shielded: effect({ do: 'shield' }), status_move: effect({ do: 'status', to: 'foe', status: 'soaked', turns: 2 }), heavy: { breath: 6 }, light: { breath: 2 }, kiln: { type: 'kiln', breath: 4 }, quiet };
   const names = Object.keys(moves), me = one(['dew'], Object.values(moves), { stats: { speed: 90 } }), play_ = (like, choice, foe = rest) => trust(play(wild([like], me), choice, foe)).some(([why]) => why === 'like'), m = name => use(names.indexOf(name));
   for (const [like, yes, no] of [
     ['healed', [m('healed')], [m('light'), rest]], ['no_attack', [rest, m('quiet'), to(1)], [m('light')]], ['light_move', [m('light')], [m('heavy'), rest]], ['no_heavy', [rest, m('light')], [m('heavy')]],
-    ['switched', [to(1)], [rest]], ['waited', [rest], [m('light')]], ['shielded', [m('shielded')], [m('light'), rest]], ['status_move', [m('status_move')], [m('healed'), rest]], ['any_gift', [{ do: 'gift', gift: 'x' }], [rest]],
+    ['switched', [to(1)], [rest]], ['waited', [rest], [m('light')]], ['shielded', [m('shielded')], [m('light'), rest]], ['status_move', [m('status_move')], [m('healed'), rest]], ['any_gift', [{ do: 'gift', gift: 'x' }], [rest]], ['stayed', [rest, m('light')], [to(1)]], ['new_move', [m('light')], [rest]],
   ]) { for (const choice of yes) assert.ok(play_({ when: like }, choice), `${like} ${JSON.stringify(choice)}`); for (const choice of no) assert.ok(!play_({ when: like }, choice), `${like} not ${JSON.stringify(choice)}`); }
   assert.ok(play_({ when: 'move_type', type: 'kiln' }, m('kiln'))); assert.ok(!play_({ when: 'move_type', type: 'kiln' }, m('light'))); assert.ok(!play_({ when: 'move_type', type: 'kiln' }, rest));
   assert.ok(play_({ when: 'took_hit' }, rest, use(0))); assert.ok(!play_({ when: 'took_hit' }, rest)); assert.ok(!play_({ when: 'took_hit' }, to(1), use(0)));
