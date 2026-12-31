@@ -2,10 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MATCH_LEVEL, cleanNick, decodeTeam, encodeTeam, fighterOf, forMatch, gain, grown, latest, learnable, needed, newOwned, wildXp } from '../src/team.js';
 import { crc32, loadPacks } from '../src/packs.js';
-import { base, baseText } from '../testlib/base.js';
-import fs from 'node:fs';
+import { base, baseText, marshText } from '../testlib/base.js';
 
-const { content, packs } = base(), marsh = fs.readFileSync(new URL('../examples/moonmarsh.json', import.meta.url), 'utf8');
+const { content, packs } = base(), marsh = marshText;
 const own = (name, level = 5) => newOwned(content, 1, `base:${name}`, level), team = () => ['kilnip', 'brindew', 'hushwick'].map(n => own(n));
 
 test('moves come with levels, and a grown form keeps what its younger form could learn', () => {

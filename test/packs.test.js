@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { BUDGET, CHECKS, KINDS, LIMITS, crc32, find, inRange, loadPacks, nearest, readPack, weight } from '../src/packs.js';
-import { base, baseText } from '../testlib/base.js';
+import { base, baseText, marshText } from '../testlib/base.js';
 
 const en = text => ({ en: text }), BASE = JSON.parse(baseText);
 const MOVE = { id: 'moss:drip', num: 1, name: en('Drip'), type: 'base:dew', power: 40, breath: 2, effects: [] };
@@ -17,7 +16,7 @@ test('the base game is a pack, and goes through the same door without a word', (
   const { packs, content, order, clashes } = base(); assert.deepEqual([packs[0].state, packs[0].errors, packs[0].warnings, packs[0].affects], ['on', [], [], 'battle']); assert.deepEqual(order, ['base']); assert.deepEqual(clashes, []);
   assert.equal(content.creatures.size, 16); assert.equal(content.moves.size, BASE.moves.length); assert.equal(find(content, 'gifts', 'base:honey_crumb').name.en, 'Honey crumb');
 });
-test('the example pack in the repository works', () => { const r = base(fs.readFileSync(new URL('../examples/moonmarsh.json', import.meta.url), 'utf8')); assert.deepEqual(r.packs[1].errors, []); assert.deepEqual(r.packs[1].warnings, []); assert.equal(r.packs[1].state, 'on'); });
+test('the example pack in the repository works', () => { const r = base(marshText); assert.deepEqual(r.packs[1].errors, []); assert.deepEqual(r.packs[1].warnings, []); assert.equal(r.packs[1].state, 'on'); });
 test('a good pack adds its things', () => { const r = base(pack({ areas: [AREA] })); assert.deepEqual(r.packs[1].errors, []); assert.equal(r.packs[1].state, 'on'); assert.ok(r.content.creatures.has('moss:mossling')); assert.deepEqual(r.order, ['base', 'moss']); });
 
 test('the checksum is the usual CRC-32', () => assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926));

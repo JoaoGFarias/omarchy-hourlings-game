@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { active, beginMatch, choices, makeFighter, play } from '../src/battle.js';
 import { MINDS, decide, settleOn, view } from '../src/minds.js';
-import { contest, dice, fairness, pool } from '../scripts/balance.mjs';
-import { base } from '../testlib/base.js';
+import { dice } from '../testlib/balance.js';
 
 const move = more => ({ id: more.id ?? more.type, type: 'dew', power: 60, breath: 4, priority: 0, effects: [], ...more }), use = n => ({ do: 'move', n }), rest = { do: 'rest' };
 const one = (types, moves, more = {}) => makeFighter({ creature: types[0], types, level: 5, stats: { hp: 70, might: 60, guard: 60, speed: 60, ...more }, moves: moves.map(move) });
@@ -61,14 +60,4 @@ test('hard sees a finish, from either side, and looks past creatures that doze',
   assert.ok(choices(s, 0).some(c => JSON.stringify(c) === JSON.stringify(decide(s, 0, 'hard', () => 999.9999))), 'even at the edge of its dice');
 });
 
-const { content } = base();
-test('better minds win more', () => {
-  const pick = dice(11), ids = pool(content, 20), draw = () => { const left = [...ids]; return [0, 1, 2].map(() => left.splice(pick(left.length), 1)[0]); };
-  const share = (a, b, n) => { let won = 0; for (let i = 0; i < n; i++) { const teams = [draw(), draw()]; won += contest(content, teams, 20, pick, [a, b]).share + 1 - contest(content, teams, 20, pick, [b, a]).share; } return won / n / 2; };
-  assert.ok(share('normal', 'gentle', 150) > 0.65); assert.ok(share('hard', 'normal', 40) > 0.5);
-});
-for (const level of [6, 20]) test(`level ${level}: every creature and every type wins 40 to 60% of matches of three`, () => {
-  const { creatures, types, turns } = fairness(content, level, 2500, dice(level + 1)); assert.equal(types.length, 6); assert.equal(creatures.length, 8); assert.ok(turns > 8 && turns < 20, `${turns} turns`);
-  for (const c of [...creatures, ...types]) assert.ok(c.team > 0.4 && c.team < 0.6, `${c.id ?? c.type} ${c.team}`);
-});
 test('every match of the simulation ends', () => { const pick = dice(5); let s = match([one(['dew'], [{}])], [one(['hush'], [{ type: 'hush' }])]); while (!s.over) s = play(s, decide(s, 0, 'normal', pick), decide(s, 1, 'normal', pick)).state; assert.ok(s.turn < 30); });

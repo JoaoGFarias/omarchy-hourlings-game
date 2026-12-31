@@ -1,14 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { FIRST, HOME, REST_TIME, advance, answer, arrive, campOf, challenge, goals, heading, inReach, isDone, meet, mend, mood, nearby, newGame, place, route, settleMatch, sleepers, take, talk, things, tile, toggleMove, walk, ways } from '../src/tale.js';
 import { play } from '../src/battle.js';
 import { loadPacks } from '../src/packs.js';
 import { decide, view } from '../src/minds.js';
-import { dice } from '../scripts/balance.mjs';
-import { base, baseText } from '../testlib/base.js';
+import { dice } from '../testlib/balance.js';
+import { base, baseText, marshText } from '../testlib/base.js';
 
-const marsh = fs.readFileSync(new URL('../examples/moonmarsh.json', import.meta.url), 'utf8'), { content } = base(), both = base(marsh).content, valley = content.areas.get(HOME), zero = () => 0, en = text => ({ en: text });
+const marsh = marshText, { content } = base(), both = base(marsh).content, valley = content.areas.get(HOME), zero = () => 0, en = text => ({ en: text });
 const at = (g, kind, id, c = content) => things(c, g).find(t => t.kind === kind && (!id || t.id === `base:${id}`)), kinds = show => show.map(s => s.do), ended = (over, trust = 0) => ({ over, wild: { trust } });
 // A little content of its own, for what the base game doesn't use.
 const own = (steps, more = {}) => base({ format: 1, id: 'my', version: '1.0.0', name: en('My'), authors: ['A'], license: 'CC0-1.0', quests: [{ id: 'my:q', name: en('Q'), start: { when: 'flag', flag: 'my:go' }, steps }], ...more }).content;
