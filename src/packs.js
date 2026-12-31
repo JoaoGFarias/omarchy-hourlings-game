@@ -125,12 +125,12 @@ function mapWorks({ map, legend }, path, c) {
   map.forEach((row, y) => { if (row.length !== wide) bad(c, `${path}.map[${y}]`, 'mapSize', { n: LIMITS.side }); [...row].forEach((char, x) => { if (!Object.hasOwn(legend, char)) bad(c, `${path}.map[${y}]`, 'mapSign', { value: char, column: x + 1 }); else if (legend[char] === 'camp') camp ??= [x, y]; }); });
   if (!camp) return bad(c, `${path}.map`, 'noCamp');
   if (c.errors.length > before) return;
-  const seen = new Set([camp.join()]), walk = [camp];
+  const seen = new Set(), walk = [camp];
   for (const [x, y] of walk) for (const [i, j] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (map[j]?.[i] && !seen.has(`${i},${j}`)) { seen.add(`${i},${j}`); if (isOpen(legend[map[j][i]])) walk.push([i, j]); }
   map.forEach((row, y) => [...row].forEach((char, x) => { if (legend[char].includes(':') && !seen.has(`${x},${y}`)) bad(c, `${path}.map[${y}]`, 'cutOff', { value: legend[char], column: x + 1 }); }));
 }
 const MANIFEST = shape({ format: number(1, 99), id: matches(/^[a-z][a-z0-9_]{1,23}$/, 'badId'), version: semver, name: texts, authors: list(line_, 1, 12), license: line_ },
-  { about: texts, requires: isRanges, optional: isRanges, aliases: isObjectOf, patches: list(shape({ target: line_, op: oneOf(['set', 'add', 'multiply', 'append', 'remove']), path: line_ }, { value: () => true }), 0, 200), ...Object.fromEntries(KINDS.map(kind => [kind, list(isObjectOf, 0, kind === 'creatures' ? LIMITS.creatures : LIMITS.items)])) });
+  { about: texts, requires: isRanges, optional: isRanges, aliases: isObjectOf, patches: list(shape({ target: line_, op: oneOf(['set', 'add', 'multiply', 'append', 'remove']), path: line_ }, { value: () => {} }), 0, 200), ...Object.fromEntries(KINDS.map(kind => [kind, list(isObjectOf, 0, kind === 'creatures' ? LIMITS.creatures : LIMITS.items)])) });
 function isObjectOf(v, path, c) { return isObject(v) || bad(c, path, 'needObject'); }
 function isRanges(v, path, c) { if (isObjectOf(v, path, c)) for (const [name, range] of Object.entries(v)) if (typeof range !== 'string' || !range.split(' ').every(part => RANGE.test(part))) bad(c, `${path}.${name}`, 'needRange', { value: shown_(range) }); }
 
@@ -161,6 +161,7 @@ function battleHash(pack) { return crc32(new TextEncoder().encode(JSON.stringify
 // player's order. off: ids the player switched off.
 export const emptyContent = () => ({ ...Object.fromEntries(KINDS.map(kind => [kind, new Map()])), aliases: new Map(), changes: new Map(), touched: new Map() });
 const fork = content => Object.fromEntries(Object.entries(content).map(([kind, map]) => [kind, new Map(map)]));
+// Stryker disable next-line ArrayDeclaration: switching off a pack nobody has changes nothing
 export function loadPacks(sources, off = []) {
   const packs = sources.map(text => { const { pack, errors, warnings, hash } = readPack(text), id = typeof pack?.id === 'string' ? pack.id : ''; return { id, pack, hash, version: pack?.version ?? '', name: isObject(pack?.name) ? pack.name : {}, errors, warnings, state: errors.length ? 'broken' : off.includes(id) ? 'off' : 'waiting', affects: affectsOf(pack ?? {}) }; });
   let content = emptyContent();

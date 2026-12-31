@@ -167,6 +167,8 @@ test('versions, ranges and names from start to end', () => {
   const key = more => said({ ...pack({}), ...more }).map(e => [e.path, e.key]); for (const version of ['x1.0.0', '1.0.0x', '1.0']) assert.deepEqual(key({ version }), [['version', 'needVersion']], version); for (const version of ['10.0.0', '1.0.10', '1.10.0']) assert.deepEqual(key({ version }), []);
   for (const range of ['x>=1.0.0', '>=1.0.0x', '>=1.0']) assert.deepEqual(said(pack({ requires: { base: range } })), [{ path: 'requires.base', key: 'needRange', gaps: { value: range }, hint: null }], range); for (const range of ['<10.0.0', '<9.10.0', '<9.0.10', '>=1.0.0 <2.0.0']) assert.deepEqual(key({ requires: { base: range } }), [], range);
   assert.deepEqual([['1.0.0', '<=0.9.9'], ['1.0.0', '<1.0.0'], ['1.0.1', '<=1.0.0'], ['12.0.0', '>11.0.0'], ['1.0.12', '=1.0.12']].map(([v, range]) => inRange(v, range)), [false, false, false, true, true]);
+  assert.deepEqual(said(pack({ requires: { base: '>=1.0.0 latest' } })).map(e => e.key), ['needRange']); assert.deepEqual(said(pack({ aliases: 3 })), [{ path: 'aliases', key: 'needObject', gaps: {}, hint: null }]);
+  const many = (kind, n) => said(pack({ [kind]: Array(n).fill({}) })).filter(e => e.key === 'needList').map(e => [e.path, e.gaps]); assert.deepEqual([many('creatures', 200), many('moves', 400), many('creatures', 201), many('moves', 401)], [[], [], [['creatures', { lo: 0, hi: 200 }]], [['moves', { lo: 0, hi: 400 }]]]);
   for (const id of ['x'.repeat(25), 'x', '1moss', 'moss ']) assert.ok(said({ ...pack({}), id }).some(e => e.path === 'id' && e.key === 'badId'), id);
 });
 test('the nearest word is near, for short words and long', () => {
