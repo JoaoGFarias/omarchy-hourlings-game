@@ -3187,7 +3187,7 @@ function mend(content, was) {
   for (const [id, one] of table(was.journal)) if (one && [one.met, one.trust, one.joined].every(n => whole(n, 0, 1e6))) g.journal[id] = { met: one.met, trust: Math.min(50, one.trust), joined: one.joined };
   for (const [id, q] of table(was.quests)) { const steps = content.quests.get(id)?.steps, most = steps?.length ?? 1e3; if (q && whole(q.at, 0, most)) g.quests[id] = { at: q.at, goal: whole(q.goal, 0, most) && (!steps || steps[q.goal]?.goal) ? q.goal : null, seen: whole(q.seen, 0, most) ? q.seen : null }; }
   for (const list of ['flags', 'taken', 'won']) g[list] = names(was[list]);
-  g.time = Number.isFinite(was.time) && was.time > 0 ? was.time : 0;
+  g.time = Number.isFinite(was.time) ? Math.max(0, was.time) : 0;
   for (const [key, until] of table(was.resting)) if (Number.isFinite(until) && until < g.time + REST_TIME) g.resting[key] = until;
   const area = content.areas.get(was.area);
   if (area) { g.area = area.id; Object.assign(g, Number.isFinite(was.x) && Number.isFinite(was.y) && free(area, was.x, was.y) ? { x: was.x, y: was.y } : campOf(area)); }
