@@ -131,7 +131,7 @@ export function challenge(content, g, id, pick) {
 // What a match leaves behind. Everyone rests afterwards, so only experience, trust and new friends count.
 // Answers { won, joined, news: [{ uid, id, levels, learned, grew }], show }.
 export function settleMatch(content, g, state, foes, { thing = null, rival = null } = {}) {
-  const { winner, how } = state.over, won = winner === 0, out = { won, joined: null, news: [], show: [] };
+  const { winner, how } = state.over, won = winner === 0, out = { won, joined: null, news: [] };
   if (won) for (const [owned, part] of [...g.team.map(one => [one, 1]), ...g.store.map(one => [one, 0.75])]) {
     const xp = foes.reduce((sum, foe) => sum + wildXp(foe.level, owned.level) * (rival ? 2.5 : 1), 0), news = gain(content, owned, Math.round(xp * part));
     if (news.levels) out.news.push({ uid: owned.uid, id: owned.id, level: owned.level, ...news });
@@ -170,17 +170,17 @@ const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, names = 
 export function mend(content, was) {
   if (was?.v !== 1) return null;
   const g = newGame(content), used = new Set(), all = [];
-  for (const [shelf, list] of [['team', was.team], ['store', was.store], ['asleep', was.asleep]]) if (Array.isArray(list)) for (const one of list) {
+  for (const [first, list] of [[true, was.team], [false, was.store], [false, was.asleep]]) if (Array.isArray(list)) for (const one of list) {
     if (typeof one?.id !== 'string' || !whole(one.uid, 1, 1e9) || !whole(one.level, 1, 30) || used.has(one.uid)) continue;
-    used.add(one.uid); all.push([shelf, { uid: one.uid, id: one.id, level: one.level, xp: whole(one.xp, 0, 40 * one.level) ? one.xp : 0, moves: names(one.moves).slice(0, 4), match: Array.isArray(one.match) ? names(one.match).slice(0, 4) : null, training: names(one.training).filter(t => ['hp', 'might', 'guard', 'speed'].includes(t)).slice(0, 3), nick: typeof one.nick === 'string' ? cleanNick(one.nick) : '' }]);
+    used.add(one.uid); all.push([first, { uid: one.uid, id: one.id, level: one.level, xp: whole(one.xp, 0, 40 * one.level) ? one.xp : 0, moves: names(one.moves).slice(0, 4), match: Array.isArray(one.match) ? names(one.match).slice(0, 4) : null, training: names(one.training).filter(t => ['hp', 'might', 'guard', 'speed'].includes(t)).slice(0, 3), nick: typeof one.nick === 'string' ? cleanNick(one.nick) : '' }]);
   }
   if (!all.length) return null;
   g.team = [];
-  for (const [shelf, one] of all) {
+  for (const [first, one] of all) {
     const kind = find(content, 'creatures', one.id);
     if (!kind) { g.asleep.push(one); continue; }
     one.id = kind.id; const can = learnable(content, one.id, one.level); one.moves = one.moves.filter(m => can.includes(m)); if (!one.moves.length) one.moves = latest(content, one.id, one.level);
-    (shelf === 'team' && g.team.length < TEAM ? g.team : g.store).push(one);
+    (first && g.team.length < TEAM ? g.team : g.store).push(one);
   }
   g.uid = Math.max(...used);
   if (!g.team.length) g.team.push(g.store.shift() ?? newOwned(content, ++g.uid, FIRST, 5));
