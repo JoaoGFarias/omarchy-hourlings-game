@@ -608,12 +608,8 @@ function leaveBy(side) {
   else showAll([{ do: 'ask', text: say('whichWay'), options: to.map(id => nameOf('areas', id)), act: n => go_(to[n]) }]);
 }
 
-function update(dt) {
-  game.time += dt;
-  waitExit -= dt;
-  const right = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0);
-  const down = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0);
-  const act = wasPressed('action');
+// Reads out what a look at the screen would tell.
+function tellAll() {
   if (wasPressed('info'))
     urge(
       layer === 'match'
@@ -624,18 +620,51 @@ function update(dt) {
             ? sentences(readOut($(layer)), LANG)
             : standing(),
     );
+}
+
+// Keys while something lies over the land: a match, the book, a talk.
+function playLayer(dt, act, right, down) {
+  if (!$('mirror').inert) for (const id of ['hud', 'panel', 'mirror']) $(id).inert = true;
+  const on = document.activeElement;
+  const held_ = $(layer).contains(on);
+  moving_ = false;
+  if (layer === 'match') matchTicks(dt, act);
+  if (layer && !$(layer).contains(document.activeElement)) aimLayer();
+  if (right || down) steer(right, right ? 0 : down);
+  if (act && held_ && on.isConnected) on.click();
+  if (layer === 'match')
+    for (let n = 0; n < 4; n++) if (wasPressed(`n${n + 1}`)) $('match').querySelector(`[data-move="${n}"]:not(:disabled)`)?.click();
+  if (layer === 'book' && ['back', 'journal', 'team', 'packs', 'codes', 'places'].some(wasPressed)) leaveBook();
+}
+
+// A click on the land: to whatever stands there, or just there.
+function clickLand() {
+  if (wasClicked(0)) {
+    const p = pickPlane(0);
+    if (p) {
+      const x = Math.round(p.x);
+      const y = Math.round(p.z);
+      const hit = things(world.content, game)
+        .map(t => [Math.hypot(t.x - p.x, t.y - p.z), t])
+        .sort((a, b) => a[0] - b[0])[0];
+      if (hit && hit[0] < 1) goTo(hit[1]);
+      else {
+        way = route(world.content.areas.get(game.area), game, { x, y });
+        goal_ = null;
+      }
+    }
+  }
+}
+
+function update(dt) {
+  game.time += dt;
+  waitExit -= dt;
+  const right = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0);
+  const down = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0);
+  const act = wasPressed('action');
+  tellAll();
   if (layer) {
-    if (!$('mirror').inert) for (const id of ['hud', 'panel', 'mirror']) $(id).inert = true;
-    const on = document.activeElement;
-    const held_ = $(layer).contains(on);
-    moving_ = false;
-    if (layer === 'match') matchTicks(dt, act);
-    if (layer && !$(layer).contains(document.activeElement)) aimLayer();
-    if (right || down) steer(right, right ? 0 : down);
-    if (act && held_ && on.isConnected) on.click();
-    if (layer === 'match')
-      for (let n = 0; n < 4; n++) if (wasPressed(`n${n + 1}`)) $('match').querySelector(`[data-move="${n}"]:not(:disabled)`)?.click();
-    if (layer === 'book' && ['back', 'journal', 'team', 'packs', 'codes', 'places'].some(wasPressed)) leaveBook();
+    playLayer(dt, act, right, down);
     return;
   }
   for (const tab of ['journal', 'team', 'packs', 'codes', 'places'])
@@ -694,21 +723,7 @@ function update(dt) {
     interact(near);
     return;
   }
-  if (wasClicked(0)) {
-    const p = pickPlane(0);
-    if (p) {
-      const x = Math.round(p.x);
-      const y = Math.round(p.z);
-      const hit = things(world.content, game)
-        .map(t => [Math.hypot(t.x - p.x, t.y - p.z), t])
-        .sort((a, b) => a[0] - b[0])[0];
-      if (hit && hit[0] < 1) goTo(hit[1]);
-      else {
-        way = route(world.content.areas.get(game.area), game, { x, y });
-        goal_ = null;
-      }
-    }
-  }
+  clickLand();
 }
 
 // ---- Choosing three, for matches with other people
