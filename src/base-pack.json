@@ -234,7 +234,7 @@
       "gift": "base:dew_jelly",
       "moves": [[1,"base:drip_tap"],[1,"base:morning_sip"],[3,"base:early_bird"],[5,"base:splash_step"],[8,"base:cold_rinse"],[11,"base:pillow_press"],[15,"base:downpour"],[18,"base:lullaby"]],
       "likes": [{"when":"move_type","type":"base:dew"}],
-      "look": {"plan":"bird","palette":["#5fa8b8","#c98a5a","#e6f5f2","#f2b84b"],"body":{"w":0.95,"h":1},"parts":[{"kind":"snout","shape":"bill","size":1.35,"colour":3},{"kind":"eyes","shape":"bright","size":1.05},{"kind":"wings","shape":"small","size":1.05,"colour":1},{"kind":"tail","shape":"stub","size":0.8,"colour":1},{"kind":"top","shape":"crest","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1.0,"colour":3}],"pattern":{"kind":"stripes","colour":2,"amount":0.35},"idle":{"kind":"hop","speed":1.0}}
+      "look": {"plan":"bird","palette":["#5fa8b8","#c98a5a","#e6f5f2","#f2b84b"],"body":{"w":0.95,"h":1},"parts":[{"kind":"snout","shape":"bill","size":1.35,"colour":3},{"kind":"eyes","shape":"bright","size":1.05},{"kind":"wings","shape":"small","size":1.05,"colour":1},{"kind":"tail","shape":"stub","size":0.8,"colour":1},{"kind":"top","shape":"crest","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1,"colour":3}],"pattern":{"kind":"stripes","colour":2,"amount":0.35},"idle":{"kind":"hop","speed":1}}
     },
     {
       "id": "base:teasloth",
@@ -247,7 +247,7 @@
       "gift": "base:seed_cake",
       "moves": [[1,"base:petal_flick"],[1,"base:deep_root"],[3,"base:pot_knock"],[5,"base:bramble_swing"],[8,"base:vine_hitch"],[11,"base:hot_crumbs"],[15,"base:full_blossom"],[18,"base:morning_sip"]],
       "likes": [{"when":"waited","times":3}],
-      "look": {"plan":"biped","palette":["#9cb86a","#6d8748","#f0f2d2","#b06ac0"],"body":{"w":1.2,"h":1.05,"round":1},"parts":[{"kind":"eyes","shape":"sleepy","size":1.1},{"kind":"snout","shape":"button","size":0.9,"colour":1},{"kind":"mark","shape":"mask","size":1.0,"colour":2},{"kind":"tail","shape":"stub","size":0.8},{"kind":"ears","shape":"tuft","size":0.7,"colour":3},{"kind":"throat","shape":"ruff","size":0.9,"colour":2},{"kind":"top","shape":"crest","size":0.6,"colour":3}],"pattern":{"kind":"petals","colour":3,"amount":0.4},"idle":{"kind":"sway","speed":0.5}}
+      "look": {"plan":"biped","palette":["#9cb86a","#6d8748","#f0f2d2","#b06ac0"],"body":{"w":1.2,"h":1.05,"round":1},"parts":[{"kind":"eyes","shape":"sleepy","size":1.1},{"kind":"snout","shape":"button","size":0.9,"colour":1},{"kind":"mark","shape":"mask","size":1,"colour":2},{"kind":"tail","shape":"stub","size":0.8},{"kind":"ears","shape":"tuft","size":0.7,"colour":3},{"kind":"throat","shape":"ruff","size":0.9,"colour":2},{"kind":"top","shape":"crest","size":0.6,"colour":3}],"pattern":{"kind":"petals","colour":3,"amount":0.4},"idle":{"kind":"sway","speed":0.5}}
     },
     {
       "id": "base:hedgerogue",
@@ -260,7 +260,7 @@
       "gift": "base:plum_dusk",
       "moves": [[1,"base:petal_flick"],[1,"base:shadow_nip"],[3,"base:hush_now"],[5,"base:bramble_swing"],[8,"base:long_shadow"],[11,"base:vine_hitch"],[15,"base:nightfall"],[18,"base:borrowed_light"]],
       "likes": [{"when":"any_gift"}],
-      "look": {"plan":"quadruped","palette":["#4f8a52","#2f5a44","#cfe6b0","#f0a24a"],"body":{"w":1.05,"h":1},"parts":[{"kind":"fin","shape":"spikes","size":1.1,"colour":1},{"kind":"eyes","shape":"keen","size":1.05,"colour":3},{"kind":"snout","shape":"long","size":0.75,"colour":2},{"kind":"ears","shape":"leaf","size":0.75,"colour":1},{"kind":"tail","shape":"leaf","size":0.8,"colour":1},{"kind":"mark","shape":"mask","size":1.0,"colour":1}],"pattern":{"kind":"petals","colour":2,"amount":0.5},"idle":{"kind":"breathe","speed":1.1}}
+      "look": {"plan":"quadruped","palette":["#4f8a52","#2f5a44","#cfe6b0","#f0a24a"],"body":{"w":1.05,"h":1},"parts":[{"kind":"fin","shape":"spikes","size":1.1,"colour":1},{"kind":"eyes","shape":"keen","size":1.05,"colour":3},{"kind":"snout","shape":"long","size":0.75,"colour":2},{"kind":"ears","shape":"leaf","size":0.75,"colour":1},{"kind":"tail","shape":"leaf","size":0.8,"colour":1},{"kind":"mark","shape":"mask","size":1,"colour":1}],"pattern":{"kind":"petals","colour":2,"amount":0.5},"idle":{"kind":"breathe","speed":1.1}}
     },
     {
       "id": "base:parasoad",
@@ -273,7 +273,7 @@
       "gift": "base:sun_toffee",
       "moves": [[1,"base:sunspeck"],[1,"base:bask"],[3,"base:drip_tap"],[5,"base:bright_lash"],[8,"base:glare"],[11,"base:cold_rinse"],[15,"base:high_noon"],[18,"base:glaze_over"]],
       "likes": [{"when":"shielded"}],
-      "look": {"plan":"blob","palette":["#e0b04a","#9a6a2e","#fff3cf","#e2604a"],"body":{"w":1.15,"h":0.95},"parts":[{"kind":"top","shape":"parasol","size":1.1,"colour":3},{"kind":"eyes","shape":"round","size":1.0},{"kind":"throat","shape":"gem","size":0.6,"colour":3},{"kind":"mark","shape":"belly","size":1.0,"colour":2},{"kind":"mark","shape":"cheeks","size":1.0,"colour":3}],"pattern":{"kind":"spots","colour":1,"amount":0.4},"idle":{"kind":"breathe","speed":0.7}}
+      "look": {"plan":"blob","palette":["#e0b04a","#9a6a2e","#fff3cf","#e2604a"],"body":{"w":1.15,"h":0.95},"parts":[{"kind":"top","shape":"parasol","size":1.1,"colour":3},{"kind":"eyes","shape":"round","size":1},{"kind":"throat","shape":"gem","size":0.6,"colour":3},{"kind":"mark","shape":"belly","size":1,"colour":2},{"kind":"mark","shape":"cheeks","size":1,"colour":3}],"pattern":{"kind":"spots","colour":1,"amount":0.4},"idle":{"kind":"breathe","speed":0.7}}
     },
     {
       "id": "base:siestoat",
@@ -286,7 +286,7 @@
       "gift": "base:sun_toffee",
       "moves": [[1,"base:sunspeck"],[1,"base:hush_now"],[3,"base:petal_flick"],[5,"base:pillow_press"],[8,"base:glare"],[11,"base:drip_tap"],[15,"base:high_noon"],[18,"base:cold_rinse"]],
       "likes": [{"when":"waited"}],
-      "look": {"plan":"quadruped","palette":["#f0d9a8","#b9803f","#fffaf0","#6f9ed8"],"body":{"w":1.1,"h":0.85},"parts":[{"kind":"eyes","shape":"sleepy","size":1.0},{"kind":"snout","shape":"muzzle","size":0.75,"colour":2},{"kind":"ears","shape":"round","size":0.7,"colour":1},{"kind":"tail","shape":"puff","size":0.8,"colour":1},{"kind":"throat","shape":"scarf","size":0.8,"colour":3},{"kind":"mark","shape":"socks","size":1.0,"colour":1}],"pattern":{"kind":"none","colour":1,"amount":0.3},"idle":{"kind":"breathe","speed":0.5}}
+      "look": {"plan":"quadruped","palette":["#f0d9a8","#b9803f","#fffaf0","#6f9ed8"],"body":{"w":1.1,"h":0.85},"parts":[{"kind":"eyes","shape":"sleepy","size":1},{"kind":"snout","shape":"muzzle","size":0.75,"colour":2},{"kind":"ears","shape":"round","size":0.7,"colour":1},{"kind":"tail","shape":"puff","size":0.8,"colour":1},{"kind":"throat","shape":"scarf","size":0.8,"colour":3},{"kind":"mark","shape":"socks","size":1,"colour":1}],"pattern":{"kind":"none","colour":1,"amount":0.3},"idle":{"kind":"breathe","speed":0.5}}
     },
     {
       "id": "base:glazelle",
@@ -299,7 +299,7 @@
       "gift": "base:honey_crumb",
       "moves": [[1,"base:pot_knock"],[1,"base:sunspeck"],[3,"base:drip_tap"],[5,"base:brick_toss"],[8,"base:glare"],[11,"base:cold_rinse"],[15,"base:firing_day"],[18,"base:bask"]],
       "likes": [{"when":"acted_first"}],
-      "look": {"plan":"quadruped","palette":["#e88a4a","#8fd8d0","#fff0dc","#5a3a30"],"body":{"w":0.9,"h":1.12},"parts":[{"kind":"top","shape":"horns","size":1.0,"colour":3},{"kind":"eyes","shape":"bright","size":1.05},{"kind":"snout","shape":"long","size":0.65,"colour":2},{"kind":"ears","shape":"point","size":0.7},{"kind":"tail","shape":"stub","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1.0,"colour":1},{"kind":"mark","shape":"belly","size":1.0,"colour":2}],"pattern":{"kind":"stripes","colour":1,"amount":0.5},"idle":{"kind":"hop","speed":1.2}}
+      "look": {"plan":"quadruped","palette":["#e88a4a","#8fd8d0","#fff0dc","#5a3a30"],"body":{"w":0.9,"h":1.12},"parts":[{"kind":"top","shape":"horns","size":1,"colour":3},{"kind":"eyes","shape":"bright","size":1.05},{"kind":"snout","shape":"long","size":0.65,"colour":2},{"kind":"ears","shape":"point","size":0.7},{"kind":"tail","shape":"stub","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1,"colour":1},{"kind":"mark","shape":"belly","size":1,"colour":2}],"pattern":{"kind":"stripes","colour":1,"amount":0.5},"idle":{"kind":"hop","speed":1.2}}
     },
     {
       "id": "base:brickadee",
@@ -312,7 +312,7 @@
       "gift": "base:ash_ginger",
       "moves": [[1,"base:pot_knock"],[1,"base:glaze_over"],[3,"base:sunspeck"],[5,"base:brick_toss"],[8,"base:hot_crumbs"],[11,"base:glare"],[15,"base:firing_day"],[18,"base:bask"]],
       "likes": [{"when":"stayed","times":3}],
-      "look": {"plan":"bird","palette":["#c4583c","#7a3a30","#f3dcc4","#e0a05a"],"body":{"w":1.15,"h":0.9},"parts":[{"kind":"eyes","shape":"round","size":0.95},{"kind":"snout","shape":"beak","size":0.7,"colour":3},{"kind":"wings","shape":"square","size":0.7,"colour":1},{"kind":"tail","shape":"fan","size":0.6,"colour":1},{"kind":"mark","shape":"mask","size":1.0,"colour":1},{"kind":"mark","shape":"cheeks","size":1.0,"colour":2}],"pattern":{"kind":"checks","colour":2,"amount":0.55},"idle":{"kind":"hop","speed":1.3}}
+      "look": {"plan":"bird","palette":["#c4583c","#7a3a30","#f3dcc4","#e0a05a"],"body":{"w":1.15,"h":0.9},"parts":[{"kind":"eyes","shape":"round","size":0.95},{"kind":"snout","shape":"beak","size":0.7,"colour":3},{"kind":"wings","shape":"square","size":0.7,"colour":1},{"kind":"tail","shape":"fan","size":0.6,"colour":1},{"kind":"mark","shape":"mask","size":1,"colour":1},{"kind":"mark","shape":"cheeks","size":1,"colour":2}],"pattern":{"kind":"checks","colour":2,"amount":0.55},"idle":{"kind":"hop","speed":1.3}}
     },
     {
       "id": "base:crockroach",
@@ -325,7 +325,7 @@
       "gift": "base:ash_ginger",
       "moves": [[1,"base:drip_tap"],[1,"base:pot_knock"],[3,"base:petal_flick"],[5,"base:brick_toss"],[8,"base:cold_rinse"],[11,"base:hot_crumbs"],[15,"base:downpour"],[18,"base:morning_sip"]],
       "likes": [{"when":"healed"}],
-      "look": {"plan":"insect","palette":["#8a5a48","#c9a06a","#e6d6bc","#6fb8c4"],"body":{"w":1.05,"h":1},"parts":[{"kind":"shell","shape":"pot","size":1.0,"colour":1},{"kind":"eyes","shape":"dot","size":1.3},{"kind":"ears","shape":"reed","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1.0,"colour":1}],"pattern":{"kind":"cracks","colour":3,"amount":0.4},"idle":{"kind":"shiver","speed":1.0}}
+      "look": {"plan":"insect","palette":["#8a5a48","#c9a06a","#e6d6bc","#6fb8c4"],"body":{"w":1.05,"h":1},"parts":[{"kind":"shell","shape":"pot","size":1,"colour":1},{"kind":"eyes","shape":"dot","size":1.3},{"kind":"ears","shape":"reed","size":0.7,"colour":1},{"kind":"mark","shape":"socks","size":1,"colour":1}],"pattern":{"kind":"cracks","colour":3,"amount":0.4},"idle":{"kind":"shiver","speed":1}}
     },
     {
       "id": "base:gloamworm",
@@ -338,7 +338,7 @@
       "gift": "base:plum_dusk",
       "moves": [[1,"base:shadow_nip"],[1,"base:borrowed_light"],[3,"base:petal_flick"],[5,"base:dusk_dive"],[8,"base:long_shadow"],[11,"base:vine_hitch"],[15,"base:nightfall"],[18,"base:soft_snore"]],
       "likes": [{"when":"status_move"}],
-      "look": {"plan":"serpent","palette":["#6a5ab0","#e0a94a","#d9ccf5","#ffd97a"],"body":{"w":1,"h":1},"parts":[{"kind":"top","shape":"cone","size":0.75,"colour":1},{"kind":"throat","shape":"lantern","size":1.0,"colour":3},{"kind":"eyes","shape":"glow","size":1.0,"colour":3},{"kind":"snout","shape":"button","size":0.6,"colour":1}],"pattern":{"kind":"rings","colour":3,"amount":0.7},"idle":{"kind":"sway","speed":0.9}}
+      "look": {"plan":"serpent","palette":["#6a5ab0","#e0a94a","#d9ccf5","#ffd97a"],"body":{"w":1,"h":1},"parts":[{"kind":"top","shape":"cone","size":0.75,"colour":1},{"kind":"throat","shape":"lantern","size":1,"colour":3},{"kind":"eyes","shape":"glow","size":1,"colour":3},{"kind":"snout","shape":"button","size":0.6,"colour":1}],"pattern":{"kind":"rings","colour":3,"amount":0.7},"idle":{"kind":"sway","speed":0.9}}
     },
     {
       "id": "base:vesperch",
@@ -351,7 +351,7 @@
       "gift": "base:dew_jelly",
       "moves": [[1,"base:drip_tap"],[1,"base:shadow_nip"],[3,"base:hush_now"],[5,"base:dusk_dive"],[8,"base:cold_rinse"],[11,"base:long_shadow"],[15,"base:nightfall"],[18,"base:downpour"]],
       "likes": [{"when":"switched"}],
-      "look": {"plan":"fish","palette":["#4a6ab8","#e88a9a","#f6d9c4","#ffd08a"],"body":{"w":1.1,"h":0.95},"parts":[{"kind":"fin","shape":"sail","size":0.85,"colour":1},{"kind":"wings","shape":"fin","size":0.6,"colour":1},{"kind":"tail","shape":"fan","size":0.85,"colour":1},{"kind":"eyes","shape":"round","size":1.0,"colour":3},{"kind":"snout","shape":"button","size":0.6,"colour":2}],"pattern":{"kind":"stripes","colour":1,"amount":0.45},"idle":{"kind":"float","speed":1.1}}
+      "look": {"plan":"fish","palette":["#4a6ab8","#e88a9a","#f6d9c4","#ffd08a"],"body":{"w":1.1,"h":0.95},"parts":[{"kind":"fin","shape":"sail","size":0.85,"colour":1},{"kind":"wings","shape":"fin","size":0.6,"colour":1},{"kind":"tail","shape":"fan","size":0.85,"colour":1},{"kind":"eyes","shape":"round","size":1,"colour":3},{"kind":"snout","shape":"button","size":0.6,"colour":2}],"pattern":{"kind":"stripes","colour":1,"amount":0.45},"idle":{"kind":"float","speed":1.1}}
     },
     {
       "id": "base:lullabison",
@@ -364,7 +364,7 @@
       "gift": "base:candle_biscuit",
       "moves": [[1,"base:hush_now"],[1,"base:petal_flick"],[3,"base:shadow_nip"],[5,"base:pillow_press"],[8,"base:lullaby"],[11,"base:vine_hitch"],[15,"base:midnight_bell"],[18,"base:deep_root"]],
       "likes": [{"when":"no_heavy","times":3}],
-      "look": {"plan":"quadruped","palette":["#5a5a94","#3a3a6a","#e4def5","#a8d08a"],"body":{"w":1.35,"h":1.15,"round":1},"parts":[{"kind":"fin","shape":"mane","size":1.2,"colour":1},{"kind":"top","shape":"horns","size":0.9,"colour":2},{"kind":"eyes","shape":"sleepy","size":1.0},{"kind":"snout","shape":"muzzle","size":0.9,"colour":2},{"kind":"throat","shape":"ruff","size":0.8},{"kind":"tail","shape":"curl","size":0.7,"colour":1}],"pattern":{"kind":"petals","colour":3,"amount":0.45},"idle":{"kind":"breathe","speed":0.5}}
+      "look": {"plan":"quadruped","palette":["#5a5a94","#3a3a6a","#e4def5","#a8d08a"],"body":{"w":1.35,"h":1.15,"round":1},"parts":[{"kind":"fin","shape":"mane","size":1.2,"colour":1},{"kind":"top","shape":"horns","size":0.9,"colour":2},{"kind":"eyes","shape":"sleepy","size":1},{"kind":"snout","shape":"muzzle","size":0.9,"colour":2},{"kind":"throat","shape":"ruff","size":0.8},{"kind":"tail","shape":"curl","size":0.7,"colour":1}],"pattern":{"kind":"petals","colour":3,"amount":0.45},"idle":{"kind":"breathe","speed":0.5}}
     },
     {
       "id": "base:nocturnip",
@@ -377,7 +377,7 @@
       "gift": "base:candle_biscuit",
       "moves": [[1,"base:hush_now"],[1,"base:soft_snore"],[3,"base:petal_flick"],[5,"base:pillow_press"],[8,"base:lullaby"],[11,"base:vine_hitch"],[15,"base:midnight_bell"],[18,"base:deep_root"]],
       "likes": [{"when":"waited"}],
-      "look": {"plan":"blob","palette":["#d8d0ee","#7a4a9a","#ffffff","#5fa86a"],"body":{"w":1,"h":1.05},"parts":[{"kind":"top","shape":"leaves","size":1.15,"colour":3},{"kind":"eyes","shape":"glow","size":1.05,"colour":1},{"kind":"mark","shape":"cheeks","size":1.0,"colour":1},{"kind":"mark","shape":"belly","size":0.8,"colour":2}],"pattern":{"kind":"rings","colour":1,"amount":0.35},"idle":{"kind":"sway","speed":0.8}}
+      "look": {"plan":"blob","palette":["#d8d0ee","#7a4a9a","#ffffff","#5fa86a"],"body":{"w":1,"h":1.05},"parts":[{"kind":"top","shape":"leaves","size":1.15,"colour":3},{"kind":"eyes","shape":"glow","size":1.05,"colour":1},{"kind":"mark","shape":"cheeks","size":1,"colour":1},{"kind":"mark","shape":"belly","size":0.8,"colour":2}],"pattern":{"kind":"rings","colour":1,"amount":0.35},"idle":{"kind":"sway","speed":0.8}}
     },
     {
       "id": "base:yawnder",
@@ -403,7 +403,7 @@
       "gift": "base:honey_crumb",
       "moves": [[1,"base:sunspeck"],[1,"base:hush_now"],[3,"base:petal_flick"],[5,"base:bright_lash"],[8,"base:lullaby"],[11,"base:glare"],[15,"base:midnight_bell"],[18,"base:bask"]],
       "likes": [{"when":"new_move","times":3}],
-      "look": {"plan":"floater","palette":["#c9a24e","#5a4a9a","#fff3cf","#39b8c4"],"body":{"w":1.05,"h":1},"parts":[{"kind":"tail","shape":"arms","size":1.15},{"kind":"fin","shape":"dial","size":0.7,"colour":1},{"kind":"eyes","shape":"round","size":1.1,"colour":2},{"kind":"mark","shape":"star","size":1.0,"colour":1},{"kind":"mark","shape":"cheeks","size":1.0,"colour":3}],"pattern":{"kind":"rings","colour":1,"amount":0.4},"idle":{"kind":"float","speed":0.9}}
+      "look": {"plan":"floater","palette":["#c9a24e","#5a4a9a","#fff3cf","#39b8c4"],"body":{"w":1.05,"h":1},"parts":[{"kind":"tail","shape":"arms","size":1.15},{"kind":"fin","shape":"dial","size":0.7,"colour":1},{"kind":"eyes","shape":"round","size":1.1,"colour":2},{"kind":"mark","shape":"star","size":1,"colour":1},{"kind":"mark","shape":"cheeks","size":1,"colour":3}],"pattern":{"kind":"rings","colour":1,"amount":0.4},"idle":{"kind":"float","speed":0.9}}
     }
   ],
   "moves": [
@@ -904,43 +904,122 @@
         {"if":"base:noon_broken","say":{"en":"The arm itches. That means it’s healing. I tell people that all day, and it’s no comfort at all, is it?","pt":"O braço coça. Quer dizer que está sarando. Digo isso às pessoas o dia todo, e não consola nada, não é?","es":"El brazo pica. Eso es que se cura. Se lo digo a la gente todo el día, y no consuela nada, ¿verdad?","fr":"Le bras me démange. C’est qu’il guérit. Je le dis aux gens toute la journée, et ça ne console pas du tout, n’est-ce pas ?","de":"Der Arm juckt. Das heißt, er heilt. Das sage ich den Leuten den ganzen Tag, und es tröstet kein bisschen, oder?","zh":"胳膊发痒，说明在长好。这话我整天对病人讲，原来一点安慰也没有，对吧？"}},
         {"say":{"en":"Sleep? I’ve read about it.","pt":"Dormir? Já li a respeito.","es":"¿Dormir? He leído sobre eso.","fr":"Dormir ? J’ai lu des choses là-dessus.","de":"Schlafen? Davon habe ich gelesen.","zh":"睡觉？我在书上读到过。"}}
       ]
+    },
+    {
+      "id": "base:magda",
+      "name": {"en":"Magda Kessler","pt":"Magda Kessler","es":"Magda Kessler","fr":"Magda Kessler","de":"Magda Kessler","zh":"玛格达·凯斯勒"},
+      "look": {"skin":"#d8a07c","hair":"#b9b2ac","style":"bun","coat":"#a8492f","legs":"#4a3a38","extra":"apron"},
+      "lines": [
+        {"if":"base:kiln_wound","say":{"en":"We opened the first kiln. Half of it had cracked. The other half sings when you tap it.","pt":"Abrimos o primeiro forno. Metade tinha rachado. A outra metade canta quando a gente bate de leve.","es":"Abrimos el primer horno. La mitad se había agrietado. La otra mitad canta si le das un golpecito.","fr":"On a ouvert le premier four. La moitié avait craqué. L’autre moitié chante quand on la tapote.","de":"Wir haben den ersten Ofen geöffnet. Die Hälfte war gesprungen. Die andere Hälfte singt, wenn man dagegen klopft.","zh":"我们打开了第一座窑。一半裂了，另一半轻轻一敲就会唱歌。"}},
+        {"if":"base:kiln_still","say":{"en":"Still burning. I put my chair a little further from the door. That’s my evening now.","pt":"Ainda queimando. Pus minha cadeira um pouco mais longe da porta. Essa é a minha noite agora.","es":"Sigue ardiendo. He puesto la silla un poco más lejos de la puerta. Esa es ahora mi tarde.","fr":"Ça brûle toujours. J’ai reculé ma chaise un peu de la porte. C’est ça, ma soirée, maintenant.","de":"Es brennt noch. Ich habe meinen Stuhl ein Stück von der Tür weggerückt. Das ist jetzt mein Abend.","zh":"火还在烧。我把椅子挪得离窑门远了一点，这就是我的傍晚了。"}},
+        {"say":{"en":"Careful. Everything here is hot, and so am I.","pt":"Cuidado. Aqui tudo está quente, e eu também.","es":"Cuidado. Aquí todo quema, y yo también.","fr":"Attention. Ici tout est brûlant, moi comprise.","de":"Vorsicht. Hier ist alles heiß, ich auch.","zh":"小心。这儿什么都烫，我也一样。"}}
+      ]
+    },
+    {
+      "id": "base:eamon",
+      "name": {"en":"Eamon Tull","pt":"Eamon Tull","es":"Eamon Tull","fr":"Eamon Tull","de":"Eamon Tull","zh":"埃蒙·塔尔"},
+      "look": {"skin":"#f0cdb0","hair":"#a4502c","style":"short","coat":"#5f4a44","legs":"#38303a","extra":"tools"},
+      "lines": [
+        {"if":"base:kiln_wound","say":{"en":"I lit it again this morning. It took me eleven tries. Eleven!","pt":"Acendi de novo hoje de manhã. Precisei de onze tentativas. Onze!","es":"Lo volví a encender esta mañana. Me costó once intentos. ¡Once!","fr":"Je l’ai rallumé ce matin. Il m’a fallu onze essais. Onze !","de":"Heute früh habe ich es wieder angezündet. Elf Versuche. Elf!","zh":"今天早上我又把火点着了。试了十一次，十一次！"}},
+        {"say":{"en":"Four shovels, count to ninety, four shovels. You can sleep standing up, if you count well.","pt":"Quatro pás, conta até noventa, quatro pás. Dá para dormir em pé, se você contar bem.","es":"Cuatro paladas, cuentas hasta noventa, cuatro paladas. Se puede dormir de pie, si cuentas bien.","fr":"Quatre pelletées, compter jusqu’à quatre-vingt-dix, quatre pelletées. On peut dormir debout, si on compte bien.","de":"Vier Schaufeln, bis neunzig zählen, vier Schaufeln. Man kann im Stehen schlafen, wenn man gut zählt.","zh":"铲四下，数到九十，再铲四下。数得好的话，站着也能睡。"}}
+      ]
+    },
+    {
+      "id": "base:bastian",
+      "name": {"en":"Bastian Orrel","pt":"Bastian Orrel","es":"Bastian Orrel","fr":"Bastian Orrel","de":"Bastian Orrel","zh":"巴斯蒂安·奥雷尔"},
+      "look": {"skin":"#e2b99a","hair":"#eeeae4","style":"short","coat":"#4a3f78","legs":"#2f2b44","extra":"hat"},
+      "lines": [
+        {"if":"base:dusk_wound","say":{"en":"I opened the shutters. There was a bird. Ines would have known which one.","pt":"Abri as janelas. Havia um pássaro. Inês saberia qual.","es":"Abrí los postigos. Había un pájaro. Inés habría sabido cuál.","fr":"J’ai ouvert les volets. Il y avait un oiseau. Inès aurait su lequel.","de":"Ich habe die Läden aufgemacht. Da war ein Vogel. Ines hätte gewusst, welcher.","zh":"我打开了百叶窗。有只鸟。伊内丝准能认出是哪一种。"}},
+        {"if":"base:dusk_still","say":{"en":"The candle is still at the same height. I check. I know it’s silly, and I check.","pt":"A vela continua da mesma altura. Eu confiro. Sei que é bobagem, e confiro.","es":"La vela sigue a la misma altura. Lo compruebo. Sé que es una tontería, y lo compruebo.","fr":"La bougie est toujours à la même hauteur. Je vérifie. C’est idiot, je le sais, et je vérifie.","de":"Die Kerze ist noch genauso hoch. Ich sehe nach. Ich weiß, dass es albern ist, und sehe nach.","zh":"蜡烛还是那么高。我去看过。我知道这很傻，可还是去看。"}},
+        {"say":{"en":"Sit, if you like. Not that chair. Any other chair.","pt":"Sente, se quiser. Nessa cadeira não. Em qualquer outra.","es":"Siéntate, si quieres. En esa silla no. En cualquier otra.","fr":"Assieds-toi, si tu veux. Pas sur cette chaise. N’importe quelle autre.","de":"Setz dich, wenn du magst. Nicht auf diesen Stuhl. Auf jeden anderen.","zh":"想坐就坐吧。那把椅子不行，别的都可以。"}}
+      ]
+    },
+    {
+      "id": "base:nerys",
+      "name": {"en":"Nerys Vale","pt":"Nerys Vale","es":"Nerys Vale","fr":"Nerys Vale","de":"Nerys Vale","zh":"妮瑞丝·韦尔"},
+      "look": {"skin":"#7a4c34","hair":"#1f1a26","style":"curls","coat":"#e0a83c","legs":"#3f3a5c","extra":"hat"},
+      "lines": [
+        {"if":"base:dusk_wound","say":{"en":"I put them out one by one. Four hundred and twelve. Then I sat on the kerb and cried like a tap.","pt":"Apaguei uma por uma. Quatrocentas e doze. Depois sentei no meio-fio e chorei como uma torneira.","es":"Las apagué una a una. Cuatrocientas doce. Luego me senté en el bordillo y lloré a mares.","fr":"Je les ai éteints un par un. Quatre cent douze. Puis je me suis assise au bord du trottoir et j’ai pleuré comme une fontaine.","de":"Ich habe sie einzeln gelöscht. Vierhundertzwölf. Dann saß ich am Bordstein und habe geheult wie ein Schlosshund.","zh":"我一盏一盏地熄灭了它们，四百一十二盏。然后坐在路边，哭得停不下来。"}},
+        {"say":{"en":"Four hundred and twelve lamps, and I have never once put one out.","pt":"Quatrocentos e doze lampiões, e nunca apaguei nenhum.","es":"Cuatrocientas doce farolas, y nunca he apagado ninguna.","fr":"Quatre cent douze réverbères, et je n’en ai jamais éteint un seul.","de":"Vierhundertzwölf Laternen, und ich habe noch nie eine gelöscht.","zh":"四百一十二盏灯，我一盏也没有熄过。"}}
+      ]
     }
   ],
   "rivals": [
     {
       "id": "base:corin_dawn",
       "person": "base:corin",
-      "team": [{"creature":"base:duskerchief","level":5},{"creature":"base:gnomule","level":5}],
+      "team": [
+        {"creature":"base:duskerchief","level":5},
+        {"creature":"base:gnomule","level":5}
+      ],
       "mind": "normal",
       "habits": []
     },
     {
       "id": "base:marisol_dawn",
       "person": "base:marisol",
-      "team": [{"creature":"base:smokoil","level":6},{"creature":"base:hushwick","level":6},{"creature":"base:larkspurt","level":7}],
+      "team": [
+        {"creature":"base:smokoil","level":6},
+        {"creature":"base:hushwick","level":6},
+        {"creature":"base:larkspurt","level":7}
+      ],
       "mind": "normal",
       "habits": ["restless"]
     },
     {
       "id": "base:odile_morning",
       "person": "base:odile",
-      "team": [{"creature":"base:teasloth","level":7},{"creature":"base:tumbelisk","level":8},{"creature":"base:hedgerogue","level":8}],
+      "team": [
+        {"creature":"base:teasloth","level":7},
+        {"creature":"base:tumbelisk","level":8},
+        {"creature":"base:hedgerogue","level":8}
+      ],
       "mind": "normal",
       "habits": ["careful"]
     },
     {
       "id": "base:marisol_morning",
       "person": "base:marisol",
-      "team": [{"creature":"base:smokoil","level":9},{"creature":"base:spoutsnipe","level":9},{"creature":"base:larkspurt","level":10}],
+      "team": [
+        {"creature":"base:smokoil","level":9},
+        {"creature":"base:spoutsnipe","level":9},
+        {"creature":"base:larkspurt","level":10}
+      ],
       "mind": "normal",
       "habits": ["restless"]
     },
     {
       "id": "base:corin_noon",
       "person": "base:corin",
-      "team": [{"creature":"base:glazelle","level":10},{"creature":"base:duskerchief","level":11},{"creature":"base:gnomule","level":11}],
+      "team": [
+        {"creature":"base:glazelle","level":10},
+        {"creature":"base:duskerchief","level":11},
+        {"creature":"base:gnomule","level":11}
+      ],
       "mind": "normal",
       "habits": []
+    },
+    {
+      "id": "base:magda_kiln",
+      "person": "base:magda",
+      "team": [
+        {"creature":"base:brickadee","level":12},
+        {"creature":"base:crockroach","level":13},
+        {"creature":"base:brockiln","level":13}
+      ],
+      "mind": "normal",
+      "habits": []
+    },
+    {
+      "id": "base:marisol_dusk",
+      "person": "base:marisol",
+      "team": [
+        {"creature":"base:vesperch","level":14},
+        {"creature":"base:carillark","level":15},
+        {"creature":"base:flueboros","level":15}
+      ],
+      "mind": "normal",
+      "habits": ["restless"]
     }
   ],
   "areas": [
@@ -1006,7 +1085,7 @@
       "changes": [
         {"if":"base:terrace_wound","going":true,"sky":["#5a9fe0","#ffe0b0","#fff2c0"],"mist":0,"ground":{"grass":"#9ccf5e","leaf":"#7fa03a","flower":"#ffb3a0","crop":"#e6b84a"},"light":{"sun":"#fff0c0","strong":1.15,"high":0.72,"side":0.6,"air":"#fff8e6","soft":1},"clock":{"en":"The rake has moved on to the ninth bed. Behind it, the first petals lie on the path.","pt":"O ancinho avançou até o nono canteiro. Atrás dele, as primeiras pétalas estão no caminho.","es":"El rastrillo ha avanzado al noveno parterre. Detrás, los primeros pétalos están en el camino.","fr":"Le râteau a avancé jusqu’au neuvième massif. Derrière lui, les premiers pétales jonchent l’allée.","de":"Der Rechen ist zum neunten Beet weitergerückt. Hinter ihm liegen die ersten Blütenblätter auf dem Weg.","zh":"木耙走到了第九个花坛。在它身后，第一批花瓣落在小路上。"}}
       ],
-      "legend": {"^":"hill",".":"grass",",":"path","#":"trees","*":"flowers","~":"water","=":"bridge","H":"house","M":"mill","K":"clock","s":"sign","C":"camp","w":"wall","b":"barley","r":"reeds","O":"base:odile","R":"base:tobias","m":"base:marisol","I":"base:idris","A":"base:teasloth","G":"base:hedgerogue","S":"base:spoutsnipe","T":"base:tumbelisk","L":"base:larkspurt","1":"base:seed_cake","2":"base:honey_crumb","3":"base:dew_jelly","4":"base:sun_toffee"},
+      "legend": {"1":"base:seed_cake","2":"base:honey_crumb","3":"base:dew_jelly","4":"base:sun_toffee","^":"hill",".":"grass",",":"path","#":"trees","*":"flowers","~":"water","=":"bridge","H":"house","M":"mill","K":"clock","s":"sign","C":"camp","w":"wall","b":"barley","r":"reeds","O":"base:odile","R":"base:tobias","m":"base:marisol","I":"base:idris","A":"base:teasloth","G":"base:hedgerogue","S":"base:spoutsnipe","T":"base:tumbelisk","L":"base:larkspurt"},
       "map": [
         "^^^^^^^^^^^^^^^^^^,,^^^^^^^^^^^^^^^^^^",
         "^^..*..#..1..#....,,..#..H...*....#^^^",
@@ -1051,7 +1130,7 @@
         {"if":"base:noon_back","sky":["#2f8fe0","#8fd0f4","#fff6d0"],"light":{"sun":"#ffffff","strong":1.35,"high":1,"side":0.12,"air":"#fffbe8","soft":1.05},"ground":{"grass":"#f0dfae","path":"#fff3d2","water":"#58c0e0","leaf":"#7fa65a","flower":"#f2604a","hill":"#e6cf9a","crop":"#f0b92e"},"clock":{"en":"Twelve again. The scratches from the open case are still there.","pt":"Doze outra vez. Os arranhões da caixa aberta continuam ali.","es":"Las doce otra vez. Los arañazos de la caja abierta siguen ahí.","fr":"Midi de nouveau. Les éraflures du boîtier ouvert sont toujours là.","de":"Wieder zwölf. Die Kratzer vom geöffneten Gehäuse sind noch da.","zh":"又是十二点。钟壳打开时留下的划痕还在。"}},
         {"if":"base:noon_dusk","sky":["#3f5fae","#f0a070","#ffe0a0"],"light":{"sun":"#ffc890","strong":0.95,"high":0.3,"side":-0.9,"air":"#f0d6e0","soft":0.95,"glow":0.4},"ground":{"grass":"#e0c79a","path":"#f2dab4","hill":"#c79f86","leaf":"#7f8f5a","flower":"#e8604a"},"clock":{"en":"The hands go from twelve to one, rest there while the lamps burn, and go back. One hour a day.","pt":"Os ponteiros vão do doze ao um, descansam ali enquanto as lâmpadas ardem, e voltam. Uma hora por dia.","es":"Las manecillas van de las doce a la una, descansan mientras arden las lámparas y vuelven. Una hora al día.","fr":"Les aiguilles vont de midi à une heure, s’y reposent tant que brûlent les lampes, et reviennent. Une heure par jour.","de":"Die Zeiger gehen von zwölf auf eins, ruhen dort, solange die Lampen brennen, und kehren zurück. Eine Stunde am Tag.","zh":"指针从十二点走到一点，等灯烧着的时候歇在那里，然后再走回去。每天一个钟头。"}}
       ],
-      "legend": {"^":"hill",".":"grass",",":"path","*":"flowers","H":"house","M":"mill","K":"clock","s":"sign","C":"camp","o":"well","p":"pot","x":"rock","_":"sand","P":"base:perpetua","A":"base:ansel","c":"base:corin","d":"base:corin","T":"base:parasoad","S":"base:siestoat","G":"base:glazelle","N":"base:gnomule","D":"base:spoutsnipe","1":"base:sun_toffee","2":"base:dew_jelly","3":"base:ash_ginger","4":"base:honey_crumb"},
+      "legend": {"1":"base:sun_toffee","2":"base:dew_jelly","3":"base:ash_ginger","4":"base:honey_crumb","^":"hill",".":"grass",",":"path","*":"flowers","H":"house","M":"mill","K":"clock","s":"sign","C":"camp","o":"well","p":"pot","x":"rock","_":"sand","P":"base:perpetua","A":"base:ansel","c":"base:corin","d":"base:corin","T":"base:parasoad","S":"base:siestoat","G":"base:glazelle","N":"base:gnomule","D":"base:spoutsnipe"},
       "map": [
         "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
         "^_____^__H.._H__,,__H___H__^^___G__^^^",
@@ -1073,6 +1152,94 @@
         "^^^_*___C__,,,,__,,____*__x_______^^^^",
         "^^^^____d__,_____,,_______N____^^^^^^^",
         "^^^^^^^____^^^^^^,,^^^^^^^^^^^^^^^^^^^"
+      ]
+    },
+    {
+      "id": "base:kiln_quarter",
+      "name": {"en":"Kiln Quarter","pt":"Bairro dos Fornos","es":"Barrio de los Hornos","fr":"Quartier des Fours","de":"Ofenviertel","zh":"窑炉区"},
+      "sky": ["#c4623a","#f0a45a","#ffd9a0"],
+      "level": [11,13],
+      "style": "brick",
+      "mist": 0.2,
+      "light": {"sun":"#ffb070","strong":1.05,"high":0.42,"side":-0.8,"air":"#f6dcc4","soft":0.95,"glow":0.35},
+      "ground": {"grass":"#c99a72","path":"#dcb08a","water":"#6f9fae","leaf":"#8a7a48","flower":"#e8703a","hill":"#a8674a","crop":"#d9a04a"},
+      "link": {"from":"base:noon_town","side":"east","after":"base:vote"},
+      "only": {"g":"!base:dial_open","m":"!base:dial_open"},
+      "clock": {"en":"The hand of the great kiln points at four in the afternoon. It is too hot to touch.","pt":"O ponteiro do grande forno aponta para as quatro da tarde. Está quente demais para tocar.","es":"La aguja del gran horno señala las cuatro de la tarde. Quema demasiado para tocarla.","fr":"L’aiguille du grand four indique quatre heures de l’après-midi. Trop chaude pour y toucher.","de":"Der Zeiger des großen Ofens steht auf vier Uhr nachmittags. Zu heiß zum Anfassen.","zh":"大窑的指针指着下午四点，烫得碰不得。"},
+      "signs": [
+        {"en":"Kiln Quarter. West: Noon Town. East: Dusk City. Do not open anything.","pt":"Bairro dos Fornos. Oeste: Vila do Meio-Dia. Leste: Cidade do Crepúsculo. Não abra nada.","es":"Barrio de los Hornos. Oeste: Villa Mediodía. Este: Ciudad del Ocaso. No abras nada.","fr":"Quartier des Fours. Ouest : Midi-le-Bourg. Est : la Cité du Crépuscule. Ne rien ouvrir.","de":"Ofenviertel. Westen: Mittagsstadt. Osten: Dämmerstadt. Nichts öffnen.","zh":"窑炉区。西：正午镇。东：黄昏城。什么都不要打开。"}
+      ],
+      "changes": [
+        {"if":"base:kiln_wound","going":true,"sky":["#3f3a78","#d9785a","#ffc890"],"light":{"sun":"#ff9a60","strong":0.75,"high":0.14,"side":-0.95,"air":"#d9c0d0","soft":0.85,"glow":0.7},"clock":{"en":"Six in the evening. You can lay your palm on the hand of the great kiln.","pt":"Seis da tarde. Dá para pousar a palma no ponteiro do grande forno.","es":"Las seis de la tarde. Se puede apoyar la palma en la aguja del gran horno.","fr":"Six heures du soir. On peut poser la paume sur l’aiguille du grand four.","de":"Sechs Uhr abends. Man kann die Hand auf den Zeiger des großen Ofens legen.","zh":"傍晚六点。手掌可以放在大窑的指针上了。"}}
+      ],
+      "legend": {"1":"base:ash_ginger","2":"base:plum_dusk","3":"base:candle_biscuit","4":"base:honey_crumb","^":"hill",".":"grass",",":"path","_":"sand","#":"trees","*":"flowers","~":"water","=":"bridge","H":"house","M":"mill","K":"clock","s":"sign","C":"camp","x":"rock","l":"lamp","g":"base:magda","e":"base:eamon","m":"base:marisol","B":"base:brickadee","R":"base:crockroach","O":"base:smokoil","Z":"base:glazelle"},
+      "map": [
+        "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "^____________________________________^",
+        "^___x__________M_x____M_*__x___*___x_^",
+        "^_3_____,,,,,,,,,,,,,,,,,,,,,,_______^",
+        "^___x___,,,,,,,,,,,,,,,,,,,,,,____R__^",
+        "^_____H_,,___,,,,,,,,,,,,___,,_H_____^",
+        "^__B____,,_H_,,,,,K,,,,,,_H_,,_______^",
+        "^_______,,___,,,e,,,,,,,,___,,____H__^",
+        "^_____H_,,_H_,,,,,,,,g,,,_H_,,_H_____^",
+        "^__s____,,___,,,,,,,,,,,,___,,_______^",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Z,,,,,,",
+        "^______x,,__________Z_______,,_______^",
+        "^___C___,,_H_x____________H_,,_______^",
+        "^_____H_,,_____H___H___H____,,_H_*___^",
+        "^_x_*___,,________________*_,,_______^",
+        "^_______,,x__R___4______O___,,_x_B___^",
+        "^___O___,,,,,,,,,,,,,,,,,,,,,,_____1_^",
+        "^______*,,,,,,,,,,,,,,,,,,,,,,___x___^",
+        "^____________________________________^",
+        "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      ]
+    },
+    {
+      "id": "base:dusk_city",
+      "name": {"en":"Dusk City","pt":"Cidade do Crepúsculo","es":"Ciudad del Ocaso","fr":"Cité du Crépuscule","de":"Dämmerstadt","zh":"黄昏城"},
+      "sky": ["#2f2a66","#8a5aa8","#f09a7a"],
+      "level": [14,16],
+      "style": "city",
+      "mist": 0.25,
+      "light": {"sun":"#e8a0c0","strong":0.7,"high":0.12,"side":-0.95,"air":"#b4a6e0","soft":0.9,"glow":0.9},
+      "ground": {"grass":"#5f5a86","path":"#8f86ac","water":"#4a5aa0","leaf":"#5a5490","flower":"#f0b45a","hill":"#4a4478","crop":"#8a7ab0"},
+      "link": {"from":"base:kiln_quarter","side":"east","after":"base:cooling"},
+      "only": {"b":"!base:dial_open","m":"!base:dial_open"},
+      "clock": {"en":"Ten to nine in the evening. Somebody has polished the glass every day for twelve years.","pt":"Dez para as nove da noite. Alguém poliu o vidro todos os dias, por doze anos.","es":"Las nueve menos diez de la noche. Alguien ha limpiado el cristal cada día durante doce años.","fr":"Neuf heures moins dix du soir. Quelqu’un a poli le verre chaque jour pendant douze ans.","de":"Zehn vor neun am Abend. Jemand hat das Glas zwölf Jahre lang jeden Tag poliert.","zh":"晚上八点五十分。十二年来，有人每天都把玻璃擦亮。"},
+      "signs": [
+        {"en":"Dusk City. West: Kiln Quarter. North: no road. Please keep your voice down, it is nearly evening.","pt":"Cidade do Crepúsculo. Oeste: Bairro dos Fornos. Norte: sem estrada. Fale baixo, por favor, já é quase noite.","es":"Ciudad del Ocaso. Oeste: Barrio de los Hornos. Norte: sin camino. Hablen bajo, por favor, ya casi anochece.","fr":"Cité du Crépuscule. Ouest : Quartier des Fours. Nord : pas de route. Parlez bas, s’il vous plaît, il fait presque nuit.","de":"Dämmerstadt. Westen: Ofenviertel. Norden: keine Straße. Bitte leise sprechen, es ist fast Nacht.","zh":"黄昏城。西：窑炉区。北：无路。请轻声说话，天就要黑了。"}
+      ],
+      "changes": [
+        {"if":"base:dusk_wound","going":true,"sky":["#4a7fd0","#f0b0a0","#fff0c0"],"light":{"sun":"#ffd8a0","strong":1.05,"high":0.3,"side":0.9,"air":"#dcd6f0","soft":1,"glow":0},"ground":{"grass":"#7f8f86","path":"#c0b4bc","water":"#6a9ac8","leaf":"#6f8f6a","flower":"#ffc86a","hill":"#7a76a0"},"clock":{"en":"Twenty past six in the morning. The bell rope is still swinging.","pt":"Seis e vinte da manhã. A corda do sino ainda balança.","es":"Las seis y veinte de la mañana. La cuerda de la campana aún se mece.","fr":"Six heures vingt du matin. La corde de la cloche se balance encore.","de":"Zwanzig nach sechs am Morgen. Das Glockenseil schwingt noch.","zh":"清晨六点二十分。钟绳还在晃动。"}}
+      ],
+      "legend": {"1":"base:ash_ginger","2":"base:plum_dusk","3":"base:candle_biscuit","4":"base:honey_crumb","^":"hill",".":"grass",",":"path","_":"sand","#":"trees","*":"flowers","~":"water","=":"bridge","H":"house","M":"mill","K":"clock","s":"sign","C":"camp","x":"rock","l":"lamp","b":"base:bastian","n":"base:nerys","m":"base:marisol","D":"base:duskerchief","L":"base:gloamworm","V":"base:vesperch","E":"base:hedgerogue"},
+      "map": [
+        "^^^^^^^^^^^^^^^^^,,,,^^^^^^^^^^^^^^^^^",
+        "^................,,,,................^",
+        "^.1.#..#.........,,,,#.............3.^",
+        "^.........H..H...,,,,...H..H..H......^",
+        "^.*.H...........#,,,,...........#....^",
+        "^.....,,,,,,,,,,,,,,,,,,,,,,,,,,,..H.^",
+        "^..C..,,,,,,,,,,,,,,,,,,,,,,,,,,,....^",
+        "^.....,,.l...L..l,,,,.l...*...l,,D...^",
+        "^...H.,,..H..H...,,K,...H...H..,,....^",
+        "^.....,,....,,,,,,,,,,,,,,.b..*,,..H.^",
+        "^..s.#,,....,,,,,,,,,,,,,,.....,,....^",
+        ",,,,,,,,,,,,,,,n,,,,,,,,,,,,,,,,,....^",
+        ",,,,,,,,,,,,,,,,,,,,,,m,,,,,,,,,,#...^",
+        "^...H.,,..H.....l,,,,.l.....H.*,,..H.^",
+        "^.....,,.........,,,,...H......,,....^",
+        "^~~~~~==~~~~~~~~~====~~~~~~~~~~==~~~~^",
+        "^~~~~~==~~~~~~~~~====~~~~~~~~~~==~~~~^",
+        "^.....,,.l..V..l.,,,,.l..L..Vl.,,....^",
+        "^.*.#.,,,,,,,,,,,,,,,,,,,,,,,,,,,.E..^",
+        "^.....,,,,,,,,,,,,,,,,,,,,,,,,,,,....^",
+        "^..E.#...D...*.....#.#..........#..2.^",
+        "^..........H...H.......H...H.........^",
+        "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
       ]
     }
   ],
@@ -1245,6 +1412,101 @@
         {"set":"base:noon_friend"},
         {"give":{"gift":"base:dew_jelly","count":3}}
       ]
+    },
+    {
+      "id": "base:cooling",
+      "name": {"en":"Cooling Down","pt":"Esfriar","es":"Enfriar","fr":"Refroidir","de":"Abkühlen","zh":"冷却"},
+      "start": {"when":"enter_area","area":"base:kiln_quarter"},
+      "steps": [
+        {"say":{"en":"The Kiln Quarter. Forty chimneys, and a hum you feel in your teeth. Your Kilnip sits up very straight.","pt":"O Bairro dos Fornos. Quarenta chaminés, e um zumbido que se sente nos dentes. Seu Kilnip se endireita todo.","es":"El Barrio de los Hornos. Cuarenta chimeneas, y un zumbido que se siente en los dientes. Tu Kilnip se pone muy tieso.","fr":"Le Quartier des Fours. Quarante cheminées, et un ronflement qu’on sent dans les dents. Ton Kilnip se tient bien droit.","de":"Das Ofenviertel. Vierzig Schornsteine und ein Brummen, das man in den Zähnen spürt. Dein Kilnip setzt sich kerzengerade hin.","zh":"窑炉区。四十根烟囱，嗡嗡声直钻牙根。你的陶罐獾坐得笔直。"}},
+        {"goal":{"en":"Find Magda at the great kiln","pt":"Encontre Magda junto ao grande forno","es":"Busca a Magda junto al gran horno","fr":"Trouve Magda près du grand four","de":"Finde Magda am großen Ofen","zh":"去大窑旁找玛格达"}},
+        {"until":{"when":"talked","person":"base:magda"}},
+        {"say":{"en":"Do you know when a pot is finished? Not when it’s fired. When it has cooled, and you dare to open the door. I’ve fired pots for twelve years, mender, and I haven’t finished one.","pt":"Sabe quando um pote fica pronto? Não é quando sai do fogo. É quando esfria, e você tem coragem de abrir a porta. Queimo potes há doze anos, e não terminei nenhum.","es":"¿Sabes cuándo está acabada una vasija? No al cocerla. Cuando se ha enfriado y te atreves a abrir la puerta. Llevo doce años cociendo vasijas y no he acabado ni una.","fr":"Tu sais quand un pot est fini ? Pas quand il est cuit. Quand il a refroidi, et qu’on ose ouvrir la porte. Je cuis des pots depuis douze ans, et je n’en ai pas fini un seul.","de":"Weißt du, wann ein Topf fertig ist? Nicht, wenn er gebrannt ist. Wenn er abgekühlt ist und du dich traust, die Tür aufzumachen. Ich brenne seit zwölf Jahren Töpfe, und kein einziger ist fertig.","zh":"你知道一只罐子什么时候才算做好吗？不是烧成的时候，是凉透了、你敢打开窑门的时候。我烧了十二年的罐子，一只也没做完。"},"by":"base:magda"},
+        {"say":{"en":"Give us an evening. One. I’m not asking for the moon. Well. I suppose I am. But hear Eamon first, he feeds the fire.","pt":"Dê-nos uma noite. Uma só. Não estou pedindo a lua. Bom. Acho que estou. Mas ouça antes o Eamon, é ele quem alimenta o fogo.","es":"Danos una noche. Una. No pido la luna. Bueno. Supongo que sí. Pero antes oye a Eamon, que alimenta el fuego.","fr":"Donne-nous un soir. Un seul. Je ne demande pas la lune. Enfin. Si, sans doute. Mais écoute d’abord Eamon, c’est lui qui nourrit le feu.","de":"Gib uns einen Abend. Einen. Ich will ja nicht den Mond vom Himmel. Na ja. Eigentlich doch. Aber hör erst Eamon an, er füttert das Feuer.","zh":"给我们一个傍晚吧，就一个。我又不是要天上的月亮。嗯……大概也算是。不过先听听埃蒙怎么说，火是他在喂。"},"by":"base:magda"},
+        {"goal":{"en":"Hear Eamon, who feeds the fire","pt":"Ouça Eamon, que alimenta o fogo","es":"Oye a Eamon, que alimenta el fuego","fr":"Écoute Eamon, qui nourrit le feu","de":"Hör Eamon an, der das Feuer füttert","zh":"听听喂火的埃蒙怎么说"}},
+        {"until":{"when":"talked","person":"base:eamon"}},
+        {"say":{"en":"Teodor lit this fire. He knew how, and nobody else did. He walked home to Noon Town on the last night, by the cliff road. If it goes out, it’s out. I don’t know how to light a kiln. I only know how to not let one die.","pt":"Foi Teodor quem acendeu este fogo. Ele sabia como, e mais ninguém. Na última noite, voltou a pé para a Vila do Meio-Dia, pela estrada do penhasco. Se apagar, apagou. Não sei acender um forno. Só sei não deixar um morrer.","es":"Este fuego lo encendió Teodor. Él sabía cómo, y nadie más. La última noche volvió a pie a Villa Mediodía, por el camino del acantilado. Si se apaga, se apagó. No sé encender un horno. Solo sé no dejarlo morir.","fr":"C’est Teodor qui a allumé ce feu. Lui savait, et personne d’autre. La dernière nuit, il est rentré à pied à Midi-le-Bourg, par la route de la falaise. S’il s’éteint, c’est fini. Je ne sais pas allumer un four. Je sais seulement ne pas en laisser mourir un.","de":"Teodor hat dieses Feuer angezündet. Er wusste, wie, und sonst niemand. In der letzten Nacht ging er zu Fuß heim in die Mittagsstadt, über die Klippenstraße. Wenn es ausgeht, ist es aus. Ich weiß nicht, wie man einen Ofen anzündet. Nur, wie man ihn nicht sterben lässt.","zh":"这火是特奥多点的。只有他会，别人都不会。最后那一夜，他沿着悬崖路走回正午镇去了。火要是灭了，就真的灭了。我不会点窑，只会不让它死。"},"by":"base:eamon"},
+        {"say":{"en":"When did I last sleep? What’s the date? … That was a joke. I think. Four shovels. Sorry. I have to count.","pt":"Quando dormi pela última vez? Que dia é hoje? … Foi uma piada. Acho. Quatro pás. Desculpe. Tenho que contar.","es":"¿Cuándo dormí por última vez? ¿Qué día es hoy? … Era una broma. Creo. Cuatro paladas. Perdona. Tengo que contar.","fr":"Ma dernière nuit de sommeil ? On est quel jour ? … C’était une blague. Je crois. Quatre pelletées. Pardon. Je dois compter.","de":"Wann ich zuletzt geschlafen habe? Welches Datum haben wir? … Das war ein Witz. Glaube ich. Vier Schaufeln. Entschuldige. Ich muss zählen.","zh":"我上次睡觉是什么时候？今天几号？……开个玩笑。大概是吧。铲四下。抱歉，我得数数。"},"by":"base:eamon"},
+        {"goal":{"en":"Tell Magda what Eamon said","pt":"Conte a Magda o que Eamon disse","es":"Cuéntale a Magda lo que dijo Eamon","fr":"Raconte à Magda ce qu’a dit Eamon","de":"Erzähl Magda, was Eamon gesagt hat","zh":"把埃蒙的话告诉玛格达"}},
+        {"until":{"when":"talked","person":"base:magda"}},
+        {"say":{"en":"He’s afraid of the dark door. So am I. I’d still open it. Show me how you handle heat, and then the hand of the clock is yours.","pt":"Ele tem medo da porta escura. Eu também. Mesmo assim, eu abriria. Mostre como você lida com o calor, e depois o ponteiro do relógio é seu.","es":"Le da miedo la puerta oscura. A mí también. Aun así, yo la abriría. Enséñame cómo te manejas con el calor, y luego la aguja del reloj es tuya.","fr":"Il a peur de la porte noire. Moi aussi. Je l’ouvrirais quand même. Montre-moi comment tu supportes la chaleur, et l’aiguille de l’horloge est à toi.","de":"Er hat Angst vor der dunklen Tür. Ich auch. Ich würde sie trotzdem öffnen. Zeig mir, wie du mit Hitze umgehst, dann gehört der Zeiger dir.","zh":"他怕那扇黑洞洞的门。我也怕，可我还是会打开它。让我看看你怎么对付高温，然后钟的指针就交给你。"},"by":"base:magda"},
+        {"fight":"base:magda_kiln"},
+        {"ask":{"text":{"en":"The hand has cooled enough to hold, just. Two hours on, and evening comes: the kilns go dark, the pots are finished, and a fire that only one man could light goes out. Leave it, and it burns, and Eamon counts.","pt":"O ponteiro mal esfriou o bastante para segurar. Duas horas adiante, e a noite chega: os fornos se apagam, os potes ficam prontos, e morre um fogo que só um homem sabia acender. Deixe como está, e ele queima, e Eamon conta.","es":"La aguja se ha enfriado lo justo para agarrarla. Dos horas más y llega la noche: los hornos se apagan, las vasijas quedan acabadas, y muere un fuego que solo un hombre sabía encender. Déjala, y arde, y Eamon cuenta.","fr":"L’aiguille est juste assez froide pour la saisir. Deux heures de plus, et le soir vient : les fours s’éteignent, les pots sont finis, et un feu qu’un seul homme savait allumer meurt. Laisse-la, et il brûle, et Eamon compte.","de":"Der Zeiger ist gerade kühl genug zum Anfassen. Zwei Stunden weiter, und es wird Abend: Die Öfen gehen aus, die Töpfe sind fertig, und ein Feuer, das nur einer anzünden konnte, erlischt. Lass ihn stehen, und es brennt, und Eamon zählt.","zh":"指针刚刚凉到能握住。往前拨两个小时，傍晚就来了：窑火熄灭，罐子完工，那团只有一个人会点的火也就没了。不去动它，火就继续烧，埃蒙就继续数。"},"options":[{"text":{"en":"Let evening come","pt":"Deixar a noite chegar","es":"Dejar que llegue la noche","fr":"Laisser venir le soir","de":"Es Abend werden lassen","zh":"让傍晚到来"},"set":"base:kiln_wound"},{"text":{"en":"Keep the fire","pt":"Manter o fogo","es":"Conservar el fuego","fr":"Garder le feu","de":"Das Feuer behalten","zh":"留住火"},"set":"base:kiln_still"}]}},
+        {"if":"base:kiln_wound","say":{"en":"The hum stops. You hadn’t known how loud it was. Forty chimneys tick as they cool. Eamon sits down where he stands, and is asleep before he gets there.","pt":"O zumbido para. Você não sabia o quanto era alto. Quarenta chaminés estalam ao esfriar. Eamon se senta ali mesmo, e dorme antes de chegar ao chão.","es":"El zumbido cesa. No sabías lo fuerte que era. Cuarenta chimeneas crujen al enfriarse. Eamon se sienta donde está, y se duerme antes de llegar al suelo.","fr":"Le ronflement s’arrête. Tu ne savais pas qu’il était si fort. Quarante cheminées cliquettent en refroidissant. Eamon s’assied là où il est, et dort avant de toucher le sol.","de":"Das Brummen hört auf. Du hast nicht gewusst, wie laut es war. Vierzig Schornsteine knacken beim Abkühlen. Eamon setzt sich hin, wo er steht, und schläft, bevor er unten ankommt.","zh":"嗡嗡声停了。你这才知道它有多响。四十根烟囱冷却时滴答作响。埃蒙就地坐下，还没坐稳就睡着了。"}},
+        {"if":"base:kiln_wound","say":{"en":"Shh. Let him. … Now give me your hand. I want somebody to hold on to when I open this door.","pt":"Psiu. Deixe-o. … Agora me dê a mão. Quero alguém em quem me segurar quando abrir esta porta.","es":"Chis. Déjalo. … Ahora dame la mano. Quiero agarrarme a alguien cuando abra esta puerta.","fr":"Chut. Laisse-le. … Maintenant, donne-moi la main. Je veux tenir quelqu’un quand j’ouvrirai cette porte.","de":"Psst. Lass ihn. … Und jetzt gib mir deine Hand. Ich will mich an jemandem festhalten, wenn ich diese Tür aufmache.","zh":"嘘，让他睡。……把手给我。打开这扇门的时候，我想抓着一个人。"},"by":"base:magda"},
+        {"if":"base:kiln_still","say":{"en":"You left it. Thank you. … I was sort of hoping you wouldn’t. Don’t tell anybody. Four shovels.","pt":"Você deixou. Obrigado. … No fundo, eu esperava que não. Não conte a ninguém. Quatro pás.","es":"Lo dejaste. Gracias. … En el fondo esperaba que no. No se lo digas a nadie. Cuatro paladas.","fr":"Tu l’as laissé. Merci. … J’espérais un peu le contraire. Ne le dis à personne. Quatre pelletées.","de":"Du hast es gelassen. Danke. … Irgendwie hatte ich gehofft, du tust es nicht. Sag es keinem. Vier Schaufeln.","zh":"你没动它。谢谢。……其实我有点希望你动。别告诉别人。铲四下。"},"by":"base:eamon"},
+        {"if":"base:kiln_still","say":{"en":"Then I’ll take a shovel too. We’ll count in turns, and he can lie down for ninety. It isn’t an evening. It’s something.","pt":"Então pego uma pá também. Contamos em turnos, e ele pode se deitar por noventa. Não é uma noite. Já é alguma coisa.","es":"Entonces cojo yo también una pala. Contaremos por turnos, y él podrá tumbarse noventa. No es una noche. Algo es.","fr":"Alors je prends une pelle aussi. On comptera chacun son tour, et il pourra s’allonger quatre-vingt-dix. Ce n’est pas un soir. C’est quelque chose.","de":"Dann nehme ich auch eine Schaufel. Wir zählen abwechselnd, und er kann sich für neunzig hinlegen. Ein Abend ist es nicht. Aber etwas.","zh":"那我也拿把铲子。我们轮流数，他就能躺下九十个数。这算不上傍晚，但总算是点什么。"},"by":"base:magda"},
+        {"give":{"gift":"base:ash_ginger","count":3}},
+        {"goal":{"en":"The Kiln Quarter has its answer. The road east smells of lamp oil","pt":"O Bairro dos Fornos tem sua resposta. A estrada a leste cheira a óleo de lampião","es":"El Barrio de los Hornos tiene su respuesta. El camino del este huele a aceite de lámpara","fr":"Le Quartier des Fours a sa réponse. La route de l’est sent l’huile de lampe","de":"Das Ofenviertel hat seine Antwort. Die Straße nach Osten riecht nach Lampenöl","zh":"窑炉区有了答案。东边的路上飘着灯油味"}}
+      ]
+    },
+    {
+      "id": "base:ninety",
+      "name": {"en":"Ninety","pt":"Noventa","es":"Noventa","fr":"Quatre-vingt-dix","de":"Neunzig","zh":"九十"},
+      "start": {"when":"finished","quest":"base:cooling"},
+      "steps": [
+        {"goal":{"en":"Eamon has something to show you","pt":"Eamon tem algo para mostrar","es":"Eamon tiene algo que enseñarte","fr":"Eamon a quelque chose à te montrer","de":"Eamon will dir etwas zeigen","zh":"埃蒙有东西给你看"}},
+        {"until":{"when":"talked","person":"base:eamon"}},
+        {"say":{"en":"It’s a cup. I made it the first week, before I got scared of touching anything. It has a T on the bottom. I was going to give it to him when he came to work in the morning.","pt":"É uma xícara. Fiz na primeira semana, antes de ter medo de tocar em tudo. Tem um T embaixo. Eu ia dar a ele quando chegasse para trabalhar de manhã.","es":"Es una taza. La hice la primera semana, antes de que me diera miedo tocar nada. Tiene una T debajo. Iba a dársela cuando viniera a trabajar por la mañana.","fr":"C’est une tasse. Je l’ai faite la première semaine, avant d’avoir peur de toucher à tout. Il y a un T dessous. J’allais la lui donner quand il viendrait travailler, le matin.","de":"Eine Tasse. Ich habe sie in der ersten Woche gemacht, bevor ich Angst bekam, irgendwas anzufassen. Unten ist ein T. Ich wollte sie ihm geben, wenn er morgens zur Arbeit kommt.","zh":"是只杯子。第一个星期做的，那时我还没有怕得什么都不敢碰。杯底有个T。本想等他早上来上工时送给他。"},"by":"base:eamon"},
+        {"goal":{"en":"Show the cup to Magda","pt":"Mostre a xícara a Magda","es":"Enséñale la taza a Magda","fr":"Montre la tasse à Magda","de":"Zeig Magda die Tasse","zh":"把杯子拿给玛格达看"}},
+        {"until":{"when":"talked","person":"base:magda"}},
+        {"say":{"en":"The handle’s crooked. The wall’s too thick. … I’ve run this yard for thirty years and nobody ever made me a cup. Tell him it’s good. No. I’ll tell him myself. Take it with you, mender. You go to places. Somebody might know where he is.","pt":"A asa está torta. A parede, grossa demais. … Dirijo este pátio há trinta anos e nunca ninguém me fez uma xícara. Diga que está boa. Não. Eu mesma digo. Leve com você. Você vai a lugares. Alguém pode saber onde ele está.","es":"El asa está torcida. La pared, demasiado gruesa. … Llevo este taller treinta años y nadie me ha hecho nunca una taza. Dile que está bien. No. Se lo digo yo. Llévatela. Tú vas a sitios. Quizá alguien sepa dónde está.","fr":"L’anse est de travers. La paroi, trop épaisse. … Je dirige cette cour depuis trente ans et personne ne m’a jamais fait de tasse. Dis-lui qu’elle est bien. Non. Je le lui dirai moi-même. Emporte-la. Tu vas partout. Quelqu’un sait peut-être où il est.","de":"Der Henkel ist schief. Die Wand zu dick. … Ich leite diesen Hof seit dreißig Jahren, und mir hat nie jemand eine Tasse gemacht. Sag ihm, sie ist gut. Nein. Das sage ich ihm selbst. Nimm sie mit. Du kommst herum. Vielleicht weiß jemand, wo er ist.","zh":"把手是歪的，壁也太厚。……这院子我管了三十年，从没有人给我做过杯子。告诉他，做得好。不，我自己去说。你带上它吧，你走的地方多，也许有人知道他在哪儿。"},"by":"base:magda"},
+        {"set":"base:kiln_friend"},
+        {"give":{"gift":"base:ash_ginger","count":2}}
+      ]
+    },
+    {
+      "id": "base:letter",
+      "name": {"en":"Ten to Nine","pt":"Dez para as nove","es":"Las nueve menos diez","fr":"Neuf heures moins dix","de":"Zehn vor neun","zh":"八点五十分"},
+      "start": {"when":"enter_area","area":"base:dusk_city"},
+      "steps": [
+        {"say":{"en":"Dusk City. Violet roofs, gold windows, and four hundred lamps that have been lit for twelve years. People speak as if somebody were asleep next door.","pt":"A Cidade do Crepúsculo. Telhados violeta, janelas douradas, e quatrocentos lampiões acesos há doze anos. As pessoas falam como se alguém dormisse ao lado.","es":"La Ciudad del Ocaso. Tejados violeta, ventanas doradas, y cuatrocientas farolas encendidas desde hace doce años. La gente habla como si alguien durmiera al lado.","fr":"La Cité du Crépuscule. Toits violets, fenêtres dorées, et quatre cents réverbères allumés depuis douze ans. Les gens parlent comme si quelqu’un dormait à côté.","de":"Dämmerstadt. Violette Dächer, goldene Fenster und vierhundert Laternen, die seit zwölf Jahren brennen. Die Leute reden, als schliefe jemand nebenan.","zh":"黄昏城。紫色的屋顶，金色的窗，四百盏灯亮了十二年。人们说话的样子，像是隔壁有人睡着。"}},
+        {"goal":{"en":"Marisol is on the square with her letter","pt":"Marisol está na praça com a carta","es":"Marisol está en la plaza con su carta","fr":"Marisol est sur la place avec sa lettre","de":"Marisol steht mit ihrem Brief auf dem Platz","zh":"玛丽索尔拿着信在广场上"}},
+        {"until":{"when":"talked","person":"base:marisol"}},
+        {"say":{"en":"It’s for a Bastian Orrel. I’ve stood at his door three times. Me! I’ve delivered to a man hanging off a bridge. But he sets the table for two in there, and I can count.","pt":"É para um tal Bastian Orrel. Já parei três vezes na porta dele. Eu! Já entreguei carta a um homem pendurado numa ponte. Mas ele põe a mesa para dois lá dentro, e eu sei contar.","es":"Es para un tal Bastian Orrel. He estado tres veces ante su puerta. ¡Yo! He entregado cartas a un hombre colgado de un puente. Pero ahí dentro pone la mesa para dos, y sé contar.","fr":"C’est pour un certain Bastian Orrel. Je suis allée trois fois jusqu’à sa porte. Moi ! J’ai livré un homme suspendu à un pont. Mais il met la table pour deux, là-dedans, et je sais compter.","de":"Er ist für einen Bastian Orrel. Dreimal stand ich vor seiner Tür. Ich! Ich habe schon einem Mann zugestellt, der an einer Brücke hing. Aber er deckt da drin für zwei, und ich kann zählen.","zh":"信是给一个叫巴斯蒂安·奥雷尔的人。我在他门口站了三次。我！我给吊在桥上的人都送过信。可他在屋里摆两个人的餐具，而我会数数。"},"by":"base:marisol"},
+        {"ask":{"text":{"en":"She holds the letter out. It isn’t sealed well. You could read it first, and know what you are bringing him.","pt":"Ela estende a carta. Está mal lacrada. Você poderia ler antes, e saber o que está levando a ele.","es":"Te tiende la carta. No está bien cerrada. Podrías leerla antes y saber qué le llevas.","fr":"Elle te tend la lettre. Elle est mal cachetée. Tu pourrais la lire d’abord, et savoir ce que tu lui apportes.","de":"Sie hält dir den Brief hin. Er ist schlecht versiegelt. Du könntest ihn erst lesen und wissen, was du ihm bringst.","zh":"她把信递过来。封口不太牢。你可以先看一眼，知道自己给他带去的是什么。"},"options":[{"text":{"en":"Read it","pt":"Ler","es":"Leerla","fr":"La lire","de":"Ihn lesen","zh":"看信"},"set":"base:letter_read"},{"text":{"en":"Leave it closed","pt":"Deixar fechada","es":"Dejarla cerrada","fr":"La laisser fermée","de":"Ihn zulassen","zh":"不拆开"},"set":"base:letter_closed"}]}},
+        {"if":"base:letter_read","say":{"en":"“Bastian. The doctor said Ines would not see the morning. So I took the morning away. It was the only thing I knew how to do. I was too late by ten minutes, and I have been too much of a coward to put it back. H.”","pt":"“Bastian. O médico disse que Inês não veria a manhã. Então tirei a manhã. Era a única coisa que eu sabia fazer. Cheguei dez minutos tarde, e me faltou coragem para devolvê-la. H.”","es":"«Bastian. El médico dijo que Inés no vería la mañana. Así que quité la mañana. Era lo único que sabía hacer. Llegué diez minutos tarde, y me ha faltado valor para devolverla. H.»","fr":"« Bastian. Le médecin a dit qu’Inès ne verrait pas le matin. Alors j’ai enlevé le matin. C’était la seule chose que je savais faire. Je suis arrivée dix minutes trop tard, et je n’ai pas eu le courage de le remettre. H. »","de":"„Bastian. Der Arzt sagte, Ines werde den Morgen nicht erleben. Also habe ich den Morgen weggenommen. Es war das Einzige, was ich konnte. Ich kam zehn Minuten zu spät, und ich war zu feige, ihn zurückzugeben. H.“","zh":"“巴斯蒂安：医生说伊内丝看不到早晨了。所以我把早晨拿走了。我只会做这一件事。我晚了十分钟，之后又一直没有勇气把它放回去。H.”"}},
+        {"goal":{"en":"Take the letter to Bastian","pt":"Leve a carta a Bastian","es":"Lleva la carta a Bastian","fr":"Apporte la lettre à Bastian","de":"Bring Bastian den Brief","zh":"把信送给巴斯蒂安"}},
+        {"until":{"when":"talked","person":"base:bastian"}},
+        {"if":"base:letter_read","say":{"en":"You know what it says. You have the face for it. Then we both do. … Ten minutes. She asked me to open the window, and I went to open it, and when I turned round the whole world had stopped. I thought it was grief. I thought that’s what it feels like.","pt":"Você sabe o que diz. Está no seu rosto. Então sabemos os dois. … Dez minutos. Ela me pediu para abrir a janela, eu fui abrir, e quando me virei o mundo inteiro tinha parado. Achei que era o luto. Achei que era assim que se sentia.","es":"Sabes lo que dice. Se te ve en la cara. Entonces lo sabemos los dos. … Diez minutos. Me pidió que abriera la ventana, fui a abrirla, y al volverme el mundo entero se había parado. Creí que era el duelo. Creí que se sentía así.","fr":"Tu sais ce qu’elle dit. Ça se voit sur ton visage. Alors nous sommes deux. … Dix minutes. Elle m’a demandé d’ouvrir la fenêtre, je suis allé l’ouvrir, et quand je me suis retourné le monde entier s’était arrêté. J’ai cru que c’était le chagrin. J’ai cru que c’était l’effet que ça fait.","de":"Du weißt, was drinsteht. Man sieht es dir an. Dann wissen wir es beide. … Zehn Minuten. Sie bat mich, das Fenster aufzumachen, ich ging hin, und als ich mich umdrehte, stand die ganze Welt still. Ich dachte, das sei die Trauer. Ich dachte, so fühlt sich das an.","zh":"你知道信里写了什么，看你的脸就明白。那我们俩都知道了。……十分钟。她让我开窗，我去开窗，等我转过身，整个世界都停了。我以为那就是悲伤，以为悲伤就是这种感觉。"},"by":"base:bastian"},
+        {"if":"base:letter_closed","say":{"en":"Still closed. Thank you for that. … Ah. … Ten minutes. She asked me to open the window, and I went to open it, and when I turned round the whole world had stopped. I thought it was grief. I thought that’s what it feels like. And somebody did it. For me.","pt":"Ainda fechada. Obrigado por isso. … Ah. … Dez minutos. Ela me pediu para abrir a janela, eu fui abrir, e quando me virei o mundo inteiro tinha parado. Achei que era o luto. Achei que era assim que se sentia. E alguém fez isso. Por mim.","es":"Aún cerrada. Gracias por eso. … Ah. … Diez minutos. Me pidió que abriera la ventana, fui a abrirla, y al volverme el mundo entero se había parado. Creí que era el duelo. Creí que se sentía así. Y lo hizo alguien. Por mí.","fr":"Encore fermée. Merci pour ça. … Ah. … Dix minutes. Elle m’a demandé d’ouvrir la fenêtre, je suis allé l’ouvrir, et quand je me suis retourné le monde entier s’était arrêté. J’ai cru que c’était le chagrin. J’ai cru que c’était l’effet que ça fait. Et quelqu’un l’a fait. Pour moi.","de":"Noch zu. Danke dafür. … Ah. … Zehn Minuten. Sie bat mich, das Fenster aufzumachen, ich ging hin, und als ich mich umdrehte, stand die ganze Welt still. Ich dachte, das sei die Trauer. Ich dachte, so fühlt sich das an. Und das hat jemand getan. Für mich.","zh":"还封着。谢谢你没拆。……啊。……十分钟。她让我开窗，我去开窗，等我转过身，整个世界都停了。我以为那就是悲伤，以为悲伤就是这种感觉。原来是有人做的。为了我。"},"by":"base:bastian"},
+        {"say":{"en":"Please don’t bring the morning. In the morning she’s been dead for a day. Here she has only just gone. The cup is still warm. Feel it.","pt":"Por favor, não traga a manhã. De manhã, ela já terá morrido há um dia. Aqui, acabou de ir. A xícara ainda está morna. Sinta.","es":"Por favor, no traigas la mañana. Por la mañana llevará un día muerta. Aquí acaba de irse. La taza aún está tibia. Tócala.","fr":"S’il te plaît, n’amène pas le matin. Au matin, elle sera morte depuis un jour. Ici, elle vient seulement de partir. La tasse est encore tiède. Touche.","de":"Bitte bring nicht den Morgen. Am Morgen ist sie einen Tag tot. Hier ist sie gerade erst gegangen. Die Tasse ist noch warm. Fühl mal.","zh":"请不要把早晨带来。到了早晨，她就已经死了一天。在这里，她才刚走。杯子还是温的，你摸摸。"},"by":"base:bastian"},
+        {"goal":{"en":"Speak to Nerys, who keeps the lamps","pt":"Fale com Nerys, que cuida dos lampiões","es":"Habla con Nerys, que cuida las farolas","fr":"Parle à Nerys, qui garde les réverbères","de":"Sprich mit Nerys, die die Laternen hütet","zh":"和管灯的妮瑞丝谈谈"}},
+        {"until":{"when":"talked","person":"base:nerys"}},
+        {"say":{"en":"I was seventeen when I came here for this job, on the very last evening. Light them at dusk, put them out at dawn. I’ve done half of it. I’m twenty-nine, and I have never seen this street by day. They tell me it’s blue. The doors. Blue!","pt":"Eu tinha dezessete anos quando cheguei aqui para este trabalho, bem na última noite. Acender no crepúsculo, apagar na aurora. Fiz metade. Tenho vinte e nove, e nunca vi esta rua de dia. Dizem que é azul. As portas. Azuis!","es":"Tenía diecisiete años cuando llegué aquí para este trabajo, justo la última tarde. Encenderlas al ocaso, apagarlas al alba. He hecho la mitad. Tengo veintinueve, y nunca he visto esta calle de día. Dicen que es azul. Las puertas. ¡Azules!","fr":"J’avais dix-sept ans quand je suis arrivée ici pour ce travail, juste le dernier soir. Les allumer au crépuscule, les éteindre à l’aube. J’en ai fait la moitié. J’ai vingt-neuf ans, et je n’ai jamais vu cette rue de jour. On me dit qu’elle est bleue. Les portes. Bleues !","de":"Ich war siebzehn, als ich für diese Arbeit herkam, ausgerechnet am letzten Abend. Am Abend anzünden, am Morgen löschen. Die Hälfte davon habe ich getan. Ich bin neunundzwanzig und habe diese Straße nie bei Tag gesehen. Man sagt mir, sie ist blau. Die Türen. Blau!","zh":"我十七岁来这里做这份活儿，偏偏是在最后那个傍晚：黄昏点灯，天亮熄灯。我只做了一半。如今我二十九了，从没见过白天的这条街。听说是蓝的，那些门，蓝的！"},"by":"base:nerys"},
+        {"say":{"en":"I bring him bread. I love him. I also want to know what I look like in the sun. Is that a terrible thing to say about a man’s wife?","pt":"Levo pão para ele. Gosto muito dele. Também quero saber como fico ao sol. É uma coisa horrível de dizer, com a esposa dele assim?","es":"Le llevo pan. Lo quiero. También quiero saber cómo me veo al sol. ¿Es algo terrible de decir, con lo de su mujer?","fr":"Je lui apporte du pain. Je l’aime bien. J’ai aussi envie de savoir à quoi je ressemble au soleil. C’est affreux de dire ça, avec sa femme ?","de":"Ich bringe ihm Brot. Ich habe ihn lieb. Ich will aber auch wissen, wie ich in der Sonne aussehe. Ist das schlimm, wo es doch um seine Frau geht?","zh":"我给他送面包。我很爱他。可我也想知道自己在阳光下是什么样子。想到他的妻子，这话是不是很过分？"},"by":"base:nerys"},
+        {"goal":{"en":"Marisol has made up her mind","pt":"Marisol tomou uma decisão","es":"Marisol se ha decidido","fr":"Marisol a pris sa décision","de":"Marisol hat sich entschieden","zh":"玛丽索尔打定了主意"}},
+        {"until":{"when":"talked","person":"base:marisol"}},
+        {"say":{"en":"All my life I’ve said: leave the hours alone. I live on the borders. No borders, no Marisol. And then I saw that table. He isn’t safe in there. He’s kept. Fight me. I think better when I’m losing.","pt":"A vida toda eu disse: deixem as horas em paz. Vivo das fronteiras. Sem fronteiras, sem Marisol. E aí vi aquela mesa. Ele não está a salvo lá dentro. Está preso. Lute comigo. Penso melhor quando estou perdendo.","es":"Toda la vida he dicho: dejad las horas en paz. Vivo de las fronteras. Sin fronteras, no hay Marisol. Y entonces vi esa mesa. Ahí dentro no está a salvo. Está encerrado. Lucha conmigo. Pienso mejor cuando pierdo.","fr":"Toute ma vie j’ai dit : laissez les heures tranquilles. Je vis des frontières. Pas de frontières, pas de Marisol. Et puis j’ai vu cette table. Il n’est pas à l’abri, là-dedans. Il est enfermé. Bats-toi avec moi. Je réfléchis mieux quand je perds.","de":"Mein Leben lang habe ich gesagt: Lasst die Stunden in Ruhe. Ich lebe von den Grenzen. Keine Grenzen, keine Marisol. Und dann sah ich diesen Tisch. Er ist da drin nicht sicher. Er sitzt fest. Kämpf mit mir. Ich denke besser, wenn ich verliere.","zh":"我一辈子都在说：别去动那些时辰。我靠边界吃饭，没有边界就没有玛丽索尔。可后来我看见了那张桌子。他在那里不是安全，是被困住了。来比一场吧，我输的时候脑子更清楚。"},"by":"base:marisol"},
+        {"fight":"base:marisol_dusk"},
+        {"say":{"en":"There. Now I’m sure of nothing at all, which is a start. Go and ask him. Not the clock. Him.","pt":"Pronto. Agora não tenho certeza de nada, o que já é um começo. Vá perguntar a ele. Não ao relógio. A ele.","es":"Ya está. Ahora no estoy segura de nada, que es un comienzo. Ve y pregúntale. Al reloj no. A él.","fr":"Voilà. Maintenant je ne suis plus sûre de rien, c’est un début. Va lui demander. Pas à l’horloge. À lui.","de":"So. Jetzt bin ich mir bei gar nichts mehr sicher, und das ist ein Anfang. Geh und frag ihn. Nicht die Uhr. Ihn.","zh":"好了。现在我什么都不确定了，这倒是个开始。去问他吧。别问钟，问他。"},"by":"base:marisol"},
+        {"goal":{"en":"Ask Bastian","pt":"Pergunte a Bastian","es":"Pregunta a Bastian","fr":"Demande à Bastian","de":"Frag Bastian","zh":"去问巴斯蒂安"}},
+        {"until":{"when":"talked","person":"base:bastian"}},
+        {"say":{"en":"Nobody ever asked. They tiptoe. … I polish that clock, did you know? Every day. I couldn’t say if I’m guarding it, or hoping to wear it out.","pt":"Ninguém nunca perguntou. Andam na ponta dos pés. … Eu lustro aquele relógio, sabia? Todo dia. Não sei dizer se o protejo, ou se espero gastá-lo.","es":"Nunca me ha preguntado nadie. Andan de puntillas. … Yo limpio ese reloj, ¿lo sabías? Cada día. No sabría decir si lo cuido, o si espero desgastarlo.","fr":"Personne n’a jamais demandé. Ils marchent sur la pointe des pieds. … C’est moi qui polis cette horloge, tu savais ? Chaque jour. Je ne saurais dire si je la garde, ou si j’espère l’user.","de":"Gefragt hat nie jemand. Sie gehen auf Zehenspitzen. … Ich poliere diese Uhr, wusstest du das? Jeden Tag. Ich könnte nicht sagen, ob ich sie hüte oder hoffe, sie durchzuscheuern.","zh":"从来没人问过我，他们只是踮着脚走路。……那座钟是我擦的，你知道吗？每天都擦。我说不清是在守着它，还是盼着把它磨穿。"},"by":"base:bastian"},
+        {"ask":{"text":{"en":"He takes your arm, and you walk to the clock together. His hand is on yours. He won’t push, and he won’t pull. He is waiting for what you think.","pt":"Ele pega seu braço, e vocês andam juntos até o relógio. A mão dele está sobre a sua. Não empurra, nem puxa. Espera o que você pensa.","es":"Te toma del brazo y camináis juntos hasta el reloj. Su mano está sobre la tuya. No empuja ni tira. Espera lo que tú pienses.","fr":"Il te prend le bras, et vous marchez ensemble jusqu’à l’horloge. Sa main est sur la tienne. Il ne pousse pas, il ne retient pas. Il attend ce que tu en penses.","de":"Er nimmt deinen Arm, und ihr geht zusammen zur Uhr. Seine Hand liegt auf deiner. Er schiebt nicht, und er zieht nicht. Er wartet, was du meinst.","zh":"他挽着你的手臂，你们一起走到钟前。他的手放在你的手上，不推，也不拉。他在等你的想法。"},"options":[{"text":{"en":"Turn it to morning, together","pt":"Girar até a manhã, juntos","es":"Girarlo hasta la mañana, juntos","fr":"La tourner jusqu’au matin, ensemble","de":"Zusammen auf Morgen drehen","zh":"一起拨到早晨"},"set":"base:dusk_wound"},{"text":{"en":"Let him have his evening","pt":"Deixar-lhe a sua noite","es":"Dejarle su noche","fr":"Lui laisser sa soirée","de":"Ihm seinen Abend lassen","zh":"把这个傍晚留给他"},"set":"base:dusk_still"}]}},
+        {"if":"base:dusk_wound","say":{"en":"The roofs go from violet to grey to rose. A shutter opens, then forty. Bastian looks at the empty chair in plain daylight, for a long time. Then he pushes it in under the table.","pt":"Os telhados vão do violeta ao cinza e ao rosa. Uma janela se abre, depois quarenta. Bastian olha a cadeira vazia em plena luz do dia, por muito tempo. Depois a encosta na mesa.","es":"Los tejados pasan del violeta al gris y al rosa. Se abre un postigo, luego cuarenta. Bastian mira la silla vacía a plena luz, mucho rato. Después la arrima a la mesa.","fr":"Les toits passent du violet au gris, puis au rose. Un volet s’ouvre, puis quarante. Bastian regarde longtemps la chaise vide, en plein jour. Puis il la range sous la table.","de":"Die Dächer werden von violett zu grau zu rosa. Ein Laden geht auf, dann vierzig. Bastian sieht den leeren Stuhl bei hellem Tageslicht lange an. Dann schiebt er ihn an den Tisch.","zh":"屋顶由紫变灰，又变成玫瑰色。一扇百叶窗打开了，接着是四十扇。巴斯蒂安在大白天里久久地看着那把空椅子，然后把它推回桌下。"}},
+        {"if":"base:dusk_wound","say":{"en":"They’re blue. The doors are blue! … Come here, old man. You look dreadful. I’ve got bread.","pt":"São azuis. As portas são azuis! … Venha cá, meu velho. Você está com uma cara péssima. Eu trouxe pão.","es":"Son azules. ¡Las puertas son azules! … Ven aquí, viejo. Tienes una cara horrible. He traído pan.","fr":"Elles sont bleues. Les portes sont bleues ! … Viens là, mon vieux. Tu as une mine affreuse. J’ai du pain.","de":"Sie sind blau. Die Türen sind blau! … Komm her, Alter. Du siehst furchtbar aus. Ich habe Brot.","zh":"是蓝的，门是蓝的！……过来，老头儿，你气色糟透了。我带了面包。"},"by":"base:nerys"},
+        {"if":"base:dusk_still","say":{"en":"Thank you. I know it isn’t for ever. I only wanted somebody to tell me that it was mine to end. That helps. More than you’d think.","pt":"Obrigado. Sei que não é para sempre. Só queria que alguém me dissesse que cabia a mim terminar. Isso ajuda. Mais do que parece.","es":"Gracias. Sé que no es para siempre. Solo quería que alguien me dijera que me tocaba a mí acabarlo. Eso ayuda. Más de lo que parece.","fr":"Merci. Je sais que ce n’est pas pour toujours. Je voulais seulement qu’on me dise que c’était à moi d’y mettre fin. Ça aide. Plus qu’on ne croit.","de":"Danke. Ich weiß, es ist nicht für immer. Ich wollte nur, dass mir jemand sagt, dass ich es beenden darf. Das hilft. Mehr, als du denkst.","zh":"谢谢。我知道这不会永远。我只是想有人告诉我，该由我来结束它。这很有用，比你想的更有用。"},"by":"base:bastian"},
+        {"if":"base:dusk_still","say":{"en":"I heard. All right. I waited twelve years, I can wait for an old man. But I’m going to paint one of those doors blue.","pt":"Ouvi. Está bem. Esperei doze anos, posso esperar por um velho. Mas vou pintar de azul uma daquelas portas.","es":"Lo he oído. Está bien. He esperado doce años, puedo esperar a un viejo. Pero voy a pintar de azul una de esas puertas.","fr":"J’ai entendu. D’accord. J’ai attendu douze ans, je peux attendre un vieil homme. Mais je vais peindre une de ces portes en bleu.","de":"Ich hab’s gehört. Gut. Ich habe zwölf Jahre gewartet, ich kann auf einen alten Mann warten. Aber eine von den Türen streiche ich blau.","zh":"我听见了。好吧。十二年都等了，等一个老人也没什么。不过我要把其中一扇门漆成蓝色。"},"by":"base:nerys"},
+        {"say":{"en":"H. I know one H who could stop a clock. Hale Oduya keeps the big dial, north of here, where there is no road. There’s a door in the lamplight if you walk without looking for it. Come on.","pt":"H. Conheço uma H capaz de parar um relógio. Hale Oduya guarda o grande mostrador, ao norte daqui, onde não há estrada. Há uma porta na luz dos lampiões, se você andar sem procurá-la. Venha.","es":"H. Conozco a una H capaz de parar un reloj. Hale Oduya guarda la gran esfera, al norte de aquí, donde no hay camino. Hay una puerta en la luz de las farolas, si andas sin buscarla. Ven.","fr":"H. Je connais une H capable d’arrêter une horloge. Hale Oduya garde le grand cadran, au nord d’ici, là où il n’y a pas de route. Il y a une porte dans la lumière des réverbères, si on marche sans la chercher. Viens.","de":"H. Ich kenne eine H, die eine Uhr anhalten kann. Hale Oduya hütet das große Zifferblatt, nördlich von hier, wo keine Straße ist. Im Laternenlicht ist eine Tür, wenn man geht, ohne sie zu suchen. Komm.","zh":"H。能让钟停下的H，我只认识一个：黑尔·奥杜亚，她守着大钟盘，就在这儿北边，没有路的地方。只要你走着却不去找，灯光里就会有一扇门。来吧。"},"by":"base:marisol"},
+        {"give":{"gift":"base:plum_dusk","count":3}},
+        {"goal":{"en":"Dusk City has its answer. North, where there is no road, somebody is selling something","pt":"A Cidade do Crepúsculo tem sua resposta. Ao norte, onde não há estrada, alguém vende alguma coisa","es":"La Ciudad del Ocaso tiene su respuesta. Al norte, donde no hay camino, alguien vende algo","fr":"La Cité du Crépuscule a sa réponse. Au nord, là où il n’y a pas de route, quelqu’un vend quelque chose","de":"Dämmerstadt hat seine Antwort. Im Norden, wo keine Straße ist, verkauft jemand etwas","zh":"黄昏城有了答案。北边没有路的地方，有人在卖东西"}}
+      ]
+    },
+    {
+      "id": "base:for_two",
+      "name": {"en":"A Table for Two","pt":"Mesa para dois","es":"Mesa para dos","fr":"Une table pour deux","de":"Ein Tisch für zwei","zh":"双人桌"},
+      "start": {"when":"finished","quest":"base:letter"},
+      "steps": [
+        {"goal":{"en":"Nerys wants to ask you something","pt":"Nerys quer perguntar uma coisa","es":"Nerys quiere preguntarte algo","fr":"Nerys veut te demander quelque chose","de":"Nerys möchte dich etwas fragen","zh":"妮瑞丝想问你一件事"}},
+        {"until":{"when":"talked","person":"base:nerys"}},
+        {"say":{"en":"He never eats the second plate. I bring bread for one, and he cuts it in two. Would you ask him if I might sit there? I can’t. I’d cry before the soup.","pt":"Ele nunca come o segundo prato. Levo pão para um, e ele corta em dois. Você perguntaria se posso me sentar ali? Eu não consigo. Choraria antes da sopa.","es":"Nunca se come el segundo plato. Llevo pan para uno, y lo parte en dos. ¿Le preguntarías si puedo sentarme ahí? Yo no puedo. Lloraría antes de la sopa.","fr":"Il ne mange jamais la deuxième assiette. J’apporte du pain pour un, et il le coupe en deux. Tu lui demanderais si je peux m’asseoir là ? Moi, je n’y arrive pas. Je pleurerais avant la soupe.","de":"Den zweiten Teller isst er nie. Ich bringe Brot für einen, und er schneidet es in zwei. Fragst du ihn, ob ich da sitzen darf? Ich kann nicht. Ich würde vor der Suppe weinen.","zh":"第二份他从来不吃。我带一个人的面包，他总切成两半。你能帮我问问，我可不可以坐在那儿吗？我问不出口，汤还没上我就会哭。"},"by":"base:nerys"},
+        {"goal":{"en":"Ask Bastian about the second chair","pt":"Pergunte a Bastian sobre a segunda cadeira","es":"Pregunta a Bastian por la segunda silla","fr":"Parle à Bastian de la deuxième chaise","de":"Frag Bastian nach dem zweiten Stuhl","zh":"问问巴斯蒂安那第二把椅子"}},
+        {"until":{"when":"talked","person":"base:bastian"}},
+        {"say":{"en":"In her chair? … Ines would have had that girl at the table years ago. She’d have been so cross with me. Tell her seven o’clock. She’ll laugh. Tell her to bring her own spoon.","pt":"Na cadeira dela? … Inês teria posto essa moça à mesa há anos. Estaria tão zangada comigo. Diga que é às sete horas. Ela vai rir. Diga que traga sua própria colher.","es":"¿En su silla? … Inés habría sentado a esa chica a la mesa hace años. Estaría enfadadísima conmigo. Dile que a las siete. Se reirá. Dile que traiga su cuchara.","fr":"Sur sa chaise ? … Inès aurait invité cette petite depuis des années. Elle m’en aurait tellement voulu. Dis-lui sept heures. Elle va rire. Dis-lui d’apporter sa cuillère.","de":"Auf ihrem Stuhl? … Ines hätte die junge Frau schon vor Jahren an den Tisch geholt. Sie wäre so böse auf mich. Sag ihr: sieben Uhr. Sie wird lachen. Sag ihr, sie soll ihren eigenen Löffel mitbringen.","zh":"坐她的椅子？……换了伊内丝，好几年前就请那姑娘上桌了。她准会狠狠骂我。告诉她七点来。她会笑的。让她自己带勺子。"},"by":"base:bastian"},
+        {"set":"base:dusk_friend"},
+        {"give":{"gift":"base:plum_dusk","count":2}}
+      ]
     }
   ],
   "phases": [
@@ -1267,6 +1529,20 @@
       "areas": ["base:noon_town"],
       "quests": ["base:vote"],
       "after": "base:morning"
+    },
+    {
+      "id": "base:afternoon",
+      "name": {"en":"Chapter 4: Cooling Down","pt":"Capítulo 4: Esfriar","es":"Capítulo 4: Enfriar","fr":"Chapitre 4 : Refroidir","de":"Kapitel 4: Abkühlen","zh":"第四章：冷却"},
+      "areas": ["base:kiln_quarter"],
+      "quests": ["base:cooling"],
+      "after": "base:noon"
+    },
+    {
+      "id": "base:dusk",
+      "name": {"en":"Chapter 5: Ten to Nine","pt":"Capítulo 5: Dez para as nove","es":"Capítulo 5: Las nueve menos diez","fr":"Chapitre 5 : Neuf heures moins dix","de":"Kapitel 5: Zehn vor neun","zh":"第五章：八点五十分"},
+      "areas": ["base:dusk_city"],
+      "quests": ["base:letter"],
+      "after": "base:afternoon"
     }
   ]
 }
