@@ -8,7 +8,7 @@ A creature-collecting story. In Dawn Valley the sun is always about to rise. You
 
 ## Install and start
 
-Install it with `omarchy games vibes install https://github.com/JoaoGFarias/omarchy-hourlings-game.git`. Start it from the app launcher (Game Vibes) or with `omarchy games vibes launch hourlings`. It saves by itself.
+Install it with `omarchy games vibes install https://github.com/lantern-row-games/omarchy-hourlings-game.git`. Start it from the app launcher (Game Vibes) or with `omarchy games vibes launch hourlings`. It saves by itself.
 
 - **Title:** Space begins or continues; **Opponents** (Gentle, Normal, Hard); **Packs**; **Codes**; **New game** (press twice).
 - **Options:** press **O** on the title or pause screen. **Language**, **Movement** (As the system says, Less, Full), **Glow** (On, Off; dark themes only), **Sound**, **Music**, **Log**. **Esc** goes back. Changing the language reloads the game.
