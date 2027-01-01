@@ -1,1 +1,78 @@
-../examples/moonmarsh.json
+{
+  "format": 1,
+  "id": "moonmarsh",
+  "version": "1.0.0",
+  "name": { "en": "Moon Marsh", "pt": "Brejo da Lua", "es": "Marisma de la Luna", "fr": "Marais de la Lune", "de": "Mondmoor", "zh": "月沼" },
+  "about": { "en": "An example pack: one marsh, one bird, one move, one small quest.", "pt": "Um pacote de exemplo: um brejo, um pássaro, um golpe, uma pequena missão.", "es": "Un paquete de ejemplo: una marisma, un pájaro, un movimiento y una misión pequeña.", "fr": "Un paquet d’exemple : un marais, un oiseau, une attaque, une petite quête.", "de": "Ein Beispielpaket: ein Moor, ein Vogel, ein Zug, eine kleine Aufgabe.", "zh": "示例扩展包：一片沼泽、一只鸟、一个招式、一个小任务。" },
+  "authors": ["Hourlings"],
+  "license": "CC0-1.0",
+  "requires": { "base": ">=1.0.0 <2.0.0" },
+  "creatures": [
+    {
+      "id": "moonmarsh:bitternight",
+      "num": 1,
+      "name": { "en": "Bitternight", "zh": "夜沼鹭" },
+      "about": { "en": "It stands so still that the reeds ask it for directions.", "pt": "Fica tão parado que os juncos lhe pedem informações.", "es": "Se queda tan quieto que los juncos le preguntan el camino.", "fr": "Il se tient si immobile que les roseaux lui demandent leur chemin.", "de": "Er steht so still, dass das Schilf ihn nach dem Weg fragt.", "zh": "它站得一动不动，连芦苇都来向它问路。" },
+      "types": ["base:hush", "base:dew"],
+      "stats": { "hp": 72, "might": 66, "guard": 76, "speed": 66 },
+      "trait": "base:light_sleeper",
+      "moves": [[1, "base:hush_now"], [1, "base:drip_tap"], [3, "base:pot_knock"], [5, "moonmarsh:reed_song"], [11, "base:splash_step"], [15, "base:midnight_bell"]],
+      "likes": [{ "when": "waited", "times": 2 }],
+      "gift": "base:honey_crumb",
+      "look": {
+        "plan": "bird",
+        "palette": ["#3d5a80", "#7fd8cf", "#f6e7b4", "#ffcf6b"],
+        "body": { "w": 0.85, "h": 1.2, "round": 0.4 },
+        "parts": [{ "kind": "ears", "shape": "reed", "size": 1.1, "colour": 1 }, { "kind": "wings", "shape": "feather", "size": 1, "colour": 1 }, { "kind": "eyes", "shape": "sleepy", "size": 1.1 }, { "kind": "snout", "shape": "bill", "size": 1.1, "colour": 3 }, { "kind": "tail", "shape": "fan", "size": 0.6 }],
+        "pattern": { "kind": "stripes", "colour": 1, "amount": 0.4 },
+        "idle": { "kind": "sway", "speed": 0.6 }
+      }
+    }
+  ],
+  "moves": [
+    { "id": "moonmarsh:reed_song", "num": 1, "name": { "en": "Reed Song", "pt": "Canto dos Juncos", "es": "Canto de juncos", "fr": "Chant des roseaux", "de": "Schilflied", "zh": "芦苇之歌" }, "type": "base:hush", "power": 40, "breath": 4, "effects": [{ "do": "status", "to": "foe", "status": "drowsy", "turns": 2 }], "show": { "kind": "rings", "colour": "#7fd8cf" } }
+  ],
+  "areas": [
+    {
+      "id": "moonmarsh:marsh",
+      "name": { "en": "Moon Marsh", "pt": "Brejo da Lua", "es": "Marisma de la Luna", "fr": "Marais de la Lune", "de": "Mondmoor", "zh": "月沼" },
+      "sky": ["#141a3c", "#3a4a8c", "#7f8fd0"],
+      "ground": { "grass": "#3f6a6a", "path": "#8d93b8", "water": "#6fa8d8", "leaf": "#2f5560", "flower": "#cfd8ff", "hill": "#2c3768" },
+      "mist": 0.6,
+      "level": [5, 7],
+      "link": { "from": "base:dawn_valley", "side": "north" },
+      "signs": [{ "en": "Moon Marsh. Please whisper.", "pt": "Brejo da Lua. Fale baixinho.", "es": "Marisma de la Luna. Habla en voz baja.", "fr": "Marais de la Lune. Chuchotez, s’il vous plaît.", "de": "Mondmoor. Bitte flüstern.", "zh": "月沼。请轻声说话。" }],
+      "legend": { "^": "hill", "#": "trees", ".": "grass", ",": "path", "~": "water", "=": "bridge", "r": "reeds", "*": "flowers", "s": "sign", "C": "camp", "R": "moonmarsh:bitternight" },
+      "map": [
+        "^^^^^^^^^^^^^^^^^^",
+        "^##....r~~r....##^",
+        "^#..*..r~~r..*..#^",
+        "^....rr~~~~rr....^",
+        "^..rr~~~~~~~~rr..^",
+        "^.r~~~~~=~~~~~r..^",
+        "^.r~~~~r=r~~~~r..^",
+        "^..rr~~r=r~~rr...^",
+        "^....rrr=rrr..*..^",
+        "^#...*..,...R...#^",
+        "^##..C..,s.....##^",
+        "^^^^^^^,,,^^^^^^^^"
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "moonmarsh:quiet_please",
+      "name": { "en": "Quiet, Please", "pt": "Silêncio, por favor", "es": "Silencio, por favor", "fr": "Silence, s’il vous plaît", "de": "Ruhe, bitte", "zh": "请安静" },
+      "start": { "when": "enter_area", "area": "moonmarsh:marsh" },
+      "steps": [
+        { "say": { "en": "Something is singing the marsh to sleep, one reed at a time.", "pt": "Algo está cantando para o brejo dormir, um junco de cada vez.", "es": "Algo está durmiendo la marisma con su canto, junco a junco.", "fr": "Quelque chose endort le marais en chantant, un roseau après l’autre.", "de": "Etwas singt das Moor in den Schlaf, Halm für Halm.", "zh": "有什么东西正用歌声哄沼泽入睡，一根芦苇接着一根。" } },
+        { "goal": { "en": "Invite the bird that sings in the reeds", "pt": "Convide o pássaro que canta nos juncos", "es": "Invita al pájaro que canta en los juncos", "fr": "Invitez l’oiseau qui chante dans les roseaux", "de": "Lade den Vogel ein, der im Schilf singt", "zh": "邀请在芦苇丛中歌唱的那只鸟" } },
+        { "until": { "when": "recruited", "creature": "moonmarsh:bitternight" } },
+        { "give": { "gift": "base:honey_crumb", "count": 3 } }
+      ]
+    }
+  ],
+  "patches": [
+    { "target": "base:dawn_valley", "op": "append", "path": "signs", "value": { "en": "North: Moon Marsh. Bring a blanket.", "pt": "Norte: Brejo da Lua. Traga um cobertor.", "es": "Norte: Marisma de la Luna. Trae una manta.", "fr": "Nord : Marais de la Lune. Prenez une couverture.", "de": "Norden: Mondmoor. Bring eine Decke mit.", "zh": "北：月沼。带条毯子。" } }
+  ]
+}

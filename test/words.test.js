@@ -10,6 +10,10 @@ const WORDS = new Function(
 const forms = entry => (typeof entry === 'string' ? [entry] : Object.values(entry));
 const gaps = entry => [...new Set(forms(entry).flatMap(text => text.match(/\{[^}]+\}/g) ?? []))].sort().join(' ');
 
+test('the pack the tests use is the example', () => {
+  assert.equal(read('../testlib/moonmarsh.json'), read('../examples/moonmarsh.json'));
+});
+
 test('the game speaks every language the shared words do', () =>
   assert.deepEqual(Object.keys(WORDS.OWN).sort(), Object.keys(WORDS.SHARED_WORDS).sort()));
 for (const [name, all] of [
