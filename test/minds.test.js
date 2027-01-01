@@ -1,5 +1,4 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { active, beginMatch, blow, choices, makeFighter, play } from '../src/battle.js';
 import { MINDS, ahead, decide, settleOn, standing_, view, worth } from '../src/minds.js';
 import { dice } from '../testlib/balance.js';
