@@ -16,6 +16,8 @@ Six regions and the place where they meet, seven chapters, 30 Hourlings, and an 
 
 The [story](docs/STORY.md) and the [walkthrough](docs/WALKTHROUGH.md) give everything away. [TECHNICAL.md](docs/TECHNICAL.md) says how it is built.
 
+**[Play in the browser](https://lantern-row-games.github.io/hourlings/)**, with nothing to install. It needs a keyboard, a mouse or a gamepad.
+
 ## Install
 
 ```bash
