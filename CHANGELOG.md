@@ -4,6 +4,8 @@ Numbers are MAJOR.MINOR.PATCH. MAJOR: something saved or shared from before no l
 
 ## Next
 
+## 1.1.0 (2027-01-02)
+
 - Houses, mills and trees open where they would hide you or whoever you can talk to.
 - In a talk you step beside the other person, and the camera shows you both clear of the words, in windows of every shape.
 - At the end of a chapter the clock strikes before the page comes. Space goes on.
