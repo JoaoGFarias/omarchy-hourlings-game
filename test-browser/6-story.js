@@ -62,9 +62,31 @@ async () => {
   visit('base:marisol');
   talks();
   out.marisol = T.g.won.includes('base:marisol_dawn');
+  // The clock strikes first, with nothing over it; then, by itself, the page.
+  out.moment = T.state === 'ending' && !document.querySelector('.screen.show') && !!T.ending && !T.ending.last;
+  for (let i = 0; i < 100 && T.state === 'ending'; i++) await wait(100);
   out.ended = T.state === 'won' && $('over-detail').textContent.length > 20;
   $('again').click();
-  out.goesOn = T.state === 'playing' && T.layer === null && T.g.team.length === 2;
+  out.goesOn = T.state === 'playing' && T.layer === null && T.g.team.length === 2 && !T.ending;
+  // The end of the whole story has a page of its own, with what became of each hour. A main key goes straight to it.
+  T.goto('base:dial', 19, 22, ['base:home', 'base:dawn_shared', 'base:noon_dusk']);
+  T.end('base:six_hands');
+  out.grand = T.state === 'ending' && T.ending.last;
+  await wait(800);
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' }));
+  dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ' }));
+  for (let i = 0; i < 40 && T.state === 'ending'; i++) await wait(50);
+  const told = [...$('roll').children].map(li => li.textContent);
+  out.roll =
+    T.state === 'won' &&
+    told.length === 6 &&
+    told[0].includes(T.words.fate_shared) &&
+    told[1].includes(T.words.fate_stays) &&
+    told[2].includes(T.words.fate_moves);
+  out.otherTitle = $('over-title').textContent === T.words.storyDone && $('over').classList.contains('grand');
+  $('again').click();
+  await wait(200);
+  out.putBack = T.state === 'playing' && !T.ending && !$('over').classList.contains('grand');
   T.show('title');
   localStorage.clear();
   if (!still) localStorage.setItem('still', 'yes');

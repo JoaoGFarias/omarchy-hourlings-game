@@ -39,6 +39,12 @@
   .layer input:not([type=file]), .layer textarea { font: 14px ui-monospace, monospace; color: var(--text); background: var(--background); border: 1px solid var(--edge); border-radius: 8px; padding: 7px 10px; box-sizing: border-box; } .layer textarea { width: 100%; resize: vertical; }
   @media (max-width: 760px), (max-height: 520px) { .layer .box { padding: 10px 12px; font-size: 14px; } .layer button { font-size: 13px; padding: 5px 9px; } #talk canvas { width: 64px !important; height: 64px !important; } #talk .words { font-size: 15px; } #match .dial { display: none; } .ends { gap: 6px; } .card, .foeside { width: 48vw; } .card, .trust { padding: 6px 8px; font-size: 12px; } .top b { font-size: 13px; } .breath i { display: none; } .grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 5px; } #match, #talk, #book, #pick { padding: 6px; } #hud, #panel button, #tip { font-size: 13px; } #panel { inset: auto 6px 6px 6px; gap: 4px; } #hud { inset: 6px 6px auto 6px; } .deck .line { font-size: 14px; margin: 2px 0; } #match-note { font-size: 12px; } #herald { font-size: 16px; } }
   @media (max-height: 420px) { #title .row { margin: 3px 0; } #hud > span, #tip { padding: 3px 8px; } #panel { gap: 5px; } #panel button { padding: 3px 6px; font-size: 12px; } #herald { top: 38px; } }
+  /* The page after the last chapter lies low, and leaves the Dial in sight. */
+  #over.grand { place-items: end center; background: none; } #over.grand > div { margin: 14px; padding: 16px 28px; max-width: 1100px; max-height: 62vh; overflow: auto; box-sizing: border-box; border: 2px solid var(--accent); } #over.grand h1 { font-size: clamp(22px, 4.4vw, 46px); margin-bottom: 8px; } #over.grand p { font-size: 16px; margin: 5px 0; }
+  #roll { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 8px 14px; text-align: start; font-size: 15px; } #roll li { display: flex; align-items: center; gap: 10px; } #roll b { display: block; color: var(--bright); }
+  @media (max-height: 520px) { #over.grand > div { margin: 6px; padding: 6px 12px; max-height: 76vh; } #over.grand h1 { font-size: 19px; margin-bottom: 2px; } #over.grand p { font-size: 12px; margin: 2px 0; } #roll { grid-template-columns: repeat(3, 1fr); font-size: 11px; gap: 3px 10px; margin: 5px 0; } #roll svg { width: 18px; height: 18px; } }
+  /* In a low window the talk leaves the left side to those who talk. */
+  @media (max-height: 520px) and (min-aspect-ratio: 5/4) { #talk { place-items: end end; } #talk .box { width: min(56vw, 560px); max-height: calc(100vh - 12px); overflow: auto; } #talk canvas { display: none; } #herald { left: 21%; max-width: 38vw; box-sizing: border-box; padding: 6px 12px; } }
   [hidden] { display: none !important; }
   #title h1 { margin-bottom: 6px; } #title p { margin: 5px 0; } #title .row { margin: 9px 0; }
   #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
@@ -74,6 +80,7 @@
 <div id="over" class="screen"><div>
   <h1 id="over-title"></h1>
   <p id="over-detail"></p>
+  <ul id="roll" hidden></ul>
   <p id="over-best" class="key"></p>
   <button id="again" class="plain" data-say="again"></button>
 </div></div>
@@ -421,6 +428,12 @@ const WORDS = {
     later: 'Later',
     chapterDone: 'THE CLOCK HAS SPOKEN',
     chapterSays: '{quest} is over. Creatures that joined you: {n}. The road stays open: go on whenever you like.',
+    storyDone: 'THE HOURS GO ROUND',
+    storySays:
+      '{quest} is over, and the story is told. Creatures that joined you: {n}. Everybody is home. Go and see them, whenever you like.',
+    fate_moves: 'moves on',
+    fate_stays: 'stands still',
+    fate_shared: 'has an hour of its own',
     newKey: 'New game {N}',
     newSure: 'Your game would be lost. Once more to start anew {N}',
     skillWord: 'Opponents',
@@ -727,6 +740,12 @@ const WORDS = {
     later: 'Depois',
     chapterDone: 'O RELÓGIO FALOU',
     chapterSays: '{quest} terminou. Criaturas que se juntaram a você: {n}. A estrada continua aberta: siga quando quiser.',
+    storyDone: 'AS HORAS DÃO A VOLTA',
+    storySays:
+      '{quest} terminou, e a história está contada. Criaturas que se juntaram a você: {n}. Todos estão em casa. Visite-os quando quiser.',
+    fate_moves: 'segue em frente',
+    fate_stays: 'fica parado',
+    fate_shared: 'tem uma hora só sua',
     newKey: 'Novo jogo {N}',
     newSure: 'Seu jogo seria perdido. Mais uma vez para recomeçar {N}',
     skillWord: 'Adversários',
@@ -1033,6 +1052,12 @@ const WORDS = {
     later: 'Más tarde',
     chapterDone: 'EL RELOJ HA HABLADO',
     chapterSays: '{quest} ha terminado. Criaturas que se te unieron: {n}. El camino sigue abierto: continúa cuando quieras.',
+    storyDone: 'LAS HORAS DAN LA VUELTA',
+    storySays:
+      '{quest} ha terminado, y la historia está contada. Criaturas que se te unieron: {n}. Todos están en casa. Ve a verlos cuando quieras.',
+    fate_moves: 'sigue adelante',
+    fate_stays: 'se queda quieto',
+    fate_shared: 'tiene una hora propia',
     newKey: 'Partida nueva {N}',
     newSure: 'Se perdería tu partida. Otra vez para empezar de cero {N}',
     skillWord: 'Rivales',
@@ -1339,6 +1364,12 @@ const WORDS = {
     later: 'Plus tard',
     chapterDone: 'L’HORLOGE A PARLÉ',
     chapterSays: '{quest} est terminé. Créatures qui vous ont rejoint : {n}. La route reste ouverte : continuez quand vous voulez.',
+    storyDone: 'LES HEURES FONT LE TOUR',
+    storySays:
+      '{quest} est terminé, et l’histoire est racontée. Créatures qui vous ont rejoint : {n}. Tout le monde est chez soi. Allez les voir quand vous voulez.',
+    fate_moves: 'le temps avance',
+    fate_stays: 'le temps s’arrête',
+    fate_shared: 'garde une heure à soi',
     newKey: 'Nouvelle partie {N}',
     newSure: 'Votre partie serait perdue. Encore une fois pour recommencer {N}',
     skillWord: 'Adversaires',
@@ -1646,6 +1677,12 @@ const WORDS = {
     later: 'Später',
     chapterDone: 'DIE UHR HAT GESPROCHEN',
     chapterSays: '{quest} ist zu Ende. Wesen, die sich dir anschlossen: {n}. Der Weg bleibt offen: Geh weiter, wann du willst.',
+    storyDone: 'DIE STUNDEN GEHEN RUNDUM',
+    storySays:
+      '{quest} ist zu Ende, und die Geschichte ist erzählt. Wesen, die sich dir anschlossen: {n}. Alle sind zu Hause. Besuch sie, wann du willst.',
+    fate_moves: 'geht weiter',
+    fate_stays: 'steht still',
+    fate_shared: 'hat eine eigene Stunde',
     newKey: 'Neues Spiel {N}',
     newSure: 'Dein Spiel ginge verloren. Noch einmal für den Neuanfang {N}',
     skillWord: 'Gegner',
@@ -1952,6 +1989,11 @@ const WORDS = {
     later: '以后再说',
     chapterDone: '钟声已响',
     chapterSays: '“{quest}”结束了。加入你的时灵：{n}。路依然开着，随时可以继续。',
+    storyDone: '时辰周而复始',
+    storySays: '“{quest}”结束了，故事也讲完了。加入你的时灵：{n}。大家都回家了，随时可以去看看他们。',
+    fate_moves: '继续前行',
+    fate_stays: '停在原处',
+    fate_shared: '留出自己的一小时',
     newKey: '新游戏 {N}',
     newSure: '现有进度会丢失。再按一次重新开始 {N}',
     skillWord: '对手',
@@ -5129,6 +5171,18 @@ function route(area, from, to) {
   return null;
 }
 
+// Where you stand to talk with somebody: beside them, so that neither hides the other. It is the nearest open spot a few
+// steps away where none of the others stands, or where you are, when that is beside them already or there is no such spot.
+function beside(area, from, at, others = []) {
+  if (Math.abs(from.x - at.x) >= 0.9) return { x: from.x, y: from.y };
+  const spots = [-1, 1].flatMap(side => [0, 1, -1].map(y => ({ x: at.x + side, y: at.y + y })));
+  const near = spots
+    .filter(({ x, y }) => free(area, x, y) && !others.some(one => one.x === x && one.y === y) && route(area, from, { x, y })?.length <= 4)
+    .map(spot => ({ ...spot, far: Math.hypot(spot.x - from.x, spot.y - from.y) + Math.abs(spot.y - at.y) }))
+    .sort((a, b) => a.far - b.far)[0];
+  return near ? { x: near.x, y: near.y } : { x: from.x, y: from.y };
+}
+
 // What is in an area now: people, creatures that are up, gifts not yet taken, signs and camps.
 function things(content, game) {
   const area = content.areas.get(game.area);
@@ -5288,6 +5342,31 @@ function talk(content, game, id) {
   const { lines } = content.people.get(id);
   return show.length ? show : [{ do: 'say', by: id, text: (lines.find(line => !line.if || holds(game, line.if)) ?? lines.at(-1)).say }];
 }
+
+// The chapter a quest ends, if it ends one: which one it is, counted from 1, and whether its pack tells no further.
+function chapterOf(content, quest) {
+  const all = [...content.phases.values()];
+  const phase = all.find(one => one.quests.includes(quest));
+  if (!phase) return null;
+  const own = all.filter(one => one.id.split(':')[0] === phase.id.split(':')[0]);
+  const n = own.indexOf(phase) + 1;
+  return { n, last: n === own.length };
+}
+
+// What became of the six hours, once the last pin is in: each one moves, stays, or is shared between those who asked.
+const FATES = [
+  ['dawn_valley', 'dawn_shared', 'dawn_wound'],
+  ['terraces', 'terrace_shared', 'terrace_wound'],
+  ['noon_town', 'noon_shared', 'noon_dusk'],
+  ['kiln_quarter', 'kiln_shared', 'kiln_wound'],
+  ['dusk_city', 'dusk_shared', 'dusk_wound'],
+  ['night_market', 'market_shared', 'market_wound'],
+];
+const fates = game =>
+  FATES.map(([area, shared, moves]) => ({
+    area: `base:${area}`,
+    fate: holds(game, `base:${shared}`) ? 'shared' : holds(game, `base:${moves}`) ? 'moves' : 'stays',
+  }));
 
 // What to do now, from the newest quest that isn't done.
 function goals(content, game) {
@@ -7532,6 +7611,7 @@ let _sunDisc = null;
 let _mists = [];
 let _turning = [];
 let _ripples = null;
+let _clockHands = null; // of the clock tower in this area: { x, y, short, long }
 const _noise = (x, y) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -7638,6 +7718,60 @@ function paintSky(colors, light, high) {
   _paperTone.set('#e9e6ef').lerp(new THREE.Color(light.air ?? '#e9e6ef'), 0.28);
 }
 
+// Whatever stands between the camera and somebody you have to see opens there: its points are left out in a soft round
+// patch, like paper held to the light. _open holds up to two such places: where, and how strongly (w, from 0 to 1).
+const _open = { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] };
+const _openWide = { value: 1 };
+function opens(material, above = -9) {
+  const from = { value: above }; // only what is higher than this opens: of the ground, what rises
+  material.userData.above = from;
+  material.onBeforeCompile = shader => {
+    shader.uniforms.openAt = _open;
+    shader.uniforms.openWide = _openWide;
+    shader.uniforms.openAbove = from;
+    shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vAt;\nvoid main() {').replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+      vec4 at_ = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        at_ = instanceMatrix * at_;
+      #endif
+      vAt = (modelMatrix * at_).xyz;`,
+    );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        'void main() {',
+        'varying vec3 vAt;\nuniform vec4 openAt[2];\nuniform float openWide;\nuniform float openAbove;\nvoid main() {',
+      )
+      .replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>
+        float gone = 0.0;
+        for (int i = 0; i < 2; i++) {
+          vec4 o = openAt[i];
+          float before = vAt.z - o.z;
+          if (o.w <= 0.0 || before <= 0.0 || vAt.y < openAbove) continue;
+          // Where the line from the camera through this point passes the one behind it.
+          vec2 off = mix(cameraPosition, vAt, (o.z - cameraPosition.z) / (vAt.z - cameraPosition.z)).xy - o.xy;
+          float far = length(off / vec2(1.05, 1.45)) / openWide;
+          gone = max(gone, o.w * (1.0 - smoothstep(0.8, 1.15, far)) * smoothstep(0.0, 0.03, before));
+        }
+        if (gone > fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) + 0.001) discard;`,
+      );
+  };
+  return material;
+}
+
+// Opens what stands in front of these figures (or spots); soon: how far towards that in this picture, 1 is at once.
+function openFor(all, soon, wide = 1) {
+  _openWide.value = wide;
+  _open.value.forEach((o, i) => {
+    const on = all[i];
+    if (on) o.set(on.x, on.y, on.z, o.w);
+    o.w += ((on ? 1 : 0) - o.w) * soon;
+  });
+}
+
 // Many small things of one shape and one material, each with its own place and colour.
 function scatter(group, geometry, material, all, shadow = false) {
   if (!all.length) return;
@@ -7737,8 +7871,9 @@ function layGround(EDGE, high, wide, lift, tileColor, land) {
   earth.setAttribute('position', new THREE.Float32BufferAttribute(spots_, 3));
   earth.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
   earth.computeVertexNormals();
-  const floor = new THREE.Mesh(earth, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
+  const floor = new THREE.Mesh(earth, opens(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }), 0.25));
   floor.receiveShadow = true;
+  floor.userData.ground = true;
   land.add(floor);
 }
 
@@ -7779,6 +7914,7 @@ function layWater(hue, wide, high, area, land) {
   pond.rotation.x = -Math.PI / 2;
   pond.position.set(wide / 2 - 0.5, -0.13, high / 2 + 0.5);
   pond.receiveShadow = true;
+  pond.userData.ground = true;
   if (area.map.some(row => [...row].some(char => ['water', 'bridge'].includes(area.legend[char])))) land.add(pond);
 }
 
@@ -7965,6 +8101,7 @@ function buildLand(content, g) {
   const EDGE = 9;
   _mists = [];
   _turning = [];
+  _clockHands = null;
   const kind = (x, y) => {
     const t = area.legend[area.map[y]?.[x]] ?? 'hill';
     return t.includes(':') ? 'grass' : t;
@@ -8059,6 +8196,9 @@ function buildLand(content, g) {
       else if (here === 'clock') tower(land, x, y, now.going, TOWERS[style] ?? TOWERS.village);
     }
   drawGrown(land, grown, glow);
+  land.traverse(one => {
+    if (one.isMesh && !one.userData.ground && one.material.depthWrite) opens(one.material);
+  });
   hangMist(now, wide, high, land);
   scene.add(land);
 }
@@ -8154,8 +8294,9 @@ function tower(land, x, y, going, [body, roof, band]) {
     land.add(h);
     return h;
   };
-  hand(0.2, 0.06, -2.65);
+  const short = hand(0.2, 0.06, -2.65);
   const long = hand(0.31, 0.04, 0.3);
+  _clockHands = { x, y, short, long };
   if (going)
     _turning.push(t => {
       long.rotation.z = 0.3 - (Math.floor(t) * TAU) / 60;
@@ -8239,7 +8380,9 @@ function shine(land, lights, glow) {
     plane.rotateX(-Math.PI / 2);
     return new THREE.InstancedMesh(
       plane,
-      new THREE.MeshBasicMaterial({ map, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
+      opens(
+        new THREE.MeshBasicMaterial({ map, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
+      ),
       wide.length,
     );
   };
@@ -8499,7 +8642,10 @@ function pictureOf(canvas) {
 // open and shut: the picture with eyes open, and with them closed.
 function figure(open_, shut_ = null, size = 1.9, idle = { kind: 'breathe', speed: 1 }) {
   const group = new THREE.Group();
-  const paper_ = new THREE.Mesh(_sheet, new THREE.MeshBasicMaterial({ map: pictureOf(open_), alphaTest: 0.45, side: THREE.DoubleSide }));
+  const paper_ = new THREE.Mesh(
+    _sheet,
+    opens(new THREE.MeshBasicMaterial({ map: pictureOf(open_), alphaTest: 0.45, side: THREE.DoubleSide })),
+  );
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 0.5),
     new THREE.MeshBasicMaterial({ map: _shade, transparent: true, depthWrite: false }),
@@ -8725,6 +8871,141 @@ function moveWorld(t) {
   if (calm()) return;
   _ripples.offset.set(t * 0.012, Math.sin(t * 0.3) * 0.03);
   for (const m of _mists) m.position.x = m.userData.x + Math.sin(t * m.userData.speed + m.userData.i) * 1.6;
+}
+// ---- The end of a chapter, and the end of the whole story, as they are seen before the page with the words.
+// The clock of the region strikes, once for each chapter so far; if your choice wound it, its hands run. After the last
+// chapter the camera rises over the Dial, all six hours pass over the sky, and each leaves its ring on the floor.
+// ending is there from the last word of the chapter until you go on: { view, draw, spot }.
+let ending = null;
+const lastMoment = () => (calm() ? 2 : ending?.last ? 6 : 3.6);
+const _eased = k => {
+  const t = clamp(k, 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+// A ring of light on the ground round a clock.
+function _lightRing(x, z, tint, wide) {
+  const flat = new THREE.RingGeometry(0.9, 1, 72);
+  flat.rotateX(-Math.PI / 2);
+  const ring = new THREE.Mesh(
+    flat,
+    new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false }),
+  );
+  ring.position.set(x, 0.07, z);
+  ring.userData.wide = wide;
+  ring.visible = false;
+  scene.add(ring);
+  return ring;
+}
+
+// One light between two, for a sky that runs through the hours.
+const _skyOf = ({ sky, light }) => ({
+  sky: sky.length === 2 ? [sky[0], blend(sky[0], sky[1], 0.6), sky[1]] : sky,
+  light: { sun: '#fff1dc', air: '#fff2f4', strong: 1, soft: 1, high: 0.82, side: 0.75, night: false, ...light },
+});
+
+function _paintBetween(a, b, k) {
+  const mixed = (from, to) => `#${new THREE.Color(from).lerp(new THREE.Color(to), k).getHexString()}`;
+  const between = name => a.light[name] + (b.light[name] - a.light[name]) * k;
+  paintSky(
+    a.sky.map((hex, i) => mixed(hex, b.sky[i])),
+    {
+      sun: mixed(a.light.sun, b.light.sun),
+      air: mixed(a.light.air, b.light.air),
+      strong: between('strong'),
+      soft: between('soft'),
+      high: between('high'),
+      side: between('side'),
+      night: (k < 0.5 ? a : b).light.night,
+    },
+    1,
+  );
+}
+
+function beginEnding({ n, last }) {
+  endEnding();
+  const { going } = mood(world.content, game);
+  const clock = _clockHands;
+  const { x, y } = clock ?? game;
+  const strokes = last ? 6 : n;
+  const gap = last ? 0.75 : Math.min(0.5, 2 / n);
+  const tints = DIAL.map(type => HOURS[type][0]);
+  const rings = Array.from({ length: strokes }, (_, i) =>
+    _lightRing(x, y - 0.2, last ? tints[i] : tints[(n - 1) % 6], last ? 4.2 + i * 2.1 : 2.2 + i * 0.9),
+  );
+  const skies = last
+    ? [...fates(game).map(one => mood(world.content, { ...game, area: one.area })), mood(world.content, game)].map(_skyOf)
+    : [];
+  let struck = 0;
+
+  const strike = i => {
+    sound(last ? [392, 440, 494, 587, 659, 784][i] : 330, 1.1, 'sine', last ? [392, 440, 494, 587, 659, 784][i] : 327, 0.2);
+    sound(last ? 196 : 165, 1.5, 'triangle', last ? 196 : 164, 0.12);
+    if (calm()) return;
+    if (clock) burst(going ? 'rays' : 'rings', last ? tints[i] : '#ffe9a8', new THREE.Vector3(x, 2.1, y + 0.5), going ? 12 : 6);
+    for (const { f, thing } of folk.values()) if (thing.kind !== 'gifts' && (last || (going && i === 0))) f.hop = 1;
+    if (last || (going && i === 0)) me_.hop = 1;
+  };
+
+  ending = {
+    last,
+    rings,
+    spot: { x, y: clock ? 2 : 1, z: y + 0.45 },
+    view() {
+      const k = calm() ? 1 : _eased(((state === 'ending' ? sinceEnd() : 99) - 0.4) / 4.4);
+      return last
+        ? { at: [x, 3 + k * 23, y + 7 + k * 15, x, 1.8 - k * 1.8, y - k * 0.5], off: [0, state === 'ending' ? 0 : 0.24] }
+        : { at: [x + 0.8, clock ? 2.9 : 2.2, y + 5.6, x, clock ? 1.85 : 1, y] };
+    },
+    draw() {
+      const t = state === 'ending' ? sinceEnd() : 99;
+      if (calm()) struck = struck || (strike(0), strokes);
+      else if (struck < strokes && t > 0.5 + struck * gap && state === 'ending') strike(struck++);
+      rings.forEach((ring, i) => {
+        const k = calm() ? 1 : _eased((t - 0.5 - i * gap) / 0.9);
+        ring.visible = k > 0;
+        ring.scale.setScalar(Math.max(0.01, ring.userData.wide * k));
+        ring.material.opacity = last ? 0.85 * k : 0.7 * Math.sin(Math.min(1, k) * Math.PI * (calm() ? 0.5 : 0.85));
+      });
+      if (clock) {
+        const run = calm() ? 1 : _eased((t - 0.4) / (0.4 + strokes * gap));
+        // Wound, the hands run on; left still, they pull at their notch and fall back.
+        const pull = calm() ? 0 : Math.max(0, Math.sin((t - 0.5) * 9)) * Math.exp(-Math.max(0, t - 0.5) * 1.5) * 0.14;
+        clock.long.rotation.z = 0.3 - (going ? run * TAU * (last ? 6 : 1) : pull);
+        clock.short.rotation.z = -2.65 - (going ? (run * TAU * (last ? 6 : 1)) / 12 : 0);
+      }
+      if (!last) return;
+      const up = calm() ? 1 : _eased((t - 0.4) / 4.4);
+      const s = calm() ? 6 : clamp((t - 0.3) / 0.85, 0, 6);
+      if (s < 6) _paintBetween(skies[Math.floor(s)], skies[Math.floor(s) + 1], _eased(s % 1));
+      else if (ending.sky !== 6) _paintBetween(skies[6], skies[6], 0);
+      ending.sky = s;
+      scene.fog.near = 20 + 14 * up; // from up here the edge of the land is lost in the haze
+      scene.fog.far = 74 - 26 * up;
+    },
+  };
+}
+
+function endEnding() {
+  for (const ring of ending?.rings ?? []) {
+    scene.remove(ring);
+    ring.geometry.dispose();
+    ring.material.dispose();
+  }
+  ending = null;
+  $('over').classList.remove('grand');
+  $('roll').hidden = true;
+}
+
+// The last page of all: every hour, and what became of it.
+function rollCall() {
+  $('over').classList.add('grand');
+  $('roll').hidden = !game.flags.includes('base:home');
+  $('roll').replaceChildren(
+    ...fates(game).map(({ area, fate }, i) =>
+      make('li', {}, icon(DIAL[i], 26), make('span', {}, make('b', { textContent: nameOf('areas', area) }), say(`fate_${fate}`))),
+    ),
+  );
 }
 // ---- The game: input, screens and sound, over the rules in tale.js and battle.js. The frame calls build once,
 // reset for each start, update 120 times a second while playing, and draw on every picture.
@@ -8985,6 +9266,7 @@ function reset() {
 function enter() {
   way = goal_ = null;
   closeLayer();
+  endEnding();
   buildLand(world.content, game);
   buildStage(world.content, game);
   for (const one of folk.values()) drop(one.f);
@@ -9090,6 +9372,7 @@ function openLayer(name) {
 
 function closeLayer() {
   layer = null;
+  talker = null;
   for (const id of LAYERS) $(id).hidden = true;
   $('hud').hidden = $('panel').hidden = false;
   if (state === 'playing') for (const id of ['hud', 'panel', 'mirror']) $(id).inert = false;
@@ -9153,7 +9436,16 @@ function nextShow() {
       resume_ = true;
       sound(523, 0.4, 'triangle', 784, 0.15);
       score = Object.values(game.journal).reduce((n, j) => n + j.joined, 0);
-      endRound(true, { title: say('chapterDone'), detail: say('chapterSays', { quest: nameOf('quests', done), n: score }) });
+      const chapter = chapterOf(world.content, done);
+      const says = { quest: nameOf('quests', done), n: score };
+      beginEnding(chapter);
+      endRound(
+        true,
+        chapter.last
+          ? { title: say('storyDone'), detail: say('storySays', says) }
+          : { title: say('chapterDone'), detail: say('chapterSays', says) },
+      );
+      if (chapter.last) rollCall();
     }
     return;
   }
@@ -9165,7 +9457,7 @@ function nextShow() {
   }
   // A chapter ends with the quest its phase names; other quests end with a word.
   if (one.do === 'done') {
-    if ([...world.content.phases.values()].some(p => p.quests.includes(one.quest))) finished = one.quest;
+    if (chapterOf(world.content, one.quest)) finished = one.quest;
     else herald(say('questDone', { quest: nameOf('quests', one.quest) }), 3);
     nextShow();
     return;
@@ -9174,6 +9466,7 @@ function nextShow() {
     openPick({ kind: 'rival', rival: one.rival });
     return;
   }
+  talker = one.by ? (personNear(one.by) ?? talker) : talker;
   const who = one.by ? nameOf('people', one.by) : one.gift ? say('gotGift') : '';
   const text = one.gift
     ? say('gave', { n: one.count, gift: nameOf('gifts', one.gift) })
@@ -9282,10 +9575,20 @@ const clockSays = () => {
   return now.clock ? inWords(now.clock) : say(now.going ? 'clockGoes' : 'clockStill');
 };
 
+// You go and stand beside somebody, face to face.
+function standBy(who) {
+  Object.assign(game, beside(world.content.areas.get(game.area), game, who, things(world.content, game)));
+  me_.face = Math.sign(who.x - game.x) || me_.face;
+  back_ = false;
+  talker = folk.get(who.key)?.f ?? null;
+}
+
 function interact(thing) {
   way = goal_ = null;
-  if (thing.kind === 'people') showAll(talk(world.content, game, thing.id));
-  else if (thing.kind === 'creatures') {
+  if (thing.kind === 'people') {
+    standBy(thing);
+    showAll(talk(world.content, game, thing.id));
+  } else if (thing.kind === 'creatures') {
     const made = meet(world.content, game, thing, roll);
     startMatch({ kind: 'wild', thing: thing, mind: 'gentle', habits: [] }, made, [game.team.slice(0, IN_MATCH), made.foes]);
   } else if (thing.kind === 'sign') showAll((world.content.areas.get(game.area).signs ?? []).map(text => ({ do: 'say', text })));
@@ -10134,19 +10437,71 @@ const bar = (kind, k, text) => {
 };
 
 // ---- Every picture
+// Who speaks now, if they stand here: the one you talk with, or somebody of the story close by.
+let talker = null;
+const personNear = id => {
+  const all = [...folk.values()].filter(one => one.thing.kind === 'people' && one.thing.id === id);
+  const far = one => Math.hypot(one.thing.x - game.x, one.thing.y - game.y);
+  return all.filter(one => far(one) < 7).sort((a, b) => far(a) - far(b))[0]?.f ?? null;
+};
+
+// The part of the window a text box leaves free: above it, or at its left, where there is more room for two people.
+function freeRoom() {
+  const box = $('talk').firstElementChild?.getBoundingClientRect();
+  if (!box) return { x: 0, y: 0, w: innerWidth, h: innerHeight };
+  const over = { x: 0, y: 0, w: innerWidth, h: box.top };
+  const left = { x: 0, y: 0, w: box.left, h: innerHeight };
+  const size = room => Math.min(room.w / 3.4, room.h / 2.6);
+  return size(left) > size(over) ? left : over;
+}
+
+// The camera for a talk: near enough to fill the free part of the window with those who talk, and never nearer than is calm.
+function talkView() {
+  const at = me_.group.position;
+  const other = talker?.group.position;
+  const by = other && at.distanceTo(other) < 8 ? other : at;
+  const room = freeRoom();
+  const wide = Math.abs(at.x - by.x) + 2.4;
+  const long = Math.abs(at.z - by.z);
+  const k = 2 * Math.tan((camera.fov * Math.PI) / 360);
+  const far =
+    Math.max(6.6, (wide * innerHeight) / (k * room.w * 0.92), ((2.7 + long * 0.45) * innerHeight) / (k * room.h * 0.9)) + long / 2;
+  const mid = [(at.x + by.x) / 2, 1.05, (at.z + by.z) / 2];
+  return {
+    at: [mid[0], mid[1] + far * 0.37, mid[2] + far * 0.93, ...mid],
+    off: [0.5 - (room.x + room.w / 2) / innerWidth, 0.5 - (room.y + room.h / 2) / innerHeight],
+  };
+}
+
 function lookAt(now = false, dt = 0) {
-  const at =
-    layer === 'match' || bout
-      ? [STAGE.x, STAGE.y + 2.7, STAGE.z + 8.4, STAGE.x, 0.35 + (innerHeight < 500 ? -0.4 : 0), STAGE.z - 1]
-      : [game.x, VIEW.up, game.y + VIEW.back, game.x, 1.1, game.y - VIEW.ahead];
-  const k = now || calm() ? 1 : 1 - Math.exp(-7 * dt);
+  const { at, off = [0, 0] } = ending
+    ? ending.view()
+    : layer === 'match' || bout
+      ? { at: [STAGE.x, STAGE.y + 2.7, STAGE.z + 8.4, STAGE.x, 0.35 + (innerHeight < 500 ? -0.4 : 0), STAGE.z - 1] }
+      : layer === 'talk'
+        ? talkView()
+        : { at: [game.x, VIEW.up, game.y + VIEW.back, game.x, 1.1, game.y - VIEW.ahead] };
+  const k = now || calm() ? 1 : 1 - Math.exp(-(ending ? 2.6 : 7) * dt);
   const p = camera.position;
   p.set(p.x + (at[0] - p.x) * k, p.y + (at[1] - p.y) * k, p.z + (at[2] - p.z) * k);
   lookAt.to = (lookAt.to ?? new THREE.Vector3()).lerp(new THREE.Vector3(at[3], at[4], at[5]), k);
   camera.lookAt(lookAt.to);
+  // The picture is moved, not the camera turned, to bring people out from behind a box.
+  lookAt.off = (lookAt.off ?? [0, 0]).map((v, i) => v + (off[i] - v) * k);
+  camera.setViewOffset(innerWidth, innerHeight, lookAt.off[0] * innerWidth, lookAt.off[1] * innerHeight, innerWidth, innerHeight);
   sun.target.position.set(lookAt.to.x, 0, lookAt.to.z);
   sun.target.updateMatrixWorld();
   sun.position.set(lookAt.to.x + sunAt.x, sunAt.y, lookAt.to.z + 5);
+}
+
+// You, and whoever you talk with or could talk to, are never hidden by what stands in front.
+function seeThem(near, dt) {
+  const one = layer === 'talk' ? talker : near && folk.get(near.key)?.f;
+  const spot = f => f && { x: f.group.position.x, y: f.size * 0.45, z: f.group.position.z };
+  const soon = calm() ? 1 : 1 - Math.exp(-9 * dt);
+  for (const { f } of folk.values()) f.paper.material.userData.above.value = f === talker ? 99 : -9; // nobody opens to show you behind them while you talk
+  if (ending) openFor([ending.spot], soon, 0.8);
+  else openFor(bout ? [] : [spot(me_), spot(one)], soon);
 }
 
 let _told = 0;
@@ -10154,14 +10509,20 @@ let _shadowAt = '';
 let reached;
 function draw(dt) {
   const live = state === 'playing';
-  const time = (clock_ += live || state === 'title' ? dt : 0);
+  const time = (clock_ += live || state === 'title' || state === 'ending' ? dt : 0);
+  if (live && ending) enter();
   document.body.classList.toggle('playing', live);
   document.body.classList.toggle('inmatch', !!bout);
   if (!game) return;
   const face_ = menderPicture((back_ && moving_) || (back_ && !layer));
   me_.open = face_;
-  me_.group.position.set(game.x, 0, game.y);
-  animate(me_, time, dt, moving_ && live);
+  // You step beside somebody to talk: the figure walks there, a little after the rules have put you there.
+  const from = me_.group.position;
+  const gap = Math.hypot(game.x - from.x, game.y - from.z);
+  const stepping = layer === 'talk' && gap > 0.02 && gap < 4 && !calm();
+  const part = stepping ? Math.min(1, (SPEED * dt) / gap) : 1;
+  from.set(from.x + (game.x - from.x) * part, 0, from.z + (game.y - from.z) * part);
+  animate(me_, time, dt, (moving_ && live) || stepping);
   behind_.material.map = me_.paper.material.map;
   for (const { f, thing } of folk.values()) {
     const far = Math.hypot(thing.x - game.x, thing.y - game.y);
@@ -10171,9 +10532,12 @@ function draw(dt) {
     if (far < 22) animate(f, time, dt);
   }
   if (bout) for (const f of bout.figs) if (f) animate(f, time, dt);
+  const near = live && !layer ? inReach(world.content, game) : null;
+  seeThem(near, dt);
   lookAt(false, dt);
   moveBits(dt);
   moveWorld(time);
+  if (ending) ending.draw();
   const mark = `${Math.round(lookAt.to.x)} ${Math.round(lookAt.to.z)} ${_turning.length}`;
   if (mark !== _shadowAt) {
     _shadowAt = mark;
@@ -10181,7 +10545,6 @@ function draw(dt) {
   }
   // The tip is also read out, once, as a person or a thing comes within reach.
   if (live && !layer) {
-    const near = inReach(world.content, game);
     const tip = near ? say(`do_${near.kind}`, { who: thingName(near) }) : say('tip');
     put_('tip', tip);
     $('tip').classList.toggle('near', !!near);
@@ -10840,7 +11203,26 @@ function endRound(won, { title, detail } = {}) {
   $('over-best').textContent = isBest ? say('newBest') : '';
   log('info', 'ended', { won, title, score });
   _keepLog();
-  show(won ? 'won' : 'over');
+  _afterMoment = won ? 'won' : 'over';
+  _momentLeft = typeof lastMoment === 'function' ? lastMoment(won) : 0;
+  _sinceEnd = 0;
+  show(_momentLeft > 0 ? 'ending' : _afterMoment);
+}
+
+// What happened last deserves a look before the page with the words covers it. A game that wants this says for how many
+// seconds, `const lastMoment = won => (won ? 3 : 2);`, and draws it while `state` is 'ending'; sinceEnd() counts up from 0.
+// Everything is saved by then. Any of the main keys goes on to the page.
+let _momentLeft = 0;
+let _sinceEnd = 0;
+let _afterMoment = 'over';
+const sinceEnd = () => _sinceEnd;
+
+function _holdMoment(dt) {
+  _sinceEnd += dt;
+  _momentLeft -= dt;
+  // The key that ended the round may still be hammered: it does not count at once.
+  const skip = _sinceEnd > 0.6 && (wasPressed('action') || wasPressed('pause') || wasClicked(0));
+  if (_momentLeft <= 0 || skip) show(_afterMoment);
 }
 
 for (const line of document.querySelectorAll('.leave')) line.hidden = !canLeave();
@@ -10878,7 +11260,8 @@ function _frame(dt) {
     _muted = !_muted;
     saved.set('muted', _muted);
   }
-  if (state === 'help') {
+  if (state === 'ending') _holdMoment(dt);
+  else if (state === 'help') {
     const way = (_pressed.has('ArrowDown') ? 1 : 0) - (_pressed.has('ArrowUp') ? 1 : 0);
     if (way && $('help').scrollHeight > $('help').clientHeight + 1)
       $('help').scrollBy(0, way * 100); // more than fits: these keys read on

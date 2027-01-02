@@ -257,6 +257,7 @@ function reset() {
 function enter() {
   way = goal_ = null;
   closeLayer();
+  endEnding();
   buildLand(world.content, game);
   buildStage(world.content, game);
   for (const one of folk.values()) drop(one.f);
@@ -362,6 +363,7 @@ function openLayer(name) {
 
 function closeLayer() {
   layer = null;
+  talker = null;
   for (const id of LAYERS) $(id).hidden = true;
   $('hud').hidden = $('panel').hidden = false;
   if (state === 'playing') for (const id of ['hud', 'panel', 'mirror']) $(id).inert = false;
@@ -425,7 +427,16 @@ function nextShow() {
       resume_ = true;
       sound(523, 0.4, 'triangle', 784, 0.15);
       score = Object.values(game.journal).reduce((n, j) => n + j.joined, 0);
-      endRound(true, { title: say('chapterDone'), detail: say('chapterSays', { quest: nameOf('quests', done), n: score }) });
+      const chapter = chapterOf(world.content, done);
+      const says = { quest: nameOf('quests', done), n: score };
+      beginEnding(chapter);
+      endRound(
+        true,
+        chapter.last
+          ? { title: say('storyDone'), detail: say('storySays', says) }
+          : { title: say('chapterDone'), detail: say('chapterSays', says) },
+      );
+      if (chapter.last) rollCall();
     }
     return;
   }
@@ -437,7 +448,7 @@ function nextShow() {
   }
   // A chapter ends with the quest its phase names; other quests end with a word.
   if (one.do === 'done') {
-    if ([...world.content.phases.values()].some(p => p.quests.includes(one.quest))) finished = one.quest;
+    if (chapterOf(world.content, one.quest)) finished = one.quest;
     else herald(say('questDone', { quest: nameOf('quests', one.quest) }), 3);
     nextShow();
     return;
@@ -446,6 +457,7 @@ function nextShow() {
     openPick({ kind: 'rival', rival: one.rival });
     return;
   }
+  talker = one.by ? (personNear(one.by) ?? talker) : talker;
   const who = one.by ? nameOf('people', one.by) : one.gift ? say('gotGift') : '';
   const text = one.gift
     ? say('gave', { n: one.count, gift: nameOf('gifts', one.gift) })
@@ -554,10 +566,20 @@ const clockSays = () => {
   return now.clock ? inWords(now.clock) : say(now.going ? 'clockGoes' : 'clockStill');
 };
 
+// You go and stand beside somebody, face to face.
+function standBy(who) {
+  Object.assign(game, beside(world.content.areas.get(game.area), game, who, things(world.content, game)));
+  me_.face = Math.sign(who.x - game.x) || me_.face;
+  back_ = false;
+  talker = folk.get(who.key)?.f ?? null;
+}
+
 function interact(thing) {
   way = goal_ = null;
-  if (thing.kind === 'people') showAll(talk(world.content, game, thing.id));
-  else if (thing.kind === 'creatures') {
+  if (thing.kind === 'people') {
+    standBy(thing);
+    showAll(talk(world.content, game, thing.id));
+  } else if (thing.kind === 'creatures') {
     const made = meet(world.content, game, thing, roll);
     startMatch({ kind: 'wild', thing: thing, mind: 'gentle', habits: [] }, made, [game.team.slice(0, IN_MATCH), made.foes]);
   } else if (thing.kind === 'sign') showAll((world.content.areas.get(game.area).signs ?? []).map(text => ({ do: 'say', text })));
@@ -1406,19 +1428,71 @@ const bar = (kind, k, text) => {
 };
 
 // ---- Every picture
+// Who speaks now, if they stand here: the one you talk with, or somebody of the story close by.
+let talker = null;
+const personNear = id => {
+  const all = [...folk.values()].filter(one => one.thing.kind === 'people' && one.thing.id === id);
+  const far = one => Math.hypot(one.thing.x - game.x, one.thing.y - game.y);
+  return all.filter(one => far(one) < 7).sort((a, b) => far(a) - far(b))[0]?.f ?? null;
+};
+
+// The part of the window a text box leaves free: above it, or at its left, where there is more room for two people.
+function freeRoom() {
+  const box = $('talk').firstElementChild?.getBoundingClientRect();
+  if (!box) return { x: 0, y: 0, w: innerWidth, h: innerHeight };
+  const over = { x: 0, y: 0, w: innerWidth, h: box.top };
+  const left = { x: 0, y: 0, w: box.left, h: innerHeight };
+  const size = room => Math.min(room.w / 3.4, room.h / 2.6);
+  return size(left) > size(over) ? left : over;
+}
+
+// The camera for a talk: near enough to fill the free part of the window with those who talk, and never nearer than is calm.
+function talkView() {
+  const at = me_.group.position;
+  const other = talker?.group.position;
+  const by = other && at.distanceTo(other) < 8 ? other : at;
+  const room = freeRoom();
+  const wide = Math.abs(at.x - by.x) + 2.4;
+  const long = Math.abs(at.z - by.z);
+  const k = 2 * Math.tan((camera.fov * Math.PI) / 360);
+  const far =
+    Math.max(6.6, (wide * innerHeight) / (k * room.w * 0.92), ((2.7 + long * 0.45) * innerHeight) / (k * room.h * 0.9)) + long / 2;
+  const mid = [(at.x + by.x) / 2, 1.05, (at.z + by.z) / 2];
+  return {
+    at: [mid[0], mid[1] + far * 0.37, mid[2] + far * 0.93, ...mid],
+    off: [0.5 - (room.x + room.w / 2) / innerWidth, 0.5 - (room.y + room.h / 2) / innerHeight],
+  };
+}
+
 function lookAt(now = false, dt = 0) {
-  const at =
-    layer === 'match' || bout
-      ? [STAGE.x, STAGE.y + 2.7, STAGE.z + 8.4, STAGE.x, 0.35 + (innerHeight < 500 ? -0.4 : 0), STAGE.z - 1]
-      : [game.x, VIEW.up, game.y + VIEW.back, game.x, 1.1, game.y - VIEW.ahead];
-  const k = now || calm() ? 1 : 1 - Math.exp(-7 * dt);
+  const { at, off = [0, 0] } = ending
+    ? ending.view()
+    : layer === 'match' || bout
+      ? { at: [STAGE.x, STAGE.y + 2.7, STAGE.z + 8.4, STAGE.x, 0.35 + (innerHeight < 500 ? -0.4 : 0), STAGE.z - 1] }
+      : layer === 'talk'
+        ? talkView()
+        : { at: [game.x, VIEW.up, game.y + VIEW.back, game.x, 1.1, game.y - VIEW.ahead] };
+  const k = now || calm() ? 1 : 1 - Math.exp(-(ending ? 2.6 : 7) * dt);
   const p = camera.position;
   p.set(p.x + (at[0] - p.x) * k, p.y + (at[1] - p.y) * k, p.z + (at[2] - p.z) * k);
   lookAt.to = (lookAt.to ?? new THREE.Vector3()).lerp(new THREE.Vector3(at[3], at[4], at[5]), k);
   camera.lookAt(lookAt.to);
+  // The picture is moved, not the camera turned, to bring people out from behind a box.
+  lookAt.off = (lookAt.off ?? [0, 0]).map((v, i) => v + (off[i] - v) * k);
+  camera.setViewOffset(innerWidth, innerHeight, lookAt.off[0] * innerWidth, lookAt.off[1] * innerHeight, innerWidth, innerHeight);
   sun.target.position.set(lookAt.to.x, 0, lookAt.to.z);
   sun.target.updateMatrixWorld();
   sun.position.set(lookAt.to.x + sunAt.x, sunAt.y, lookAt.to.z + 5);
+}
+
+// You, and whoever you talk with or could talk to, are never hidden by what stands in front.
+function seeThem(near, dt) {
+  const one = layer === 'talk' ? talker : near && folk.get(near.key)?.f;
+  const spot = f => f && { x: f.group.position.x, y: f.size * 0.45, z: f.group.position.z };
+  const soon = calm() ? 1 : 1 - Math.exp(-9 * dt);
+  for (const { f } of folk.values()) f.paper.material.userData.above.value = f === talker ? 99 : -9; // nobody opens to show you behind them while you talk
+  if (ending) openFor([ending.spot], soon, 0.8);
+  else openFor(bout ? [] : [spot(me_), spot(one)], soon);
 }
 
 let _told = 0;
@@ -1426,14 +1500,20 @@ let _shadowAt = '';
 let reached;
 function draw(dt) {
   const live = state === 'playing';
-  const time = (clock_ += live || state === 'title' ? dt : 0);
+  const time = (clock_ += live || state === 'title' || state === 'ending' ? dt : 0);
+  if (live && ending) enter();
   document.body.classList.toggle('playing', live);
   document.body.classList.toggle('inmatch', !!bout);
   if (!game) return;
   const face_ = menderPicture((back_ && moving_) || (back_ && !layer));
   me_.open = face_;
-  me_.group.position.set(game.x, 0, game.y);
-  animate(me_, time, dt, moving_ && live);
+  // You step beside somebody to talk: the figure walks there, a little after the rules have put you there.
+  const from = me_.group.position;
+  const gap = Math.hypot(game.x - from.x, game.y - from.z);
+  const stepping = layer === 'talk' && gap > 0.02 && gap < 4 && !calm();
+  const part = stepping ? Math.min(1, (SPEED * dt) / gap) : 1;
+  from.set(from.x + (game.x - from.x) * part, 0, from.z + (game.y - from.z) * part);
+  animate(me_, time, dt, (moving_ && live) || stepping);
   behind_.material.map = me_.paper.material.map;
   for (const { f, thing } of folk.values()) {
     const far = Math.hypot(thing.x - game.x, thing.y - game.y);
@@ -1443,9 +1523,12 @@ function draw(dt) {
     if (far < 22) animate(f, time, dt);
   }
   if (bout) for (const f of bout.figs) if (f) animate(f, time, dt);
+  const near = live && !layer ? inReach(world.content, game) : null;
+  seeThem(near, dt);
   lookAt(false, dt);
   moveBits(dt);
   moveWorld(time);
+  if (ending) ending.draw();
   const mark = `${Math.round(lookAt.to.x)} ${Math.round(lookAt.to.z)} ${_turning.length}`;
   if (mark !== _shadowAt) {
     _shadowAt = mark;
@@ -1453,7 +1536,6 @@ function draw(dt) {
   }
   // The tip is also read out, once, as a person or a thing comes within reach.
   if (live && !layer) {
-    const near = inReach(world.content, game);
     const tip = near ? say(`do_${near.kind}`, { who: thingName(near) }) : say('tip');
     put_('tip', tip);
     $('tip').classList.toggle('near', !!near);

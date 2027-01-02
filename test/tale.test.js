@@ -6,8 +6,11 @@ import {
   advance,
   answer,
   arrive,
+  beside,
   campOf,
   challenge,
+  chapterOf,
+  fates,
   goals,
   heading,
   inReach,
@@ -1089,4 +1092,74 @@ test('what is kept of where you were and what you did, value by value', () => {
   assert.deepEqual(spot({ area: 'gone:x', x: 3, y: 4 }), [HOME, camp.x, camp.y + 1]);
   assert.equal(back({ v: 2 }), null);
   assert.equal(sleepers({ team: [{ id: 'my:a' }, { id: 'mya:b' }], store: [{ id: 'my:c' }] }, 'my'), 2);
+});
+
+test('you stand beside somebody to talk, at the nearest open spot', () => {
+  const room = (...map) => ({ map, legend: { '.': 'grass', '#': 'trees' } });
+  const open = room('.......', '.......', '.......', '.......', '.......');
+  const who = { x: 3, y: 2 };
+  assert.deepEqual(beside(open, { x: 3.4, y: 3 }, who), { x: 4, y: 2 });
+  assert.deepEqual(beside(open, { x: 2.6, y: 3 }, who), { x: 2, y: 2 });
+  assert.deepEqual(beside(open, { x: 3, y: 1 }, who), { x: 2, y: 2 }, 'the left one when both are as near');
+  // Already beside: nobody moves, not even onto a whole tile.
+  assert.deepEqual(beside(open, { x: 3.95, y: 3.2, more: 1 }, who), { x: 3.95, y: 3.2 });
+  assert.deepEqual(beside(open, { x: 2.05, y: 1.7 }, who), { x: 2.05, y: 1.7 });
+  assert.deepEqual(beside(open, { x: 2.2, y: 1.7 }, who), { x: 2, y: 2 });
+  // Spots that are shut: the other side, then the corners.
+  const east = room('.......', '.......', '..#....', '.......', '.......');
+  assert.deepEqual(beside(east, { x: 2.8, y: 3 }, who), { x: 4, y: 2 });
+  const corners = room('.......', '.......', '.##.##.', '.......', '.......');
+  assert.deepEqual(beside(corners, { x: 3, y: 3 }, who), { x: 2, y: 3 });
+  assert.deepEqual(beside(corners, { x: 3.2, y: 1 }, who), { x: 4, y: 1 });
+  const none = room('.......', '..#.#..', '..#.#..', '..#.#..', '.......');
+  assert.deepEqual(beside(none, { x: 3.2, y: 3 }, who), { x: 3.2, y: 3 });
+  // Nobody steps onto somebody else.
+  assert.deepEqual(beside(open, { x: 3.4, y: 3 }, who, [{ x: 4, y: 2 }]), { x: 4, y: 3 });
+  assert.deepEqual(
+    beside(open, { x: 3.4, y: 3 }, who, [
+      { x: 4, y: 0 },
+      { x: 0, y: 2 },
+    ]),
+    { x: 4, y: 2 },
+  );
+  // A spot behind a wall is not worth the walk round it: four steps at most.
+  const at = { x: 2, y: 2 };
+  const from = { x: 2, y: 3 };
+  assert.deepEqual(beside(room('.....', '#####', '#.#.#', '##.##', '#####'), from, at), { x: 2, y: 3 }, 'shut in: no way at all');
+  assert.deepEqual(beside(room('.....', '##..#', '##.##', '##.##', '.###.'), from, at), { x: 3, y: 1 }, 'three steps');
+  assert.deepEqual(beside(room('.....', '##..#', '##..#', '##.##', '.###.'), from, at), { x: 3, y: 2 }, 'two steps');
+  const long = { x: 2, y: 4 };
+  assert.deepEqual(beside(room('.....', '##..#', '##.##', '##.##', '##.##', '.###.'), long, at), { x: 3, y: 1 }, 'four steps');
+  assert.deepEqual(
+    beside(room('.....', '##..#', '##.##', '##.##', '##.##', '##.##'), { x: 2, y: 5 }, at),
+    { x: 2, y: 5 },
+    'five are too many',
+  );
+});
+
+test('a quest that ends a chapter knows which, and whether it is the last of its pack', () => {
+  assert.deepEqual(chapterOf(content, 'base:one_notch'), { n: 1, last: false });
+  assert.deepEqual(chapterOf(content, 'base:market'), { n: 6, last: false });
+  assert.deepEqual(chapterOf(content, 'base:six_hands'), { n: 7, last: true });
+  const side = [...content.quests.keys()].find(id => ![...content.phases.values()].some(p => p.quests.includes(id)));
+  assert.equal(chapterOf(content, side), null);
+  const more = own([{ set: 'my:a' }], {
+    phases: [{ id: 'my:one', name: en('One'), areas: [HOME], quests: ['my:q'], after: 'base:end' }],
+  });
+  assert.deepEqual(chapterOf(more, 'my:q'), { n: 1, last: true });
+  assert.deepEqual(chapterOf(more, 'base:six_hands'), { n: 7, last: true });
+});
+
+test('the last page tells what became of each hour', () => {
+  const told = flags => fates({ flags: flags.map(f => `base:${f}`) }).map(one => one.fate);
+  assert.deepEqual(
+    fates({ flags: [] }).map(one => one.area),
+    ['dawn_valley', 'terraces', 'noon_town', 'kiln_quarter', 'dusk_city', 'night_market'].map(id => `base:${id}`),
+  );
+  for (const one of fates({ flags: [] })) assert.ok(content.areas.has(one.area));
+  assert.deepEqual(told([]), Array(6).fill('stays'));
+  assert.deepEqual(told(['dawn_wound', 'terrace_wound', 'noon_dusk', 'kiln_wound', 'dusk_wound', 'market_wound']), Array(6).fill('moves'));
+  const shared = ['dawn', 'terrace', 'noon', 'kiln', 'dusk', 'market'].map(id => `${id}_shared`);
+  assert.deepEqual(told(shared), Array(6).fill('shared'));
+  assert.deepEqual(told(['dawn_wound', 'dawn_shared', 'noon_back', 'kiln_still']), ['shared', 'stays', 'stays', 'stays', 'stays', 'stays']);
 });

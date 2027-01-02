@@ -39,6 +39,12 @@
   .layer input:not([type=file]), .layer textarea { font: 14px ui-monospace, monospace; color: var(--text); background: var(--background); border: 1px solid var(--edge); border-radius: 8px; padding: 7px 10px; box-sizing: border-box; } .layer textarea { width: 100%; resize: vertical; }
   @media (max-width: 760px), (max-height: 520px) { .layer .box { padding: 10px 12px; font-size: 14px; } .layer button { font-size: 13px; padding: 5px 9px; } #talk canvas { width: 64px !important; height: 64px !important; } #talk .words { font-size: 15px; } #match .dial { display: none; } .ends { gap: 6px; } .card, .foeside { width: 48vw; } .card, .trust { padding: 6px 8px; font-size: 12px; } .top b { font-size: 13px; } .breath i { display: none; } .grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 5px; } #match, #talk, #book, #pick { padding: 6px; } #hud, #panel button, #tip { font-size: 13px; } #panel { inset: auto 6px 6px 6px; gap: 4px; } #hud { inset: 6px 6px auto 6px; } .deck .line { font-size: 14px; margin: 2px 0; } #match-note { font-size: 12px; } #herald { font-size: 16px; } }
   @media (max-height: 420px) { #title .row { margin: 3px 0; } #hud > span, #tip { padding: 3px 8px; } #panel { gap: 5px; } #panel button { padding: 3px 6px; font-size: 12px; } #herald { top: 38px; } }
+  /* The page after the last chapter lies low, and leaves the Dial in sight. */
+  #over.grand { place-items: end center; background: none; } #over.grand > div { margin: 14px; padding: 16px 28px; max-width: 1100px; max-height: 62vh; overflow: auto; box-sizing: border-box; border: 2px solid var(--accent); } #over.grand h1 { font-size: clamp(22px, 4.4vw, 46px); margin-bottom: 8px; } #over.grand p { font-size: 16px; margin: 5px 0; }
+  #roll { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 8px 14px; text-align: start; font-size: 15px; } #roll li { display: flex; align-items: center; gap: 10px; } #roll b { display: block; color: var(--bright); }
+  @media (max-height: 520px) { #over.grand > div { margin: 6px; padding: 6px 12px; max-height: 76vh; } #over.grand h1 { font-size: 19px; margin-bottom: 2px; } #over.grand p { font-size: 12px; margin: 2px 0; } #roll { grid-template-columns: repeat(3, 1fr); font-size: 11px; gap: 3px 10px; margin: 5px 0; } #roll svg { width: 18px; height: 18px; } }
+  /* In a low window the talk leaves the left side to those who talk. */
+  @media (max-height: 520px) and (min-aspect-ratio: 5/4) { #talk { place-items: end end; } #talk .box { width: min(56vw, 560px); max-height: calc(100vh - 12px); overflow: auto; } #talk canvas { display: none; } #herald { left: 21%; max-width: 38vw; box-sizing: border-box; padding: 6px 12px; } }
   [hidden] { display: none !important; }
   #title h1 { margin-bottom: 6px; } #title p { margin: 5px 0; } #title .row { margin: 9px 0; }
   #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
@@ -74,6 +80,7 @@
 <div id="over" class="screen"><div>
   <h1 id="over-title"></h1>
   <p id="over-detail"></p>
+  <ul id="roll" hidden></ul>
   <p id="over-best" class="key"></p>
   <button id="again" class="plain" data-say="again"></button>
 </div></div>
@@ -135,6 +142,7 @@ const PAD = { 1: 'b', 2: 'j', 3: 'l', 4: 't', 5: 'k', 8: '?' };      // what a g
 // @include shared/effects.js
 // @include look.js
 // @include stage.js
+// @include finale.js
 // @include game.js
 // @include book.js
 // @include shared/loop.js

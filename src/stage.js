@@ -16,6 +16,7 @@ let _sunDisc = null;
 let _mists = [];
 let _turning = [];
 let _ripples = null;
+let _clockHands = null; // of the clock tower in this area: { x, y, short, long }
 const _noise = (x, y) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -122,6 +123,60 @@ function paintSky(colors, light, high) {
   _paperTone.set('#e9e6ef').lerp(new THREE.Color(light.air ?? '#e9e6ef'), 0.28);
 }
 
+// Whatever stands between the camera and somebody you have to see opens there: its points are left out in a soft round
+// patch, like paper held to the light. _open holds up to two such places: where, and how strongly (w, from 0 to 1).
+const _open = { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] };
+const _openWide = { value: 1 };
+function opens(material, above = -9) {
+  const from = { value: above }; // only what is higher than this opens: of the ground, what rises
+  material.userData.above = from;
+  material.onBeforeCompile = shader => {
+    shader.uniforms.openAt = _open;
+    shader.uniforms.openWide = _openWide;
+    shader.uniforms.openAbove = from;
+    shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vAt;\nvoid main() {').replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+      vec4 at_ = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        at_ = instanceMatrix * at_;
+      #endif
+      vAt = (modelMatrix * at_).xyz;`,
+    );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        'void main() {',
+        'varying vec3 vAt;\nuniform vec4 openAt[2];\nuniform float openWide;\nuniform float openAbove;\nvoid main() {',
+      )
+      .replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>
+        float gone = 0.0;
+        for (int i = 0; i < 2; i++) {
+          vec4 o = openAt[i];
+          float before = vAt.z - o.z;
+          if (o.w <= 0.0 || before <= 0.0 || vAt.y < openAbove) continue;
+          // Where the line from the camera through this point passes the one behind it.
+          vec2 off = mix(cameraPosition, vAt, (o.z - cameraPosition.z) / (vAt.z - cameraPosition.z)).xy - o.xy;
+          float far = length(off / vec2(1.05, 1.45)) / openWide;
+          gone = max(gone, o.w * (1.0 - smoothstep(0.8, 1.15, far)) * smoothstep(0.0, 0.03, before));
+        }
+        if (gone > fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) + 0.001) discard;`,
+      );
+  };
+  return material;
+}
+
+// Opens what stands in front of these figures (or spots); soon: how far towards that in this picture, 1 is at once.
+function openFor(all, soon, wide = 1) {
+  _openWide.value = wide;
+  _open.value.forEach((o, i) => {
+    const on = all[i];
+    if (on) o.set(on.x, on.y, on.z, o.w);
+    o.w += ((on ? 1 : 0) - o.w) * soon;
+  });
+}
+
 // Many small things of one shape and one material, each with its own place and colour.
 function scatter(group, geometry, material, all, shadow = false) {
   if (!all.length) return;
@@ -221,8 +276,9 @@ function layGround(EDGE, high, wide, lift, tileColor, land) {
   earth.setAttribute('position', new THREE.Float32BufferAttribute(spots_, 3));
   earth.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
   earth.computeVertexNormals();
-  const floor = new THREE.Mesh(earth, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
+  const floor = new THREE.Mesh(earth, opens(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }), 0.25));
   floor.receiveShadow = true;
+  floor.userData.ground = true;
   land.add(floor);
 }
 
@@ -263,6 +319,7 @@ function layWater(hue, wide, high, area, land) {
   pond.rotation.x = -Math.PI / 2;
   pond.position.set(wide / 2 - 0.5, -0.13, high / 2 + 0.5);
   pond.receiveShadow = true;
+  pond.userData.ground = true;
   if (area.map.some(row => [...row].some(char => ['water', 'bridge'].includes(area.legend[char])))) land.add(pond);
 }
 
@@ -449,6 +506,7 @@ function buildLand(content, g) {
   const EDGE = 9;
   _mists = [];
   _turning = [];
+  _clockHands = null;
   const kind = (x, y) => {
     const t = area.legend[area.map[y]?.[x]] ?? 'hill';
     return t.includes(':') ? 'grass' : t;
@@ -543,6 +601,9 @@ function buildLand(content, g) {
       else if (here === 'clock') tower(land, x, y, now.going, TOWERS[style] ?? TOWERS.village);
     }
   drawGrown(land, grown, glow);
+  land.traverse(one => {
+    if (one.isMesh && !one.userData.ground && one.material.depthWrite) opens(one.material);
+  });
   hangMist(now, wide, high, land);
   scene.add(land);
 }
@@ -638,8 +699,9 @@ function tower(land, x, y, going, [body, roof, band]) {
     land.add(h);
     return h;
   };
-  hand(0.2, 0.06, -2.65);
+  const short = hand(0.2, 0.06, -2.65);
   const long = hand(0.31, 0.04, 0.3);
+  _clockHands = { x, y, short, long };
   if (going)
     _turning.push(t => {
       long.rotation.z = 0.3 - (Math.floor(t) * TAU) / 60;
@@ -723,7 +785,9 @@ function shine(land, lights, glow) {
     plane.rotateX(-Math.PI / 2);
     return new THREE.InstancedMesh(
       plane,
-      new THREE.MeshBasicMaterial({ map, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
+      opens(
+        new THREE.MeshBasicMaterial({ map, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
+      ),
       wide.length,
     );
   };
@@ -983,7 +1047,10 @@ function pictureOf(canvas) {
 // open and shut: the picture with eyes open, and with them closed.
 function figure(open_, shut_ = null, size = 1.9, idle = { kind: 'breathe', speed: 1 }) {
   const group = new THREE.Group();
-  const paper_ = new THREE.Mesh(_sheet, new THREE.MeshBasicMaterial({ map: pictureOf(open_), alphaTest: 0.45, side: THREE.DoubleSide }));
+  const paper_ = new THREE.Mesh(
+    _sheet,
+    opens(new THREE.MeshBasicMaterial({ map: pictureOf(open_), alphaTest: 0.45, side: THREE.DoubleSide })),
+  );
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 0.5),
     new THREE.MeshBasicMaterial({ map: _shade, transparent: true, depthWrite: false }),

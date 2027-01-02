@@ -87,6 +87,18 @@ export function route(area, from, to) {
   return null;
 }
 
+// Where you stand to talk with somebody: beside them, so that neither hides the other. It is the nearest open spot a few
+// steps away where none of the others stands, or where you are, when that is beside them already or there is no such spot.
+export function beside(area, from, at, others = []) {
+  if (Math.abs(from.x - at.x) >= 0.9) return { x: from.x, y: from.y };
+  const spots = [-1, 1].flatMap(side => [0, 1, -1].map(y => ({ x: at.x + side, y: at.y + y })));
+  const near = spots
+    .filter(({ x, y }) => free(area, x, y) && !others.some(one => one.x === x && one.y === y) && route(area, from, { x, y })?.length <= 4)
+    .map(spot => ({ ...spot, far: Math.hypot(spot.x - from.x, spot.y - from.y) + Math.abs(spot.y - at.y) }))
+    .sort((a, b) => a.far - b.far)[0];
+  return near ? { x: near.x, y: near.y } : { x: from.x, y: from.y };
+}
+
 // What is in an area now: people, creatures that are up, gifts not yet taken, signs and camps.
 export function things(content, game) {
   const area = content.areas.get(game.area);
@@ -246,6 +258,31 @@ export function talk(content, game, id) {
   const { lines } = content.people.get(id);
   return show.length ? show : [{ do: 'say', by: id, text: (lines.find(line => !line.if || holds(game, line.if)) ?? lines.at(-1)).say }];
 }
+
+// The chapter a quest ends, if it ends one: which one it is, counted from 1, and whether its pack tells no further.
+export function chapterOf(content, quest) {
+  const all = [...content.phases.values()];
+  const phase = all.find(one => one.quests.includes(quest));
+  if (!phase) return null;
+  const own = all.filter(one => one.id.split(':')[0] === phase.id.split(':')[0]);
+  const n = own.indexOf(phase) + 1;
+  return { n, last: n === own.length };
+}
+
+// What became of the six hours, once the last pin is in: each one moves, stays, or is shared between those who asked.
+const FATES = [
+  ['dawn_valley', 'dawn_shared', 'dawn_wound'],
+  ['terraces', 'terrace_shared', 'terrace_wound'],
+  ['noon_town', 'noon_shared', 'noon_dusk'],
+  ['kiln_quarter', 'kiln_shared', 'kiln_wound'],
+  ['dusk_city', 'dusk_shared', 'dusk_wound'],
+  ['night_market', 'market_shared', 'market_wound'],
+];
+export const fates = game =>
+  FATES.map(([area, shared, moves]) => ({
+    area: `base:${area}`,
+    fate: holds(game, `base:${shared}`) ? 'shared' : holds(game, `base:${moves}`) ? 'moves' : 'stays',
+  }));
 
 // What to do now, from the newest quest that isn't done.
 export function goals(content, game) {

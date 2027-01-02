@@ -14,9 +14,14 @@
 | `src/tale.js` | Walking, ways, talking, quests, what a match leaves behind, saves |
 | `src/look.js` | Draws a creature or a person on a canvas from its recipe |
 | `src/stage.js` | The 3D world of an area, its light, and the paper figures in it |
+| `src/finale.js` | What is seen when a chapter or the story ends, and the last page |
 | `src/book.js` | Journal, team, packs, codes, places |
 | `src/game.js` | The page: walking, talking and matches on the screen |
 | `src/words.js`, `src/shared/` | Texts of the page in six languages; the layer shared with the other games (keys, gamepad, options, sound, log, screens) |
+
+## Nobody is hidden
+
+What stands between the camera and you, or the person you talk with, opens: `opens()` in `src/stage.js` adds a few lines to a material's shader that leave out its points in a soft patch, and `openFor()` says where. In a talk `beside()` in `src/tale.js` finds a spot beside the other person, and `talkView()` in `src/game.js` puts both into the part of the window the text box leaves free. `test-browser/8-sight.js` counts how much of each figure is seen.
 
 ## How a quest works
 
