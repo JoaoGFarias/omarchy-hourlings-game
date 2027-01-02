@@ -56,7 +56,7 @@ window.T = {
   // How much of you, and of whoever you talk with, is seen: the figure alone against the figure in the land, in pixels that
   // no box covers.
   sight(other = false) {
-    draw(0);
+    draw(1); // whatever opens has the time to
     lookAt(true);
     draw(0);
     const fig = other ? talker : me_;
