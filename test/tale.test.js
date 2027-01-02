@@ -1098,21 +1098,22 @@ test('you stand beside somebody to talk, at the nearest open spot', () => {
   const room = (...map) => ({ map, legend: { '.': 'grass', '#': 'trees' } });
   const open = room('.......', '.......', '.......', '.......', '.......');
   const who = { x: 3, y: 2 };
-  assert.deepEqual(beside(open, { x: 3.4, y: 3 }, who), { x: 4, y: 2 });
-  assert.deepEqual(beside(open, { x: 2.6, y: 3 }, who), { x: 2, y: 2 });
-  assert.deepEqual(beside(open, { x: 3, y: 1 }, who), { x: 2, y: 2 }, 'the left one when both are as near');
+  const alone = (area, from, at) => beside(area, from, at, []);
+  assert.deepEqual(alone(open, { x: 3.4, y: 3 }, who), { x: 4, y: 2 });
+  assert.deepEqual(alone(open, { x: 2.6, y: 3 }, who), { x: 2, y: 2 });
+  assert.deepEqual(alone(open, { x: 3, y: 1 }, who), { x: 2, y: 2 }, 'the left one when both are as near');
   // Already beside: nobody moves, not even onto a whole tile.
-  assert.deepEqual(beside(open, { x: 3.95, y: 3.2, more: 1 }, who), { x: 3.95, y: 3.2 });
-  assert.deepEqual(beside(open, { x: 2.05, y: 1.7 }, who), { x: 2.05, y: 1.7 });
-  assert.deepEqual(beside(open, { x: 2.2, y: 1.7 }, who), { x: 2, y: 2 });
+  assert.deepEqual(alone(open, { x: 3.95, y: 3.2, more: 1 }, who), { x: 3.95, y: 3.2 });
+  assert.deepEqual(alone(open, { x: 2.05, y: 1.7 }, who), { x: 2.05, y: 1.7 });
+  assert.deepEqual(alone(open, { x: 2.2, y: 1.7 }, who), { x: 2, y: 2 });
   // Spots that are shut: the other side, then the corners.
   const east = room('.......', '.......', '..#....', '.......', '.......');
-  assert.deepEqual(beside(east, { x: 2.8, y: 3 }, who), { x: 4, y: 2 });
+  assert.deepEqual(alone(east, { x: 2.8, y: 3 }, who), { x: 4, y: 2 });
   const corners = room('.......', '.......', '.##.##.', '.......', '.......');
-  assert.deepEqual(beside(corners, { x: 3, y: 3 }, who), { x: 2, y: 3 });
-  assert.deepEqual(beside(corners, { x: 3.2, y: 1 }, who), { x: 4, y: 1 });
+  assert.deepEqual(alone(corners, { x: 3, y: 3 }, who), { x: 2, y: 3 });
+  assert.deepEqual(alone(corners, { x: 3.2, y: 1 }, who), { x: 4, y: 1 });
   const none = room('.......', '..#.#..', '..#.#..', '..#.#..', '.......');
-  assert.deepEqual(beside(none, { x: 3.2, y: 3 }, who), { x: 3.2, y: 3 });
+  assert.deepEqual(alone(none, { x: 3.2, y: 3 }, who), { x: 3.2, y: 3 });
   // Nobody steps onto somebody else.
   assert.deepEqual(beside(open, { x: 3.4, y: 3 }, who, [{ x: 4, y: 2 }]), { x: 4, y: 3 });
   assert.deepEqual(
@@ -1125,13 +1126,13 @@ test('you stand beside somebody to talk, at the nearest open spot', () => {
   // A spot behind a wall is not worth the walk round it: four steps at most.
   const at = { x: 2, y: 2 };
   const from = { x: 2, y: 3 };
-  assert.deepEqual(beside(room('.....', '#####', '#.#.#', '##.##', '#####'), from, at), { x: 2, y: 3 }, 'shut in: no way at all');
-  assert.deepEqual(beside(room('.....', '##..#', '##.##', '##.##', '.###.'), from, at), { x: 3, y: 1 }, 'three steps');
-  assert.deepEqual(beside(room('.....', '##..#', '##..#', '##.##', '.###.'), from, at), { x: 3, y: 2 }, 'two steps');
+  assert.deepEqual(alone(room('.....', '#####', '#.#.#', '##.##', '#####'), from, at), { x: 2, y: 3 }, 'shut in: no way at all');
+  assert.deepEqual(alone(room('.....', '##..#', '##.##', '##.##', '.###.'), from, at), { x: 3, y: 1 }, 'three steps');
+  assert.deepEqual(alone(room('.....', '##..#', '##..#', '##.##', '.###.'), from, at), { x: 3, y: 2 }, 'two steps');
   const long = { x: 2, y: 4 };
-  assert.deepEqual(beside(room('.....', '##..#', '##.##', '##.##', '##.##', '.###.'), long, at), { x: 3, y: 1 }, 'four steps');
+  assert.deepEqual(alone(room('.....', '##..#', '##.##', '##.##', '##.##', '.###.'), long, at), { x: 3, y: 1 }, 'four steps');
   assert.deepEqual(
-    beside(room('.....', '##..#', '##.##', '##.##', '##.##', '##.##'), { x: 2, y: 5 }, at),
+    alone(room('.....', '##..#', '##.##', '##.##', '##.##', '##.##'), { x: 2, y: 5 }, at),
     { x: 2, y: 5 },
     'five are too many',
   );

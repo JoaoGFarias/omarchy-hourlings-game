@@ -89,7 +89,7 @@ export function route(area, from, to) {
 
 // Where you stand to talk with somebody: beside them, so that neither hides the other. It is the nearest open spot a few
 // steps away where none of the others stands, or where you are, when that is beside them already or there is no such spot.
-export function beside(area, from, at, others = []) {
+export function beside(area, from, at, others) {
   if (Math.abs(from.x - at.x) >= 0.9) return { x: from.x, y: from.y };
   const spots = [-1, 1].flatMap(side => [0, 1, -1].map(y => ({ x: at.x + side, y: at.y + y })));
   const near = spots
