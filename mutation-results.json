@@ -1,0 +1,48 @@
+{
+  "src/battle.js": {
+    "unnoticed": 0,
+    "github": "64fbf2a",
+    "fingerprint": "287ce534a41a",
+    "date": "2027-01-02"
+  },
+  "src/minds.js": {
+    "unnoticed": 0,
+    "github": "64fbf2a",
+    "fingerprint": "a89dffa9bb88",
+    "date": "2027-01-02"
+  },
+  "src/packs.js": {
+    "unnoticed": 0,
+    "github": "64fbf2a",
+    "fingerprint": "0a4707b8902e",
+    "date": "2027-01-02"
+  },
+  "src/team.js": {
+    "unnoticed": 0,
+    "github": "64fbf2a",
+    "fingerprint": "d8eeee7b50c7",
+    "date": "2027-01-02"
+  },
+  "src/tale.js": {
+    "unnoticed": 0,
+    "github": "64fbf2a",
+    "fingerprint": "209504eb777a",
+    "date": "2027-01-02"
+  },
+  "src/shared/kit.js": {
+    "unnoticed": 0,
+    "github": "64fbf2a",
+    "fingerprint": "283cf1773a12",
+    "date": "2027-01-02"
+  },
+  "src/shared/binds.js": {
+    "changes": 244,
+    "failed": 244,
+    "endless": 0,
+    "unnoticed": 0,
+    "limits": 0,
+    "ignored": 0,
+    "fingerprint": "5d5620cccb13",
+    "date": "2027-01-02"
+  }
+}
