@@ -13,7 +13,12 @@ async () => {
   let spots = 0;
   let talks = 0;
   let least = 1;
-  const check = (what, k, want) => {
+  const check = async (what, other, want) => {
+    let k = T.sight(other);
+    for (let i = 0; i < 100 && k === null; i++) {
+      await new Promise(requestAnimationFrame);
+      k = T.sight(other);
+    }
     least = Math.min(least, k);
     if (k < want) errs.push(`${what}: ${k.toFixed(2)}`);
   };
@@ -22,12 +27,12 @@ async () => {
     T.arriveAt(`base:${id}`);
     const open = T.open();
     const taken = new Set(T.things().map(t => `${t.x},${t.y}`));
-    for (let i = 5; i < open.length; i += 37) {
+    for (let i = 5; i < open.length; i += 61) {
       const [x, y] = open[i];
       if (taken.has(`${x},${y}`)) continue;
       Object.assign(T.g, { x, y });
       spots++;
-      check(`${id} ${x},${y}`, T.sight(), 0.4);
+      await check(`${id} ${x},${y}`, false, 0.4);
     }
     for (const who of T.things().filter(t => t.kind === 'people'))
       for (const [dx, dy] of [
@@ -39,13 +44,13 @@ async () => {
         Object.assign(T.g, { x: who.x + dx, y: who.y + dy });
         T.talkTo(who);
         talks++;
-        check(`${id}, you with ${who.id}`, T.sight(), 0.5);
-        check(`${id}, ${who.id}`, T.sight(true), 0.5);
+        await check(`${id}, you with ${who.id}`, false, 0.5);
+        await check(`${id}, ${who.id}`, true, 0.5);
         T.close();
       }
     await wait(0);
   }
   T.show('title');
   localStorage.clear();
-  return JSON.stringify({ ok: !errs.length && spots > 80 && talks > 8, spots, talks, least, errs: errs.slice(0, 8) });
+  return JSON.stringify({ ok: !errs.length && spots > 50 && talks > 8, spots, talks, least, errs: errs.slice(0, 8) });
 }

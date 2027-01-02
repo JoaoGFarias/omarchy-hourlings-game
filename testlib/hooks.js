@@ -100,7 +100,7 @@ window.T = {
     fig.paper.material = was;
     plain.dispose();
     target.dispose();
-    return all ? seen / all : 0;
+    return all ? seen / all : null; // null: nothing was drawn this time, as scripts/browser.sh does with THRIFT
   },
   open: () => {
     const area = world.content.areas.get(game.area);
