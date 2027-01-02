@@ -1106,12 +1106,14 @@ test('you stand beside somebody to talk, at the nearest open spot', () => {
   assert.deepEqual(alone(open, { x: 3.95, y: 3.2, more: 1 }, who), { x: 3.95, y: 3.2 });
   assert.deepEqual(alone(open, { x: 2.05, y: 1.7 }, who), { x: 2.05, y: 1.7 });
   assert.deepEqual(alone(open, { x: 2.2, y: 1.7 }, who), { x: 2, y: 2 });
+  assert.deepEqual(alone(open, { x: 0.9, y: 2.3 }, { x: 0, y: 2 }), { x: 0.9, y: 2.3 }, 'just far enough');
   // Spots that are shut: the other side, then the corners.
   const east = room('.......', '.......', '..#....', '.......', '.......');
   assert.deepEqual(alone(east, { x: 2.8, y: 3 }, who), { x: 4, y: 2 });
   const corners = room('.......', '.......', '.##.##.', '.......', '.......');
   assert.deepEqual(alone(corners, { x: 3, y: 3 }, who), { x: 2, y: 3 });
   assert.deepEqual(alone(corners, { x: 3.2, y: 1 }, who), { x: 4, y: 1 });
+  assert.deepEqual(alone(corners, { x: 3.2, y: 2 }, who), { x: 4, y: 3 }, 'the lower corner when both are as near');
   const none = room('.......', '..#.#..', '..#.#..', '..#.#..', '.......');
   assert.deepEqual(alone(none, { x: 3.2, y: 3 }, who), { x: 3.2, y: 3 });
   // Nobody steps onto somebody else.
