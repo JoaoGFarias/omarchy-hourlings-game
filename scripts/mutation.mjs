@@ -48,7 +48,17 @@ function change(source, { start, end }, text) {
   return [source.slice(0, at(start)) + text + source.slice(at(end)), source.slice(at(start), at(end))];
 }
 
-// Runs the tests in a folder: failed, unnoticed (they pass), or endless.
+// How much memory a program holds, in MB; 0 where that can't be read, or when it has ended.
+const MOST_MEMORY = 2500;
+const memoryOf = pid => {
+  try {
+    return Number(/VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${pid}/status`, 'utf8'))?.[1] ?? 0) / 1000;
+  } catch {
+    return 0;
+  }
+};
+
+// Runs the tests in a folder: failed, unnoticed (they pass), endless, or greedy (they fill the memory).
 const running = new Set();
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => {
@@ -60,7 +70,8 @@ for (const signal of ['SIGINT', 'SIGTERM'])
   }); // a change may never end by itself
 const run = (cwd, tests, limit) =>
   new Promise(done => {
-    // A change can make a loop that fills the memory: then it is the test that stops, and not the computer.
+    // A change can make a loop that fills the memory: then it is the test that stops, and not the computer. Node's own limit
+    // doesn't count large blocks such as typed arrays, so on Linux the whole program is watched as well.
     const child = spawn(process.execPath, ['--max-old-space-size=1500', '--test', '--test-isolation=none', ...tests], {
       cwd,
       stdio: 'ignore',
@@ -77,8 +88,14 @@ const run = (cwd, tests, limit) =>
       stop();
       done('endless');
     }, limit);
+    const watch = setInterval(() => {
+      if (memoryOf(child.pid) < MOST_MEMORY) return;
+      stop();
+      done('greedy');
+    }, 100);
     child.on('exit', code => {
       clearTimeout(timer);
+      clearInterval(watch);
       running.delete(child);
       done(code === 0 ? 'unnoticed' : 'failed');
     });
@@ -138,6 +155,14 @@ await Promise.all(
       fs.writeFileSync(target, source);
       if (result === 'unnoticed' && mutationLimits.includes(file) && m.mutatorName === 'EqualityOperator' && onLimit(was, m.replacement))
         result = 'limits';
+      if (result === 'greedy') {
+        console.log(
+          `Fills the memory ${file}:${m.location.start.line + 1}:${m.location.start.column + 1} ${was} -> ${m.replacement}`
+            .replace(/\s+/g, ' ')
+            .slice(0, 300),
+        );
+        result = 'endless'; // it would never end either
+      }
       count[result]++;
       tally[file][result]++;
       tally[file].changes++;
